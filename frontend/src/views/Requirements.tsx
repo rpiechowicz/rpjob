@@ -135,7 +135,7 @@ function View({ mode }: { mode: Mode }) {
   );
 
   return (
-    <Page mode={mode} className={`rq${app && open ? " is-open" : ""}${dirty ? " dirty" : ""}`}>
+    <Page mode={mode} fit className={`rq${app && open ? " is-open" : ""}${dirty ? " dirty" : ""}`}>
       <main>
         <div className="w-wrap">
           {app ? null : <StepsBar at={3} />}

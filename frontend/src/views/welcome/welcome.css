@@ -169,3 +169,12 @@
 @media (prefers-reduced-motion:reduce){
   .w-welcome .w-bt,.w-welcome .w-grad,.w-welcome .w-rev,.w-welcome .w-pin,.w-cont .w-drop,.w-cont .w-note,.w-cont .account{animation:none}
 }
+/* A desktop shows the whole of Welcome without scrolling (the owner, 2026-12-01: "dopasuj te widoki, aby mieściły się w 100vh"):
+   where the steps hang at the side, the page keeps no room under the sheet, and a low window draws the spaces tighter */
+@media (min-width:1360px){
+  .w-welcome > main{padding-bottom:24px}
+}
+@media (min-width:941px) and (max-height:860px){
+  .w-welcome .w-hero{padding-top:28px!important}
+  .w-welcome .w-stage{margin-top:28px!important}
+}

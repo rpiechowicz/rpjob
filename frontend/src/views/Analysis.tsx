@@ -152,7 +152,7 @@ function View({ mode }: { mode: Mode }) {
 
   const state = app ? `an ${busy ? "ph-busy" : phase === "new" ? "ph-new" : "ph-rest"}` : "an";
   return (
-    <Page mode={mode} className={state}>
+    <Page mode={mode} fit className={state}>
       <main>
         <div className="w-wrap">
           {app ? null : <StepsBar at={2} />}
