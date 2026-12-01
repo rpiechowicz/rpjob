@@ -462,3 +462,8 @@ html{scrollbar-color:#3A3731 transparent}
 @media (max-width:640px){
   .o-head .o-tabs button{padding:0 10px 0 8px;font-size:13px}
 }
+/* The tabs take the head's whole width, each its share (the owner, 2026-12-01: "rozszerz na całość") */
+@media (min-width:641px){
+  .o-head .o-tabs{flex:1 1 auto}
+  .o-head .o-tabs button{flex:1 1 0;justify-content:center}
+}
