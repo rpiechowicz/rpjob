@@ -1,4 +1,4 @@
-import { num, plural } from "@/ui/format";
+import { num, plural, portalOf } from "@/ui/format";
 
 import { type Application, type Closed, QUIET_DAYS } from "./data";
 import { ago, day, groupOf, OUT, STAGES, waited } from "./model";
@@ -31,7 +31,7 @@ export function Sheet({ app, at, count, none, out, swap, upSeq, sinRef, onTerm, 
         <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
           <span className="w-mono" style={{ fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>APLIKACJA</span>
           <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {app ? `${at >= 0 ? `${at + 1} z ${count} · ` : ""}No Fluff Jobs` : none ? "jeszcze żadnej" : ""}
+            {app ? `${at >= 0 ? `${at + 1} z ${count} · ` : ""}${portalOf(app.offer.u)}` : none ? "jeszcze żadnej" : ""}
           </span>
         </div>
         <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
@@ -188,7 +188,7 @@ function Record({ app, out, swap, upSeq, onTerm, onNote, onClose }: RecordProps)
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "2px 16px", marginTop: 4 }}>
         <span style={{ fontSize: 13.5, lineHeight: 1.5, color: "#B5B0A6" }}>{`Dopasowanie ${num(o.s)} · ${o.mode} · ${o.lv}`}</span>
         <a href={o.u} target="_blank" rel="noopener" className="a-lnk w-f" style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, borderRadius: 8, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
-          Otwórz w No Fluff Jobs
+          {`Otwórz w ${portalOf(o.u)}`}
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 17 17 7" />
             <path d="M8 7h9v9" />

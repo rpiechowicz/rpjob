@@ -49,10 +49,22 @@ def test_an_invitation_can_be_kept_for_one_address(as_user, make_user):
     make_user("jan@example.com")
     client = as_user()
     assert client.post("/api/account/invites", json={"email": "to nie adres"}).status_code == 422
-    assert client.post("/api/account/invites", json={"email": "jan@example.com"}).status_code == 409
+    # An address that has an account already gets no other answer than one that has none
+    assert client.post("/api/account/invites", json={"email": "jan@example.com"}).status_code == 200
     made = client.post("/api/account/invites", json={"email": " Ewa@Example.com "})
     assert made.status_code == 200
     assert page(client)["invites"][0]["email"] == "ewa@example.com"
+
+
+def test_only_so_many_invitations_are_made_in_a_day(as_user):
+    from rpjob.api.account import INVITES_PER_DAY
+
+    client = as_user()
+    for _ in range(INVITES_PER_DAY):
+        made = client.post("/api/account/invites", json={})
+        assert made.status_code == 200
+        client.delete(f"/api/account/invites/{made.json()['id']}")
+    assert client.post("/api/account/invites", json={}).status_code == 429
 
 
 def test_only_so_many_invitations_wait_at_once(as_user):

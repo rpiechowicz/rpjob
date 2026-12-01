@@ -1,5 +1,5 @@
-import { getAccount, getOffers, update, visitNow } from "@/account";
-import { hourText, whenText } from "@/ui/format";
+import { getAccount, getLoosen, getOffers, update, visitNow } from "@/account";
+import { fmt, hourText, plural, whenText } from "@/ui/format";
 import { searchLine } from "@/views/requirements/data";
 
 /**
@@ -58,7 +58,25 @@ export type Offer = {
   bx: number;
   /** The advert's address */
   u: string;
+  /** The portals it is on: [name, address] */
+  src: [name: string, url: string][];
+  /** What we saw happen to it, in words: since when we have it, a renewal, changes of pay */
+  hist: string[];
+  /** Its company beyond this advert: how many other live adverts, the first of them, and the applications already sent there */
+  co: { n: number; of: [id: number, title: string, pay: string, mode: string, level: string][]; ap: [title: string, state: string][] };
 };
+
+const REQUIREMENT: Record<string, string> = {
+  tech: "technologie", role: "rola", level: "poziom", where: "miejsce pracy", pay: "stawka", contract: "rodzaj umowy",
+  language: "języki", excluded: "wykluczone technologie",
+};
+
+/** "Poluzuj to": the requirement that alone holds back the most adverts, and how many it would let in. None: "" */
+export function loosenLine(): { what: string; more: string } | null {
+  const top = getLoosen()[0];
+  if (!top || !REQUIREMENT[top.key]) return null;
+  return { what: REQUIREMENT[top.key], more: `+${fmt(top.more)} ${plural(top.more, ["oferta", "oferty", "ofert"])}` };
+}
 
 export { offerById } from "@/account";
 

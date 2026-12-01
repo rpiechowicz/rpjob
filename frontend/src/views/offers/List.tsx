@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { plural } from "@/ui/format";
 import { PATHS } from "@/ui/Shell";
 
-import { endsSoon, expiry, fetchLine, isFresh, listOf, type Marks, type Offer, picked, score, searchLineNow, type Sort, type Tab, tok, type Token } from "./data";
+import { endsSoon, expiry, fetchLine, isFresh, listOf, loosenLine, type Marks, type Offer, picked, score, searchLineNow, type Sort, type Tab, tok, type Token } from "./data";
 
 /** How many rows a page of the list adds */
 export const PAGE = 8;
@@ -76,6 +76,7 @@ type Props = {
 /** The ranked list: what was searched for, which offers to show and in what order, then the rows */
 export function List(p: Props) {
   const { order, marks, back } = p;
+  const loose = loosenLine();
   const count = order.length;
   const visible = order.slice(0, p.page);
   const grouped = p.tab === "all" && p.sort === "match";
@@ -222,6 +223,16 @@ export function List(p: Props) {
           </div>
         </div>
       </div>
+      {loose ? (
+        <p className="o-loose">
+          <span>
+            Najwięcej zatrzymuje wymaganie <b>{loose.what}</b>: bez niego <b>{loose.more}</b>.
+          </span>
+          <Link to={PATHS.myRequirements} className="w-f">
+            Poluzuj
+          </Link>
+        </p>
+      ) : null}
       </div>
 
       <ol className="o-rows" ref={p.rowsRef}>

@@ -1,3 +1,4 @@
+import { portalOf } from "@/ui/format";
 import { Link } from "react-router";
 
 import { PATHS } from "@/ui/Shell";
@@ -103,10 +104,10 @@ export function Foot(p: Props) {
             </svg>
             <span className="tx">{p.saved ? "Zapisana" : "Zapisz"}</span>
           </button>
-          <a href={p.href} target="_blank" rel="noopener" className="w-b1 w-f o-go" title="Otworzy ogłoszenie w No Fluff Jobs" onClick={p.onApply} style={{ display: "inline-flex", alignItems: "center", gap: 22, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", borderRadius: 10, background: "#F1EEE6", color: "#15140F", fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
+          <a href={p.href} target="_blank" rel="noopener" className="w-b1 w-f o-go" title={`Otworzy ogłoszenie w ${portalOf(p.href)}`} onClick={p.onApply} style={{ display: "inline-flex", alignItems: "center", gap: 22, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", borderRadius: 10, background: "#F1EEE6", color: "#15140F", fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
             <span>
               {p.sent ? "Ogłoszenie" : "Aplikuj"}
-              <span className="lg"> w No Fluff Jobs</span>
+              <span className="lg">{` w ${portalOf(p.href)}`}</span>
             </span>
             <svg className="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" strokeWidth="2.2" {...stroke}>
               <path d="M7 17 17 7" />

@@ -11,11 +11,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy.orm.attributes import flag_modified
 
-from rpjob.models import CvDocument, Flow, Offer, Search
+from rpjob.models import Application, CvDocument, Flow, Offer, Search
 from rpjob.services import reading
 from rpjob.services.cv import ANALYSIS_VERSION, analyze, read_cv
-from rpjob.services.offerview import offer_view
-from rpjob.services.search import Criteria, funnel, load_facts
+from rpjob.services.offerview import company_of, offer_view
+from rpjob.services.search import Criteria, funnel, load_facts, loosen
 
 log = logging.getLogger(__name__)
 
@@ -70,6 +70,31 @@ class Result:
     offers: list[Offer]
     #: The offers as the app prints them, best match first
     views: list[dict[str, Any]]
+    #: The requirements that hold back the most (services.search.loosen)
+    loosen: list[dict[str, Any]]
+
+
+STAGE = ("CV wysłane", "rozmowy", "oferta")
+CLOSED = {"rejected": "odmowa", "withdrawn": "rezygnacja", "accepted": "przyjęta", "declined": "odrzucona przez Ciebie"}
+
+
+def companies_of(s: Session, user_id: int, offers: list[Offer]) -> dict[int, dict[str, Any]]:
+    """For each of the offers: its company's other live adverts and the person's applications to that company."""
+    ids = {o.company_id for o in offers}
+    if not ids:
+        return {}
+    live: dict[int, list[Offer]] = {}
+    for x in s.scalars(select(Offer).where(Offer.company_id.in_(ids), Offer.active)):
+        live.setdefault(x.company_id, []).append(x)
+    applied: dict[int, list[tuple[int, str, str]]] = {}
+    mine = select(Application, Offer.company_id, Offer.title).join(Offer, Offer.id == Application.offer_id)
+    for a, company_id, title in s.execute(mine.where(Application.user_id == user_id, Offer.company_id.in_(ids)).order_by(Application.sent_on.desc())):
+        state = CLOSED.get(a.closed or "", "") or STAGE[min(a.reach, 2)]
+        applied.setdefault(company_id, []).append((a.offer_id, title, f"{state} · {a.sent_on.day}.{a.sent_on.month:02d}.{a.sent_on.year}"))
+    return {
+        o.id: company_of(o, live.get(o.company_id, []), [(t, st) for oid, t, st in applied.get(o.company_id, []) if oid != o.id])
+        for o in offers
+    }
 
 
 def result_of(s: Session, user_id: int, now: datetime, tz: ZoneInfo) -> Result | None:
@@ -78,8 +103,10 @@ def result_of(s: Session, user_id: int, now: datetime, tz: ZoneInfo) -> Result |
     if search is None:
         return None
     c = Criteria.of(search)
-    counts, left = funnel(c, load_facts(s))
+    facts = load_facts(s)
+    counts, left = funnel(c, facts)
     offers = offers_by_id(s, [f.id for f in left])
     have = skills_of(s, user_id)
-    views = sorted((offer_view(o, have, c, now, tz) for o in offers), key=lambda v: (-v["s"], v["id"]))
-    return Result(counts, offers, views)
+    companies = companies_of(s, user_id, offers)
+    views = sorted((offer_view(o, have, c, now, tz, companies.get(o.id)) for o in offers), key=lambda v: (-v["s"], v["id"]))
+    return Result(counts, offers, views, loosen(c, facts))

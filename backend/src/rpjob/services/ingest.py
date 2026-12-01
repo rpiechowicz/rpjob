@@ -31,23 +31,38 @@ def _now() -> datetime:
 
 
 def _company(s: Session, raw: str, logo: str | None, cache: dict[str, Company]) -> Company:
-    key = nz.company_key(raw) or raw.lower()
+    key = (nz.company_key(raw) or raw.lower())[:200]
     if key in cache:
         c = cache[key]
     else:
         c = s.scalar(select(Company).where(Company.key == key))
         if c is None:
-            c = Company(name=nz.company_name(raw), key=key, is_agency=nz.is_agency(raw))
+            c = Company(name=nz.company_name(raw)[:200], key=key, is_agency=nz.is_agency(raw))
             s.add(c)
             s.flush()
         cache[key] = c
-    if logo and not c.logo_url:
+    # An address longer than the column is no address once cut: it is left out
+    if logo and len(logo) <= 500 and not c.logo_url:
         c.logo_url = logo
     return c
 
 
+PAY_FIELDS = ("b2b_min", "b2b_max", "uop_min", "uop_max")
+#: An offer keeps this many of its former pays
+PAY_HISTORY = 12
+
+
 def _apply_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
-    for k in ("b2b_min", "b2b_max", "uop_min", "uop_max"):
+    before = {k: getattr(o, k) for k in PAY_FIELDS}
+    _set_pay(o, pay, override)
+    after = {k: getattr(o, k) for k in PAY_FIELDS}
+    # An advert that paid something and now pays something else: what it paid is remembered
+    if o.id is not None and any(before.values()) and any(after.values()) and before != after:
+        o.pay_history = [*(o.pay_history or []), {"at": _now().isoformat(), **before}][-PAY_HISTORY:]
+
+
+def _set_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
+    for k in PAY_FIELDS:
         if override or k in pay:
             setattr(o, k, pay.get(k))
     if pay.get("pay_raw") and (override or not o.pay_raw):
@@ -75,7 +90,10 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
     """Fold the list into offers. Returns counts."""
     now = _now()
     groups: dict[str, list[ListItem]] = defaultdict(list)
+    # What would not fit its column cannot be kept whole: such an advert is skipped, not the run
+    items = [it for it in items if len(it.external_id) <= 300 and len(it.url) <= 600]
     for it in items:
+        it.title = it.title[:300]
         groups[nz.dedupe_key(it.company, it.title, it.pay)].append(it)
 
     existing = {
@@ -140,7 +158,7 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
                     source=source,
                     external_id=it.external_id,
                     url=it.url,
-                    city=it.cities[0] if it.cities else None,
+                    city=it.cities[0][:100] if it.cities else None,
                     renewed_at=it.renewed_at,
                     last_seen_at=now,
                     active=True,

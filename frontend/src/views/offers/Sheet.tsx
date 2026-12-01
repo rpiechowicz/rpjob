@@ -1,6 +1,6 @@
 import { fmt, plural } from "@/ui/format";
 
-import { endsSoon, expiry, type Offer, score, tok, type Token } from "./data";
+import { endsSoon, expiry, type Offer, offerById, score, tok, type Token } from "./data";
 
 const ICON = {
   deal: "M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
@@ -87,10 +87,12 @@ type Props = {
   onFold: () => void;
   /** The scrolling box, so the view can put a new offer at its top */
   boxRef: React.Ref<HTMLDivElement>;
+  /** Another offer of the same company was picked */
+  onPick: (id: number) => void;
 };
 
 /** The open offer as a document: pay, facts, technologies marked against the CV, the advert's requirements, tasks, benefits, the score explained */
-export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxRef }: Props) {
+export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxRef, onPick }: Props) {
   const mh = o ? o.mu.filter((x) => x[1]).length : 0;
   return (
     <article className="a-sheet" aria-label="Otwarta oferta">
@@ -101,7 +103,7 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
             OFERTA
           </span>
           <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {(o && pos ? `${pos} z ${count} · ` : "") + "No Fluff Jobs"}
+            {(o && pos ? `${pos} z ${count} · ` : "") + (o ? o.src.map((x) => x[0]).join(" + ") : "")}
           </span>
         </div>
         <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
@@ -194,6 +196,63 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
                 <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.7, color: "#B5B0A6" }}>{o.be.join(" · ") + (o.bx ? ` · +${o.bx}` : "")}</p>
               </>
             ) : null}
+
+            {o.co.n > 0 || o.co.ap.length > 0 ? (
+              <>
+                <Section name="Firma" note={o.co.n ? `${o.co.n} ${plural(o.co.n, ["inna oferta", "inne oferty", "innych ofert"])}` : undefined} />
+                {o.co.ap.length > 0 ? (
+                  <>
+                    <p className="o-sub">Twoje aplikacje do tej firmy</p>
+                    <ul className="o-co">
+                      {o.co.ap.map((a, i) => (
+                        <li key={i}>
+                          <span className="t">{a[0]}</span>
+                          <span className="m w-mono">{a[1]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {o.co.of.length > 0 ? (
+                  <>
+                    <p className="o-sub">Inne oferty tej firmy</p>
+                    <ul className="o-co">
+                      {o.co.of.map((x) => {
+                        const mine = !!offerById(x[0]);
+                        const meta = [x[4], x[3], x[2]].filter(Boolean).join(" · ");
+                        return (
+                          <li key={x[0]}>
+                            {mine ? (
+                              <button type="button" className="t w-f" onClick={() => onPick(x[0])}>
+                                {x[1]}
+                              </button>
+                            ) : (
+                              <span className="t off">{x[1]}</span>
+                            )}
+                            <span className="m w-mono">{meta + (mine ? "" : " · poza Twoimi wymaganiami")}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {o.co.n > o.co.of.length ? <p className="o-more">{`+ ${o.co.n - o.co.of.length} więcej`}</p> : null}
+                  </>
+                ) : null}
+              </>
+            ) : null}
+
+            <Section name="Historia" />
+            <ul className="o-ul">
+              {o.hist.map((h, i) => (
+                <li key={i}>{h}</li>
+              ))}
+            </ul>
+            <p className="o-srcs">
+              {o.src.map((x, i) => (
+                <a key={i} className="w-f" href={x[1]} target="_blank" rel="noreferrer">
+                  {x[0]}
+                </a>
+              ))}
+            </p>
 
             <button type="button" className="o-why w-f" aria-expanded={fold} onClick={onFold}>
               <span>{`Skąd ocena ${score(o.s)}`}</span>

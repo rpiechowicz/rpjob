@@ -73,3 +73,14 @@ export function isNarrow(): boolean {
 export function prefersCalm(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+const PORTALS: [host: string, name: string][] = [
+  ["nofluffjobs.com", "No Fluff Jobs"],
+  ["justjoin.it", "JustJoin.it"],
+  ["solid.jobs", "solid.jobs"],
+];
+
+/** The portal an advert's address belongs to, by its name; an address of none of ours: "portalu" fits every sentence it is used in */
+export function portalOf(url: string): string {
+  return PORTALS.find(([host]) => url.includes(host))?.[1] ?? "portalu";
+}

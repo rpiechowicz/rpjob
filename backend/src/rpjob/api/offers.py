@@ -28,7 +28,12 @@ def list_offers(s: DbSession, user: CurrentUser) -> dict[str, Any]:
     cv = cv_of(s, user.id)
     a = cv.analysis if cv else {}
     listed = [x["name"] for x in a.get("skills", [])] + list(a.get("no_dates", []))
-    return {"offers": result.views, "gaps": reading.gaps(skills_of(s, user.id), result.offers, listed)}
+    return {
+        "offers": result.views,
+        "gaps": reading.gaps(skills_of(s, user.id), result.offers, listed),
+        #: Which requirement holds back the most adverts: [{"key": "pay", "more": 41}, ...]
+        "loosen": result.loosen,
+    }
 
 
 class Mark(BaseModel):

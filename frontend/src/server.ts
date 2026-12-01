@@ -64,6 +64,11 @@ export const api = {
   del: <T = void>(path: string, more?: More) => call<T>("DELETE", path, undefined, more),
 };
 
+/** The address of something the browser fetches itself (a file to download) */
+export function apiUrl(path: string): string {
+  return `${BASE}/api${path}`;
+}
+
 /** Sends a file as a form's field "file". `onSent`: how much of it has left the browser, 0–100 */
 export function sendFile<T>(path: string, file: File, onSent: (pct: number) => void, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -141,6 +146,9 @@ export type CvDiff = {
   note: string;
   same: string;
 };
+
+/** A requirement that holds adverts back: letting it alone go would bring `more` of them */
+export type Loosen = { key: string; more: number };
 
 export type Gaps = { offers: number; items: { name: string; offers: number; required: number; have: string }[] };
 

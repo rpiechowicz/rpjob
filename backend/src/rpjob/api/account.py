@@ -102,14 +102,16 @@ class InviteIn(BaseModel):
 
 @router.post("/invites")
 def make_invite(body: InviteIn, s: DbSession, user: CurrentUser) -> dict[str, Any]:
-    """A one-time link that makes one account. Shown now and never again: only its hash is kept."""
+    """A one-time link that makes one account. Shown now and never again: only its hash is kept.
+    Whether the address it is kept for already has an account is not said (nothing in the app says
+    that of an address): such an invitation is made like any other, and simply makes no account."""
+    if not limits.hit(s, f"invite-make:user:{user.id}", limit=INVITES_PER_DAY, window=timedelta(days=1)):
+        raise _too_many()
     email = None
     if body.email.strip():
         email = accounts.normalize_email(body.email)
         if email is None:
             raise HTTPException(422, "To nie wygląda na adres e-mail")
-        if accounts.user_by_address(s, email) is not None:
-            raise HTTPException(409, "Ten adres ma już konto")
     now = datetime.now(UTC)
     waiting = s.scalar(
         select(func.count()).select_from(Invite).where(
@@ -118,8 +120,6 @@ def make_invite(body: InviteIn, s: DbSession, user: CurrentUser) -> dict[str, An
     ) or 0
     if waiting >= OPEN_INVITES:
         raise HTTPException(409, f"Masz już {OPEN_INVITES} czekających zaproszeń. Cofnij któreś albo poczekaj, aż wygaśnie")
-    if not limits.hit(s, f"invite-make:user:{user.id}", limit=INVITES_PER_DAY, window=timedelta(days=1)):
-        raise _too_many()
     made, token = accounts.create_invite(s, email=email, note=body.note.strip() or None, created_by=user.id)
     accounts.record(s, "invite_made", user_id=user.id, invite_id=made.id)
     s.commit()

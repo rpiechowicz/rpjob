@@ -354,7 +354,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
           </section>
 
           <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
-            <Sheet offer={shown} pos={shownIdx + 1} count={count} tag={st.tag} out={st.out} swap={st.swap} fold={st.fold} onFold={() => set((s) => ({ fold: !s.fold }))} boxRef={sinEl} />
+            <Sheet offer={shown} pos={shownIdx + 1} count={count} tag={st.tag} out={st.out} swap={st.swap} fold={st.fold} onFold={() => set((s) => ({ fold: !s.fold }))} boxRef={sinEl} onPick={pick} />
             <List
               order={order}
               page={page}

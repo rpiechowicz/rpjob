@@ -140,6 +140,13 @@ def _names(skills: list[dict[str, Any]] | None) -> list[str]:
     return [s["name"] for s in skills or [] if s.get("name")]
 
 
+def _logo(url: str | None) -> str | None:
+    """The thumbnail's address wraps the picture's own after "/plain/": the picture's own is kept."""
+    if not url:
+        return None
+    return url.split("/plain/", 1)[-1]
+
+
 def to_list_item(o: dict[str, Any]) -> ListItem:
     title = (o.get("title") or "").strip()
     level = SENIORITY.get(o.get("experienceLevel") or "")
@@ -159,7 +166,7 @@ def to_list_item(o: dict[str, Any]) -> ListItem:
         posted_at=min(seen, default=None),
         renewed_at=max(seen, default=None),
         tags=_names(o.get("requiredSkills")),
-        logo_url=o.get("companyLogoThumbUrl") or None,
+        logo_url=_logo(o.get("companyLogoThumbUrl")),
         nice=_names(o.get("niceToHaveSkills")),
         languages=_languages(o),
         expires_at=nz.iso_to_dt(o.get("expiredAt")),

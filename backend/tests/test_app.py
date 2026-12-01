@@ -161,7 +161,7 @@ def test_running_the_search_counts_the_funnel_and_gives_the_offers(ola, db):
     run = ola.post("/api/search/run").json()
     assert run["funnel"] == [5, 4, 3, 3, 3, 3, 3, 2, 2]
     assert run["scores"] == [10.0, 6.2]
-    assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, branża IT")
+    assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT")
     s = state(ola)
     assert s["searchedAt"] > 0 and s["last"] == {"left": 2, "of": 5} and s["adverts"] == 5
     assert s["techs"][:2] == ["React", "Docker"]  # what the adverts name most often comes first
@@ -360,3 +360,59 @@ def test_the_local_tools_put_the_sample_account_in_place(db, _clean_tables, monk
     assert browser.post("/api/auth/email/start", json={"email": "rafal@example.com"}).status_code == 429
     assert browser.post("/api/dev/unlimit", json={}).status_code == 204
     assert browser.post("/api/auth/email/start", json={"email": "rafal@example.com"}).status_code == 204
+
+
+# --- what the offers say beyond the advert ----------------------------------------------------
+
+
+def test_the_offers_say_which_requirement_holds_back_the_most(ola, db):
+    add_offer(db, 1)
+    add_offer(db, 2, b2b_min=9_000, b2b_max=11_000)
+    add_offer(db, 3, b2b_min=9_000, b2b_max=12_000)
+    add_offer(db, 4, seniority=["Junior"], b2b_min=5_000, b2b_max=6_000)
+    ola.put("/api/search", json={**SEARCH, "minPay": 18_000})
+    got = ola.get("/api/offers").json()
+    assert len(got["offers"]) == 1
+    # Two adverts fail on pay alone; the junior one fails twice, so letting one requirement go would not bring it
+    assert got["loosen"] == [{"key": "pay", "more": 2}]
+
+
+def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
+    from rpjob.services.ingest import _apply_pay
+
+    offer = add_offer(db, 1)
+    other = add_offer(db, 2, title="Backend Developer")
+    other.company_id = offer.company_id
+    now = datetime.now(UTC)
+    offer.first_seen_at, offer.posted_at, offer.renewed_at = now - timedelta(days=20), now - timedelta(days=20), now - timedelta(days=3)
+    _apply_pay(offer, {"b2b_min": 22_000, "b2b_max": 30_000}, override=True)
+    db.add(OfferSource(offer_id=offer.id, source="jjit", external_id="jj-1", url="https://example.com/jj/1", last_seen_at=now))
+    db.commit()
+    ola.put("/api/search", json=SEARCH)
+    sent = {"reach": 1, "d": ["2026-11-03", "2026-11-09", None], "closed": "", "dc": None, "next": "", "term": "", "short": "", "when": "",
+            "note": "", "ev": []}
+    assert ola.put(f"/api/applications/{other.id}", json=sent).status_code == 204
+    view = next(v for v in ola.get("/api/offers").json()["offers"] if v["id"] == offer.id)
+    assert view["src"] == [["No Fluff Jobs", "https://example.com/job/1"], ["JustJoin.it", "https://example.com/jj/1"]]
+    assert view["hist"][0].startswith("U nas od") and "(20 dni)" in view["hist"][0]
+    assert view["hist"][1].startswith("Odnowione") and view["hist"][2].startswith("Stawka podniesiona")
+    assert "było 20–28 tys. B2B" in view["hist"][2]
+    assert view["co"]["n"] == 1 and view["co"]["of"][0][:2] == [other.id, "Backend Developer"]
+    assert view["co"]["ap"] == [["Backend Developer", "rozmowy · 3.11.2026"]]
+
+
+def test_the_applications_come_out_as_a_spreadsheet(ola, as_user, db):
+    offer = add_offer(db, 1)
+    sent = {"reach": 0, "d": ["2026-11-03", None, None], "closed": "", "dc": None, "next": "", "term": "", "short": "", "when": "",
+            "note": "=1+1; pytać o zespół", "ev": [["2026-11-03", "Wysłano CV", ""]]}
+    assert ola.put(f"/api/applications/{offer.id}", json=sent).status_code == 204
+    r = ola.get("/api/applications/export.csv")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert "attachment" in r.headers["content-disposition"]
+    head, row = r.content.decode("utf-8-sig").strip().split("\r\n")
+    assert head.startswith("Firma;Stanowisko;Stawka;Etap")
+    assert row.startswith("Firma 1;Fullstack Developer 1;20–28 tys. B2B;CV wysłane;;2026-11-03;")
+    # A note that looks like a formula is not one in the spreadsheet
+    assert "\"'=1+1; pytać o zespół\"" in row and "https://example.com/job/1" in row
+    # Another person's export has the heading only
+    assert as_user(JAN).get("/api/applications/export.csv").content.decode("utf-8-sig").strip().count("\n") == 0

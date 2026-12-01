@@ -1,3 +1,4 @@
+import { apiUrl } from "@/server";
 import { Fragment } from "react";
 import { Link } from "react-router";
 
@@ -56,9 +57,16 @@ function Rows({ apps, list, tab, sel, listSeq, mark, rowsRef, rowRef, onPick, on
             {`${apps.length} od ${dayLong(firstDay)} · ${openN} w toku`}
           </span>
         </span>
-        <Link to={PATHS.offers} className="w-f" style={{ flex: "none", display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
-          Szukaj kolejnych
-        </Link>
+        <span style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 20 }}>
+          {apps.length ? (
+            <a href={apiUrl("/applications/export.csv")} download className="w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", color: "#B5B0A6" }}>
+              Eksport CSV
+            </a>
+          ) : null}
+          <Link to={PATHS.offers} className="w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
+            Szukaj kolejnych
+          </Link>
+        </span>
       </div>
       <div className="o-bar" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", padding: "12px 0 14px", borderTop: "1px solid #2B2924" }}>
         <div className="q-seg" role="group" aria-label="Które aplikacje pokazać">

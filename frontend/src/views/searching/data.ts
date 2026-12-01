@@ -78,7 +78,7 @@ export let N = 0;
 export let LEFT = 0;
 export let CUTS: number[] = [];
 /** What the result says beside the count */
-export let RESULT = { source: "No Fluff Jobs, branża IT", companies: 0, remotePct: 0, top: 0, from8: 0, from7: 0, median: 0 };
+export let RESULT = { source: "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT", companies: 0, remotePct: 0, top: 0, from8: 0, from7: 0, median: 0 };
 
 export let T_FILTER = NEVER;
 export let STARTS: number[] = [];
@@ -290,7 +290,7 @@ const LEFT_WORDS: [string, string, string] = ["oferta", "oferty", "ofert"];
 
 /** The line under the field: what is being done right now */
 export function statusText(m: Moment, lines: Line[]): string {
-  if (m.step < 0) return `Zbieram ogłoszenia z ${RESULT.source.split(",")[0]}`;
+  if (m.step < 0) return RESULT.source.includes(",") && RESULT.source.includes("·") ? `Zbieram ogłoszenia z ${RESULT.source.split("·")[0].split(",").length} portali` : `Zbieram ogłoszenia z ${RESULT.source.split(",")[0]}`;
   if (m.step < LAST) return `Sprawdzam ${lines[m.step].checking}: ${lines[m.step].value}`;
   if (m.kind === "left") return `${plural(LEFT, ["Zostaje", "Zostają", "Zostaje"])} ${fmt(LEFT)} ${plural(LEFT, LEFT_WORDS)}`;
   if (m.kind === "score") return `Liczę dopasowanie do CV: ${m.scored} z ${LEFT}`;

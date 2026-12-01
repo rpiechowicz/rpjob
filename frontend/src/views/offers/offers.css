@@ -165,3 +165,19 @@
 @keyframes oBm{from{transform:scale(.6)}to{transform:none}}
 @keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+
+/* Beyond the boards (the owner, 2026-12-01: "poluzuj to", the offer's history, its company): the requirement that holds
+   back the most, under the list's bar; on the sheet the company's other adverts, and what we saw happen to this one. */
+.o-loose{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0;padding:9px 0 10px;border-top:1px solid #22201C;font-size:13px;line-height:1.5;color:#8C877D}
+.o-loose b{font-weight:600;color:#EFECE5}
+.o-loose a{flex:none;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px}
+.o-co{list-style:none;margin:6px 0 0;padding:0}
+.o-co li{display:flex;flex-direction:column;gap:1px;padding:7px 0;border-bottom:1px solid #22201C}
+.o-co li:last-child{border-bottom:0}
+.o-co .t{align-self:flex-start;max-width:100%;padding:0;border:0;border-radius:4px;background:transparent;font:inherit;font-size:13.5px;line-height:1.45;font-weight:600;color:#EFECE5;text-align:left}
+.o-co button.t{color:#93A5FF;cursor:pointer}
+.o-co button.t:hover{color:#C9D1FF}
+.o-co .t.off{color:#B5B0A6}
+.o-co .m{font-size:11.5px;line-height:1.5;color:#8C877D}
+.o-srcs{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px}
+.o-srcs a{font-weight:600;text-decoration:none;border-radius:4px}

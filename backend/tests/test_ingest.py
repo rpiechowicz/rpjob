@@ -83,3 +83,13 @@ def test_a_fetch_under_way_is_not_started_again_and_a_cut_off_one_is_closed(db):
     assert ingest.close_cut_off_runs(db) == 1
     assert db.scalar(select(FetchRun)).status == "failed"
     assert "nfj" in ingest.due_sources(db, now - timedelta(hours=1))
+
+
+def test_what_does_not_fit_is_left_out_and_the_run_goes_on(db):
+    long_logo = item("jjit", 1, logo_url="https://example.com/" + "x" * 600)
+    long_id = item("jjit", 2, title="Backend Developer", external_id="y" * 400)
+    stats = ingest.upsert_list(db, [long_logo, long_id, item("jjit", 3, title="T" * 400)], "jjit")
+    db.commit()
+    assert stats["postings"] == 2
+    offers = db.scalars(select(Offer).order_by(Offer.id)).all()
+    assert len(offers) == 2 and offers[0].company.logo_url is None and len(offers[1].title) == 300

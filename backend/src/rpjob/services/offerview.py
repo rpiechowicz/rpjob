@@ -6,6 +6,7 @@ The keys are short because a result is a few hundred of these in one answer:
     mu / ni required and nice-to-have skills as [name, 1 when the CV has it],
     pay lines [amount, terms, note, short amount, short terms], top (upper bound in zł, 0 = other currency),
     leave, mode, rd remote days, place, cities, lv seniority, yrs years asked for, la languages,
+    src the portals it is on [name, address], hist its history in words, co its company (see company_of),
     start, exp / left (valid until, days left), eq equipment, d / ago / nw (days since posted, the same in
     words, 1 when that was in the last day), g requirement groups [name, items, how many more],
     ta / tx tasks and how many more, be / bx benefits and how many more, u the advert's address
@@ -21,6 +22,7 @@ from rpjob.models import Offer
 from rpjob.services.cv import LANG_NAME
 from rpjob.services.matching import score
 from rpjob.services.search import Criteria
+from rpjob.sources import SOURCES
 
 NB = " "
 MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
@@ -108,7 +110,49 @@ def _leave(o: Offer, pay: list[dict[str, Any]]) -> str:
     return ""
 
 
-def offer_view(o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo) -> dict[str, Any]:
+def _pay_short(o: Offer | dict[str, Any]) -> str:
+    """The top contract's range in thousands ("20–28 tys."), from an offer or a former pay of one."""
+    get = (lambda k: o.get(k)) if isinstance(o, dict) else (lambda k: getattr(o, k))
+    for kind in ("b2b", "uop"):
+        lo, hi = get(f"{kind}_min"), get(f"{kind}_max")
+        if lo or hi:
+            return f"{_range(lo, hi, _thousands)} tys. {CONTRACT[kind][0]}"
+    return ""
+
+
+def history(o: Offer, now: datetime, tz: ZoneInfo) -> list[str]:
+    """What we saw happen to the advert: since when we have it, its renewal, its changes of pay."""
+    days = math.floor((now - o.first_seen_at).total_seconds() / DAY_S)
+    lines = [f"U nas od {day(o.first_seen_at, tz)}" + (f" ({days} dni)" if days > 1 else "")]
+    posted = o.posted_at or o.first_seen_at
+    if o.renewed_at and (o.renewed_at - posted).total_seconds() > DAY_S:
+        hung = math.floor((now - posted).total_seconds() / DAY_S)
+        lines.append(f"Odnowione {day(o.renewed_at, tz)}; wisi od {day(posted, tz)}" + (f" ({hung} dni)" if hung > 1 else ""))
+    for was in o.pay_history or []:
+        try:
+            at = datetime.fromisoformat(was["at"])
+        except (KeyError, ValueError):
+            continue
+        old, new_top, old_top = _pay_short(was), max(o.b2b_max or 0, o.uop_max or 0), max(was.get("b2b_max") or 0, was.get("uop_max") or 0)
+        way = "podniesiona" if new_top > old_top else "obniżona" if new_top < old_top else "zmieniona"
+        lines.append(f"Stawka {way} {day(at, tz)}" + (f": było {old}" if old else ""))
+    return lines
+
+
+def company_of(o: Offer, others: list[Offer], applied: list[tuple[str, str]]) -> dict[str, Any]:
+    """The offer's company beyond this advert: its other live adverts ([id, title, pay, mode, level], newest first)
+    and the person's applications to it ([title, how it stands])."""
+    rest = sorted((x for x in others if x.id != o.id), key=lambda x: x.posted_at or x.first_seen_at, reverse=True)
+    return {
+        "n": len(rest),
+        "of": [[x.id, x.title, _pay_short(x), MODE.get(x.mode, x.mode), ", ".join(x.seniority or [])] for x in rest[:8]],
+        "ap": [list(a) for a in applied],
+    }
+
+
+def offer_view(
+    o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo, company: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Needs o.company and o.sources loaded."""
     m = score(have, c, o)
     pay = pay_lines(o)
@@ -148,7 +192,17 @@ def offer_view(o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInf
         "eq": o.equipment or "", "d": posted, "ago": ago_text(posted), "nw": int(posted < 1),
         "g": groups, "ta": tasks[:TASKS], "tx": max(0, len(tasks) - TASKS),
         "be": benefits[:BENEFITS], "bx": max(0, len(benefits) - BENEFITS), "u": url,
+        "src": [[SOURCES[x.source].NAME if x.source in SOURCES else x.source, x.url] for x in _portals(sources)],
+        "hist": history(o, now, tz), "co": company or {"n": 0, "of": [], "ap": []},
     }
+
+
+def _portals(sources: list[Any]) -> list[Any]:
+    """One advert of each portal the offer is on (a portal lists a job once per city): a live one first."""
+    seen: dict[str, Any] = {}
+    for x in sorted(sources, key=lambda x: (not x.active, x.id)):
+        seen.setdefault(x.source, x)
+    return [x for x in seen.values() if x.active] or list(seen.values())[:1]
 
 
 def _start_day(start: str, tz: ZoneInfo) -> str:
