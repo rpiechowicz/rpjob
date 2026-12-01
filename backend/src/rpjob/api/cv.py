@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, UploadFile
 from sqlalchemy import delete
 
-from rpjob.api.deps import CurrentUser, DbSession
+from rpjob.api.deps import CurrentUser, DbSession, one_at_a_time
 from rpjob.config import get_settings
 from rpjob.models import CvDocument, Flow
 from rpjob.services import reading
@@ -28,13 +28,13 @@ KINDS = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-off
 MIN_CHARS = 120
 
 
-async def _read(file: UploadFile) -> dict[str, Any]:
+def _read(file: UploadFile) -> dict[str, Any]:
     """The uploaded file read into a document's fields, or the reason it cannot be a CV (in the app's words)."""
     name = (file.filename or "cv").strip()[:255]
     ext = name[name.rfind("."):].lower() if "." in name else ""
     if ext not in KINDS:
         raise HTTPException(422, "Obsługujemy PDF i DOCX")
-    data = await file.read(MAX_BYTES + 1)
+    data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "Plik jest większy niż 5 MB")
     try:
@@ -62,8 +62,10 @@ def _put(s, user_id: int, fields: dict[str, Any], *, pending: bool) -> CvDocumen
 
 
 @router.post("")
-async def upload_cv(file: UploadFile, s: DbSession, user: CurrentUser, pending: bool = False) -> dict[str, Any]:
-    fields = await _read(file)
+def upload_cv(file: UploadFile, s: DbSession, user: CurrentUser, pending: bool = False) -> dict[str, Any]:
+    # Not async: reading a CV takes seconds, and on the event loop every other request would wait for it
+    fields = _read(file)
+    one_at_a_time(s, user)
     if not pending:
         # A new start: what an earlier CV began (the ticked technologies, the requirements being walked
         # through) begins again with this one; a search already saved stays as it is
@@ -84,6 +86,7 @@ async def upload_cv(file: UploadFile, s: DbSession, user: CurrentUser, pending: 
 @router.post("/accept")
 def accept_cv(s: DbSession, user: CurrentUser) -> dict[str, Any]:
     """The newer CV is the one on file from now on."""
+    one_at_a_time(s, user)
     newer = cv_of(s, user.id, pending=True)
     if newer is None:
         raise HTTPException(404, "Nie ma nowego CV do zapisania")

@@ -57,6 +57,13 @@ def normalize_text(text: str) -> str:
     return _PUA.sub(" ", text)
 
 
+#: What a CV's file may hold: its text unpacked, the page headers read, its pages
+MAX_DOCX_BODY = 20_000_000
+MAX_DOCX_HEADER = 2_000_000
+MAX_DOCX_HEADERS = 6
+MAX_PDF_PAGES = 40
+
+
 def _docx_text(data: bytes) -> str:
     """A DOCX's text in reading order: the page header first (many CVs keep the name there), then the
     body with its tables and text boxes. A table row's date cell is joined to the text beside it, a
@@ -67,7 +74,9 @@ def _docx_text(data: bytes) -> str:
     from defusedxml import ElementTree as ET  # an uploaded file: no entity expansion, no external entities
 
     z = zipfile.ZipFile(io.BytesIO(data))
-    if z.getinfo("word/document.xml").file_size > 40_000_000:
+    headers = sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n))[:MAX_DOCX_HEADERS]
+    # A few kilobytes of zip can unpack to gigabytes: every part is measured before it is read
+    if z.getinfo("word/document.xml").file_size > MAX_DOCX_BODY or any(z.getinfo(n).file_size > MAX_DOCX_HEADER for n in headers):
         raise ValueError("Za duży dokument")
 
     def own(p) -> str:
@@ -129,7 +138,7 @@ def _docx_text(data: bytes) -> str:
 
     out: list[str] = []
     seen: set[str] = set()
-    for name in sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n)):
+    for name in headers:
         for t in walk(ET.fromstring(z.read(name))):
             if t.strip() and t.strip() not in seen:
                 seen.add(t.strip())
@@ -191,6 +200,9 @@ def _pdf_texts(data: bytes) -> tuple[list[str], int]:
             reader.decrypt("")
         except Exception:
             raise ValueError("PDF jest zabezpieczony hasłem") from None
+    if len(reader.pages) > MAX_PDF_PAGES:
+        # Reading takes time with every page, and no CV has this many
+        raise ValueError(f"Ten plik ma ponad {MAX_PDF_PAGES} stron. To na pewno CV?")
     texts = ["\n".join(page.extract_text() or "" for page in reader.pages)]
     try:
         layout = [page.extract_text(extraction_mode="layout") or "" for page in reader.pages]

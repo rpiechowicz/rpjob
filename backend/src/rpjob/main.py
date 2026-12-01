@@ -2,18 +2,26 @@
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from rpjob import __version__
 from rpjob.api import api_router, dev
-from rpjob.api.auth import OriginCheck, SecurityHeaders
+from rpjob.api.auth import BodyLimit, OriginCheck, SecurityHeaders
 from rpjob.config import get_settings
 from rpjob.services.accounts import server_secret
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
+
+
+def _refused_by_the_database(request: Request, exc: Exception) -> JSONResponse:
+    """What passed the schema but the database cannot hold (a zero byte in a text, a number past
+    its column) is the request's fault, not the server's."""
+    return JSONResponse({"detail": "Nieprawidłowe dane"}, 422)
 
 
 def create_app() -> FastAPI:
@@ -51,8 +59,10 @@ def create_app() -> FastAPI:
     )
     # Added later = stands further out: the headers go on every answer, a write from another site
     # is turned away before anything else looks at it
+    app.add_middleware(BodyLimit)
     app.add_middleware(OriginCheck, allowed=settings.allowed_origins)
     app.add_middleware(SecurityHeaders, production=settings.production)
+    app.add_exception_handler(DataError, _refused_by_the_database)
     app.include_router(api_router, prefix="/api")
     if settings.dev_tools:
         app.include_router(dev.router, prefix="/api")

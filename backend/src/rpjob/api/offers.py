@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from rpjob.api.deps import CurrentUser, DbSession
+from rpjob.api.deps import CurrentUser, DbSession, one_at_a_time
 from rpjob.config import get_settings
 from rpjob.models import Offer, UserOffer
 from rpjob.services import reading
@@ -32,7 +32,7 @@ def list_offers(s: DbSession, user: CurrentUser) -> dict[str, Any]:
 
 
 class Mark(BaseModel):
-    id: int
+    id: int = Field(gt=0, lt=2**31)
     seen: bool | None = None
     saved: bool | None = None
     gone: bool | None = None
@@ -45,6 +45,7 @@ class MarksIn(BaseModel):
 @router.post("/marks", status_code=204)
 def set_marks(body: MarksIn, s: DbSession, user: CurrentUser) -> None:
     """Marks changed on some offers: only what is given changes."""
+    one_at_a_time(s, user)
     ids = {m.id for m in body.changes}
     known = set(s.scalars(select(Offer.id).where(Offer.id.in_(ids)))) if ids else set()
     mine = select(UserOffer).where(UserOffer.user_id == user.id, UserOffer.offer_id.in_(ids))

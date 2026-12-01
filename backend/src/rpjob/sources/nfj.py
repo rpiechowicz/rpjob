@@ -45,7 +45,11 @@ def fetch_list(client: httpx.Client | None = None) -> list[dict[str, Any]]:
     try:
         r = client.get(f"{BASE}/api/posting")
         r.raise_for_status()
-        return r.json().get("postings", [])
+        postings = r.json().get("postings")
+        if not isinstance(postings, list):
+            # An answer of another shape is not "no adverts today": the ingest must not read it as one
+            raise ValueError("nfj: the list answer has no postings")
+        return postings
     finally:
         if own:
             client.close()
@@ -56,16 +60,22 @@ def is_it(posting: dict[str, Any]) -> bool:
     return posting.get("category") in IT_CATEGORIES
 
 
+def _text(value: Any, limit: int) -> str:
+    """A text of the portal's, as long as its column lets it be (and without what Postgres refuses)."""
+    return str(value or "").replace("\x00", "").strip()[:limit]
+
+
 def to_list_item(p: dict[str, Any]) -> ListItem:
     loc = p.get("location") or {}
     logo = (p.get("logo") or {}).get("jobs_listing_2x") or (p.get("logo") or {}).get("jobs_listing")
+    logo_url = LOGO_BASE + logo if logo else None
     tags = [t["value"] for t in (p.get("tiles") or {}).get("values", []) if t.get("type") == "requirement"]
     return ListItem(
         source=SOURCE,
         external_id=p["id"],
-        url=f"{BASE}/pl/job/{p.get('url') or p['id']}",
-        company=(p.get("name") or "").strip(),
-        title=(p.get("title") or "").strip(),
+        url=f"{BASE}/pl/job/{p.get('url') or p['id']}"[:600],
+        company=_text(p.get("name"), 200),
+        title=_text(p.get("title"), 300),
         category=p.get("category"),
         seniority=list(p.get("seniority") or []),
         pay=nz.pay_from_list_salary(p.get("salary")),
@@ -74,14 +84,19 @@ def to_list_item(p: dict[str, Any]) -> ListItem:
         posted_at=nz.ms_to_dt(p.get("posted")),
         renewed_at=nz.ms_to_dt(p.get("renewed") or p.get("posted")),
         tags=tags,
-        logo_url=(LOGO_BASE + logo) if logo else None,
+        logo_url=logo_url if logo_url and len(logo_url) <= 500 else None,
     )
 
 
 def list_items(postings: list[dict[str, Any]]) -> Iterator[ListItem]:
+    seen: set[str] = set()
     for p in postings:
         if not is_it(p) or not p.get("id") or not p.get("title"):
             continue
+        # An id is the posting's key here: one that is not a usable one, or comes a second time, is left out
+        if not isinstance(p["id"], str) or len(p["id"]) > 300 or "\x00" in p["id"] or p["id"] in seen:
+            continue
+        seen.add(p["id"])
         try:
             yield to_list_item(p)
         except Exception:  # one odd posting must not stop the run

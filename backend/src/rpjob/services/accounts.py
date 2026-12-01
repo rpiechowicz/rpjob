@@ -10,6 +10,7 @@ import hmac
 import logging
 import re
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from functools import lru_cache
@@ -383,10 +384,13 @@ def _send_code(email: str, subject: str, code: str, what: str) -> None:
     mail.send(email, subject, _code_text(code, what))
 
 
-def request_code(s: Session, email: str, invite_token: str | None, client: Client) -> bool:
+def request_code(
+    s: Session, email: str, invite_token: str | None, client: Client, may_send: Callable[[], bool] | None = None
+) -> bool:
     """E-mail a code to `email` if it may sign in: an account's address, or one with a valid
     invite. Whether it went is for the caller only - the browser is told the same either way.
-    A new code ends the ones sent before it."""
+    A new code ends the ones sent before it. `may_send` is asked only when a code is about to
+    go (a limit on the codes sent must not be used up by addresses that get none)."""
     user = user_by_address(s, email)
     invite = None
     if user is None:
@@ -396,6 +400,8 @@ def request_code(s: Session, email: str, invite_token: str | None, client: Clien
             return False
     elif user.disabled_at is not None:
         _no_access(s, client, method="email", user_id=user.id)
+        return False
+    if may_send is not None and not may_send():
         return False
     code = _issue_code(s, email, "login", client, invite=invite, user_id=user.id if user is not None else None)
     _send_code(email, f"Kod do rpjob: {code}", code, "Twój kod do zalogowania w rpjob")

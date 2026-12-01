@@ -8,6 +8,7 @@ the sign-in routes.
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from rpjob.config import get_settings
@@ -29,3 +30,10 @@ def current_user(request: Request, s: DbSession) -> User:
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+def one_at_a_time(s: Session, user: User) -> None:
+    """Until this request commits, the user's other writes wait for it. The app sends its changes
+    one after another, but two tabs (or a retry) do not: two requests that both find no row yet
+    would both make it, and one of them would fail. Call it before the row is looked for."""
+    s.execute(select(User.id).where(User.id == user.id).with_for_update())

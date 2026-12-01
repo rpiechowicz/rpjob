@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from rpjob.api.deps import CurrentUser, DbSession
+from rpjob.api.deps import CurrentUser, DbSession, one_at_a_time
 from rpjob.models import Application, Offer
 
 router = APIRouter(prefix="/applications", tags=["applications"])
@@ -32,8 +32,9 @@ class ApplicationIn(BaseModel):
 
 @router.put("/{offer_id}", status_code=204)
 def put_application(offer_id: int, body: ApplicationIn, s: DbSession, user: CurrentUser) -> None:
-    if s.get(Offer, offer_id) is None:
+    if not 0 < offer_id < 2**31 or s.get(Offer, offer_id) is None:
         raise HTTPException(404, "Nie ma takiej oferty")
+    one_at_a_time(s, user)
     a = s.get(Application, (user.id, offer_id))
     if a is None:
         a = Application(user_id=user.id, offer_id=offer_id)
@@ -50,6 +51,8 @@ def put_application(offer_id: int, body: ApplicationIn, s: DbSession, user: Curr
 @router.delete("/{offer_id}", status_code=204)
 def delete_application(offer_id: int, s: DbSession, user: CurrentUser) -> None:
     """Taken back: the CV did not go out after all."""
+    if not 0 < offer_id < 2**31:
+        return
     a = s.get(Application, (user.id, offer_id))
     if a is not None:
         s.delete(a)

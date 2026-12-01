@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from rpjob.config import get_settings
@@ -56,9 +56,24 @@ def _apply_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
         o.paid_leave = pay["paid_leave"]
 
 
+#: A list with fewer than this share of the postings active now is taken for a broken answer
+MIN_LIST_SHARE = 0.5
+#: ...once there are at least this many: a small collection (a first run, a test) may shrink freely
+MIN_LIST_GUARD = 50
+
+
+class ListRefused(Exception):
+    """The portal's list is too short to be believed: nothing was changed."""
+
+
 def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int]:
     """Fold the list into offers. Returns counts."""
     now = _now()
+    # What is not in the list is marked gone below. A list cut short or empty (an error answered
+    # with 200, a changed shape) would take every offer away until the next good run: refuse it
+    active = s.scalar(select(func.count()).select_from(OfferSource).where(OfferSource.source == source, OfferSource.active)) or 0
+    if active >= MIN_LIST_GUARD and len(items) < active * MIN_LIST_SHARE:
+        raise ListRefused(f"{source}: the list has {len(items)} postings where {active} are active; nothing changed")
     groups: dict[str, list[ListItem]] = defaultdict(list)
     for it in items:
         groups[nz.dedupe_key(it.company, it.title, it.pay)].append(it)
@@ -125,7 +140,7 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
                     source=source,
                     external_id=it.external_id,
                     url=it.url,
-                    city=it.cities[0] if it.cities else None,
+                    city=it.cities[0][:100] if it.cities else None,
                     renewed_at=it.renewed_at,
                     last_seen_at=now,
                     active=True,
@@ -171,8 +186,9 @@ def apply_detail(s: Session, o: Offer, d: Detail) -> None:
     o.tasks = d.tasks
     o.benefits = d.benefits
     o.perks = d.perks
-    o.equipment = d.equipment
-    o.start = d.start
+    # As long as their columns let them be
+    o.equipment = d.equipment[:200] if d.equipment else d.equipment
+    o.start = d.start[:20] if d.start else d.start
     o.description = nz.html_to_text(d.description_html)[:8000] or None
     if d.remote_days is not None:
         o.remote_days = d.remote_days
@@ -186,7 +202,7 @@ def apply_detail(s: Session, o: Offer, d: Detail) -> None:
     if d.expires_at:
         o.expires_at = d.expires_at
     if d.company_size and not o.company.size:
-        o.company.size = d.company_size
+        o.company.size = d.company_size[:40]
     o.has_detail = True
 
 
@@ -216,19 +232,25 @@ def fetch_details(s: Session, max_details: int | None = None, offer_ids: list[in
     done = failed = 0
     with nfj._client() as client:
         for i, (o, src) in enumerate(todo):
+            # Read now: after a failed write the row cannot be asked for anything
+            external_id = src.external_id
             try:
-                raw = nfj.fetch_detail(src.external_id, client)
-                if raw is None:
-                    src.active = False
-                else:
-                    src.raw_detail = raw
-                    src.detail_fetched_at = _now()
-                    src.detail_renewed_at = src.renewed_at
-                    apply_detail(s, o, nfj.parse_detail(raw))
+                raw = nfj.fetch_detail(external_id, client)
+                # One detail the database refuses is undone alone; the ones before it and after it stay
+                with s.begin_nested():
+                    if raw is None:
+                        src.active = False
+                    else:
+                        src.raw_detail = raw
+                        src.detail_fetched_at = _now()
+                        src.detail_renewed_at = src.renewed_at
+                        apply_detail(s, o, nfj.parse_detail(raw))
+                    s.flush()
+                if raw is not None:
                     done += 1
             except Exception:
                 failed += 1
-                log.exception("nfj detail failed: %s", src.external_id)
+                log.exception("nfj detail failed: %s", external_id)
             if (i + 1) % 25 == 0:
                 s.commit()
                 log.info("details: %d/%d", i + 1, len(todo))

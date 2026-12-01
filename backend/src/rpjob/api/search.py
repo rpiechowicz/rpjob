@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from rpjob.api.app import search_out
-from rpjob.api.deps import CurrentUser, DbSession
+from rpjob.api.deps import CurrentUser, DbSession, one_at_a_time
 from rpjob.models import Search
 from rpjob.services.matching import score
 from rpjob.services.search import Criteria, funnel, load_facts
@@ -58,6 +58,7 @@ def save_search(body: SearchIn, s: DbSession, user: CurrentUser) -> dict[str, An
         "min_pay": body.minPay, "no_pay": body.noPay, "contracts": body.contracts,
         "languages": {code[:8]: level for code, level in body.langs.items() if 1 <= level <= 7}, "excluded": _canonical(body.excl),
     })
+    one_at_a_time(s, user)
     se = search_of(s, user.id)
     if se is None:
         se = Search(user_id=user.id)
