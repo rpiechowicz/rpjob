@@ -20,11 +20,12 @@ export const PATHS = {
   account: "/konto",
 } as const;
 
+// The app's places, as the rail shows them: an icon each (24 px grid, drawn with a stroke), its name beside it on hover
 const NAV = [
-  { to: PATHS.offers, label: "Oferty" },
-  { to: PATHS.applications, label: "Aplikacje" },
-  { to: PATHS.myRequirements, label: "Wymagania" },
-  { to: PATHS.cv, label: "CV" },
+  { to: PATHS.offers, label: "Oferty", icon: "M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 13h18" },
+  { to: PATHS.applications, label: "Aplikacje", icon: "M22 2 11 13 M22 2l-7 20-4-9-9-4 20-7Z" },
+  { to: PATHS.myRequirements, label: "Wymagania", icon: "M4 6h9 M17 6h3 M13 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 12h3 M11 12h9 M7 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 18h10 M18 18h2 M14 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z" },
+  { to: PATHS.cv, label: "CV", icon: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z M14 3v5h5 M9 13h6 M9 17h4" },
 ];
 
 const STEPS = ["Twoje CV", "Analiza", "Wymagania", "Oferty"];
@@ -80,28 +81,34 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
       </div>
 
       <header style={{ position: "relative", borderBottom: "1px solid #2B2924" }}>
-        <div className={`w-wrap w-top${app ? " has-nav" : ""}`}>
+        <div className="w-wrap w-top">
           <Link to={home} className="w-f logo" aria-label={app ? "rpjob, lista ofert" : mode === "gate" ? "rpjob" : "rpjob, strona główna"}>
             <span>rp</span>
             <span className="logo-job">job</span>
           </Link>
-          {app ? (
-            <nav className="o-nv" aria-label="Główne">
-              {NAV.map((n) => (
-                <NavLink key={n.to} to={n.to} end className="w-f">
-                  {n.label}
-                </NavLink>
-              ))}
-            </nav>
-          ) : null}
           {mode !== "gate" ? (
             <Link to={PATHS.account} className="w-acc w-f account" aria-label={`Konto: ${account}`}>
-              <span className="w-acc-n w-mono">{account}</span>
               <span className="w-av">{account.charAt(0).toUpperCase()}</span>
             </Link>
           ) : null}
         </div>
       </header>
+
+      {/* The menu hangs at the window's left edge, half way down, as icons (the owner, 2026-12-01: "menu po lewej stronie
+          jako takie wiszące, na samych ikonach"; "chcę jak najwięcej przestrzeni od góry"). The header keeps the mark, the
+          view's title in its middle, and the account. In one column the rail is a row of tabs under the header. */}
+      {app ? (
+        <nav className="rail" aria-label="Główne">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} end className="w-f" aria-label={n.label}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={n.icon} />
+              </svg>
+              <span className="rail-n">{n.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      ) : null}
 
       {children}
     </div>

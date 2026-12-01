@@ -102,7 +102,8 @@ function makeCvs() {
   await p.waitForTimeout(900);
   await shot("w1-gate-in");
   ok(at() === "/start", "a new account has no CV: the gate goes straight on to Welcome", at());
-  ok((await text("header")).includes(mail), "the header shows the signed-in address", await text("header"));
+  // The header shows the account as its initial; the address is the name of that link
+  ok(((await p.locator("header .account").getAttribute("aria-label")) || "").includes(mail), "the header names the signed-in address", await text("header"));
 
   // 3. Guards of the first run
   await p.goto(base + "/analiza"); await p.waitForTimeout(500);
@@ -282,7 +283,7 @@ function makeCvs() {
   const came = await p.evaluate(() => fetch("/api/offers", { credentials: "include" }).then((r) => r.json()).then((j) => j.offers.filter((o) => o.d < 3).length));
   ok((await text("h1")).includes(came ? "Od ostatniej wizyty" : "Dla Ciebie mamy"), "the sample account opens on the offers, as a return (" + came + " new since)", await text("h1"));
   ok((await text(".a-lede")).includes("Ostatnia wizyta 3 dni temu"), "three days later", await text(".a-lede"));
-  ok((await text("header")).includes("rafal@example.com"), "under the sample address", await text("header"));
+  ok(((await p.locator("header .account").getAttribute("aria-label")) || "").includes("rafal@example.com"), "under the sample address", await text("header"));
   await shot("w11-demo-offers");
   await p.goto(base + "/aplikacje"); await p.waitForTimeout(1500);
   ok((await text("h1")).includes("W toku masz 6 aplikacji"), "with the sample's six applications under way", await text("h1"));
