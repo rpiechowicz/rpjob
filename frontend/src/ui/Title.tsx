@@ -6,9 +6,19 @@ const STAGGER = 18;
 
 type Roll = { text: string; prev: string; seq: number };
 
-/** Remembers the text before the current one, and counts the changes (their parity picks the keyframes, so the animation runs again) */
-function useRoll(text: string): Roll {
-  const [roll, setRoll] = useState<Roll>({ text, prev: "", seq: 0 });
+// What the app's title last said, in each of its two parts: the title of the next view rolls on from it, as if it were one title
+const said: Record<string, string> = {};
+
+/**
+ * Remembers the text before the current one, and counts the changes (their parity picks the keyframes, so the animation runs again).
+ * With `carry` the text another view's title left in that part is the one before the first.
+ */
+function useRoll(text: string, carry?: string): Roll {
+  const [roll, setRoll] = useState<Roll>(() => {
+    const prev = carry && said[carry] !== undefined && said[carry] !== text ? said[carry] : "";
+    return { text, prev, seq: prev ? 1 : 0 };
+  });
+  if (carry) said[carry] = text;
   if (roll.text !== text) setRoll({ text, prev: roll.text, seq: roll.seq + 1 });
   return roll;
 }
@@ -57,8 +67,8 @@ function Letters({ text, anim }: { text: string; anim: string }) {
  * `hold` keeps the pill at least that wide (the widest text shown while texts cycle), so the line does not jump.
  * `announce={false}` for a pill that rotates on its own: a screen reader should not hear every turn.
  */
-export function Pill({ text, hold = 0, announce = true }: { text: string; hold?: number; announce?: boolean }) {
-  const roll = useRoll(text);
+export function Pill({ text, hold = 0, announce = true, carry }: { text: string; hold?: number; announce?: boolean; carry?: string }) {
+  const roll = useRoll(text, carry);
   const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text);
   const odd = roll.seq % 2 === 1;
   const still = !roll.prev;
@@ -78,8 +88,8 @@ export function Pill({ text, hold = 0, announce = true }: { text: string; hold?:
 }
 
 /** The words before the pill. When they change, the old ones blur away downwards, the new ones drop in, and the width follows */
-export function Lead({ text }: { text: string }) {
-  const roll = useRoll(text);
+export function Lead({ text, carry }: { text: string; carry?: string }) {
+  const roll = useRoll(text, carry);
   const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text);
   const odd = roll.seq % 2 === 1;
   return (
@@ -98,11 +108,13 @@ export function Lead({ text }: { text: string }) {
 
 /** A title of the app's views: changing words, then the pill. Views with fixed words pass them as children instead */
 export function Title({ lead, pill, hold, children }: { lead?: string; pill: string; hold?: number; children?: React.ReactNode }) {
+  // The first title of a visit makes an entrance; the ones after it carry on from the one before
+  const [first] = useState(() => said.pill === undefined);
   return (
     <h1 className="a-h1">
-      {lead !== undefined ? <Lead text={lead} /> : null}
-      <span className="w-bl" style={{ animationDelay: "110ms" }}>
-        <Pill text={pill} hold={hold} />
+      {lead !== undefined ? <Lead text={lead} carry="lead" /> : null}
+      <span className={first ? "w-bl" : undefined} style={{ display: "inline-block", animationDelay: "110ms" }}>
+        <Pill text={pill} hold={hold} carry="pill" />
       </span>
       {children}
     </h1>

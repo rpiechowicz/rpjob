@@ -84,9 +84,26 @@ const app = (
  * The app shows nothing until it knows who is signed in and has what is theirs (one answer, the offers a second one):
  * after that every view opens at once, with no state of waiting anywhere.
  */
+/** The app's places are fetched ahead, so going to one never waits on its code with an empty page */
+function ahead(): void {
+  const all = () => {
+    void import("@/views/Offers");
+    void import("@/views/Applications");
+    void import("@/views/Requirements");
+    void import("@/views/Analysis");
+    void import("@/views/Searching");
+    void import("@/views/Account");
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(all, { timeout: 2500 });
+  else setTimeout(all, 800);
+}
+
 function start(): void {
   load().then(
-    () => root.render(app),
+    () => {
+      root.render(app);
+      ahead();
+    },
     () =>
       root.render(
         <BrowserRouter>

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 
 import { useAccount } from "@/account";
 
@@ -29,6 +29,12 @@ const NAV = [
 ];
 
 const STEPS = ["Twoje CV", "Analiza", "Wymagania", "Oferty"];
+
+// Going from one of the app's places to another must read as one page (the owner, 2026-12-01: "to powinno być jak SPA, bo za
+// dużo rzeczy się przełącza"). Every view draws its own Page, so the frame remembers here what it last showed: whether the
+// app's frame is on screen already (then nothing of it makes an entrance again), and where the rail's mark was (it slides from there)
+let framed = false;
+let markAt = -1;
 
 type PageProps = {
   /** "app": the header carries the navigation. "start": the first run (no navigation; its views show the steps themselves). "gate": the mark only */
@@ -68,9 +74,18 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
   };
   const onLeave = () => dots.current?.style.setProperty("--on", "0");
   const app = mode === "app";
+  const { pathname } = useLocation();
+  const place = NAV.findIndex((n) => n.to === pathname);
+  const [carry] = useState(() => {
+    const was = { on: app && framed, from: markAt };
+    framed = app;
+    markAt = app ? place : -1;
+    return was;
+  });
+  const slide = carry.on && place >= 0 && carry.from >= 0 && carry.from !== place;
   const home = app ? PATHS.offers : mode === "gate" ? PATHS.gate : PATHS.welcome;
   return (
-    <div className={`page${app ? " app" : ""}${fit ? " fit" : ""}${className ? ` ${className}` : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div className={`page${app ? " app" : ""}${carry.on ? " spa" : ""}${fit ? " fit" : ""}${className ? ` ${className}` : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="w-aur" aria-hidden="true">
         <i className="a1" style={drift} />
         <i className="a2" style={drift} />
@@ -80,7 +95,7 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
         <span className="w-dots-on" />
       </div>
 
-      <header style={{ position: "relative", borderBottom: "1px solid #2B2924" }}>
+      <header style={{ position: "relative" }}>
         <div className="w-wrap w-top">
           <Link to={home} className="w-f logo" aria-label={app ? "rpjob, lista ofert" : mode === "gate" ? "rpjob" : "rpjob, strona główna"}>
             <span>rp</span>
@@ -100,7 +115,7 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
       {app ? (
         <nav className="rail" aria-label="Główne">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end className="w-f" aria-label={n.label}>
+            <NavLink key={n.to} to={n.to} end className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={n.icon} />
               </svg>
