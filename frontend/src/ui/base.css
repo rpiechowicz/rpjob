@@ -196,17 +196,22 @@ html{scrollbar-color:#3A3731 transparent}
 /* The app's frame (the owner, 2026-12-01: "chcę mieć więcej przestrzeni od góry… rp job oraz user może zostać, tylko user bez
    e-maila, i aby w centrum headera było ile ofert, bez tego description… menu po lewej stronie jako takie wiszące, na samych
    ikonach"). The header is one line: the mark, the view's title in its middle, the account. The menu is a rail of icons. */
-.rail{position:fixed;z-index:20;left:max(14px,calc((100vw - 1264px) / 2 - 40px));top:16px;bottom:16px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
+.rail{position:fixed;z-index:20;left:max(14px,calc((100vw - 1264px) / 2 - 40px));top:16px;bottom:16px;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
 @keyframes railIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-/* The mark at the rail's top, the account at its foot */
-.rail a.rail-logo{position:absolute;top:8px;left:6px;flex-direction:column;gap:1px;height:46px;font-size:13px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
-.rail a.rail-logo i{font-style:normal;padding:0 5px 1px;border-radius:5px;background:#4460F0;color:#FFFFFF}
-.rail a.rail-acc{position:absolute;bottom:8px;left:6px}
-.rail a.rail-acc[aria-current="page"]{background:transparent}
+.rail > *{pointer-events:auto}
+/* The places: one capsule, half way down */
+.rail-nav{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* The mark above it and the account below it stand alone, level with the title and with the foot */
+.rail a.rail-logo{position:absolute;top:0;left:50%;flex-direction:column;gap:2px;width:46px;height:44px;margin-left:-23px;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
+.rail a.rail-logo:hover{background:transparent}
+.rail a.rail-logo i{font-style:normal;padding:0 6px 1px;border-radius:6px;background:#4460F0;color:#FFFFFF;transition:background .15s}
+.rail a.rail-logo:hover i{background:#5A74FF}
+.rail a.rail-acc{position:absolute;bottom:-4px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%}
+.rail a.rail-acc:hover,.rail a.rail-acc[aria-current="page"]{background:transparent}
 .rail a.rail-acc[aria-current="page"]::before{content:none}
-.rail-acc .w-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border:1px solid #3A3731;border-radius:50%;background:#1F1E1A;font-size:12.5px;font-weight:600;color:#EFECE5;transition:border-color .15s}
-.rail-acc:hover .w-av{border-color:#8C877D}
-.rail-acc[aria-current="page"] .w-av{border-color:#EFECE5}
+.rail-acc .w-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;border:1px solid #3A3731;border-radius:50%;background:#1B1A17;font-size:13px;font-weight:600;color:#EFECE5;transition:border-color .15s,background .15s}
+.rail-acc:hover .w-av{border-color:#8C877D;background:#24221E}
+.rail-acc[aria-current="page"] .w-av{border-color:#6F86FF;color:#FFFFFF}
 .rail a{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;color:#8C877D;text-decoration:none;transition:color .15s,background .15s}
 .rail a:hover{color:#EFECE5;background:#1F1E1A}
 .rail a:active svg{transform:scale(.92)}
@@ -245,7 +250,8 @@ html{scrollbar-color:#3A3731 transparent}
 }
 @media (max-width:940px){
   /* One column: the rail lies down under the header as a row of tabs, each with its name */
-  .rail{position:static;flex-direction:row;justify-content:center;gap:2px;padding:6px 12px;border:0;border-bottom:1px solid #22201C;border-radius:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transform:none;animation:none}
+  .rail{position:static;width:auto;flex-direction:row;justify-content:center;gap:2px;padding:6px 12px;border-bottom:1px solid #22201C;pointer-events:auto;animation:none}
+  .rail-nav{display:contents}
   .rail a{flex:1 1 0;width:auto;max-width:140px;height:44px;gap:8px}
   .rail a[aria-current="page"]::before{left:14px;right:14px;top:auto;bottom:-7px;width:auto;height:2px;border-radius:1px;animation-name:wDraw;transform-origin:left}
   .rail-n{position:static;padding:0;border:0;background:transparent;color:inherit;font-size:13px;opacity:1;transform:none;transition:none}

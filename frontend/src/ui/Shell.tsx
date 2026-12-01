@@ -111,7 +111,8 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
 
       {/* The menu is a rail of icons down the window's left edge (the owner, 2026-12-01: "menu po lewej stronie jako takie
           wiszące, na samych ikonach"; "chcę jak najwięcej przestrzeni od góry"; of the variant with no header: "podoba mi się
-          z A ten bar"). On a desktop it carries the mark at its top and the account at its foot, and the app has no header.
+          z A ten bar"). On a desktop the app has no header: the mark floats over the rail and the account under it, each on its own (the owner, of one
+          bar from top to bottom: "to menu takie rozciągnięte średnio wygląda… podziel to jakoś").
           In one column the header stays, and the rail is a row of tabs under it. */}
       {app ? (
         <nav className="rail" aria-label="Główne">
@@ -119,10 +120,7 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
             <span>rp</span>
             <i>job</i>
           </Link>
-          <NavLink to={PATHS.account} end className="w-f rail-acc" aria-label={`Konto: ${account}`}>
-            <span className="w-av">{account.charAt(0).toUpperCase()}</span>
-            <span className="rail-n">Konto</span>
-          </NavLink>
+          <div className="rail-nav">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -131,6 +129,11 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
               <span className="rail-n">{n.label}</span>
             </NavLink>
           ))}
+          </div>
+          <NavLink to={PATHS.account} end className="w-f rail-acc" aria-label={`Konto: ${account}`}>
+            <span className="w-av">{account.charAt(0).toUpperCase()}</span>
+            <span className="rail-n">Konto</span>
+          </NavLink>
         </nav>
       ) : null}
 

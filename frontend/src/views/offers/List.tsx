@@ -189,8 +189,8 @@ export function List(p: Props) {
           holds back the most says what loosening it would bring. Under them one line: which offers, and in what order. */}
       <div className="list-head o-head">
         <div className="o-q">
-          <div className="o-qc">
           <span className="o-ql w-mono">Szukam</span>
+          <div className="o-qc">
           {searchLineNow()
             .split(" · ")
             .filter(Boolean)

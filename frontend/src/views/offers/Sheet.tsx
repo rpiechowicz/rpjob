@@ -49,12 +49,12 @@ function partsOf(o: Offer) {
   return rows.map((p, i) => ({ k: p[0], v: p[1], pts: `${score(o.parts[i])} / ${score(p[2])}`, w: `${Math.round((o.parts[i] / p[2]) * 100)}%` }));
 }
 
-function Section({ name, note }: { name: string; note?: string }) {
+function Section({ name, note, tone }: { name: string; note?: string; tone?: "good" | "you" }) {
   return (
     <div className="o-sec">
       <span className="tx w-mono">{name}</span>
       <span className="ln" aria-hidden="true" />
-      {note ? <span className="mt w-mono">{note}</span> : null}
+      {note ? <span className={`mt w-mono${tone ? ` ${tone}` : ""}`}>{note}</span> : null}
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
               {factsOf(o).map((f, i) => (
                 <div key={i} className="o-fact">
                   <dt>
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6F86FF" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                       <path d={f.icon} />
                     </svg>
                     {f.k}
@@ -149,7 +149,7 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
               ))}
             </dl>
 
-            <Section name="Technologie" note={`masz ${mh} z ${o.mu.length}`} />
+            <Section name="Technologie" note={`masz ${mh} z ${o.mu.length}`} tone={o.mu.length && mh === o.mu.length ? "good" : undefined} />
             <p className="o-sub">Wymagane</p>
             <Tokens list={o.mu.map((x) => tok(x[0], !!x[1]))} />
             {o.ni.length > 0 ? (
@@ -199,15 +199,15 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
 
             {o.co.n > 0 || o.co.ap.length > 0 ? (
               <>
-                <Section name="Firma" note={o.co.n ? `${o.co.n} ${plural(o.co.n, ["inna oferta", "inne oferty", "innych ofert"])}` : undefined} />
+                <Section name="Firma" note={o.co.n ? `${o.co.n} ${plural(o.co.n, ["inna oferta", "inne oferty", "innych ofert"])}` : undefined} tone="you" />
                 {o.co.ap.length > 0 ? (
                   <>
                     <p className="o-sub">Twoje aplikacje do tej firmy</p>
                     <ul className="o-co">
                       {o.co.ap.map((a, i) => (
-                        <li key={i}>
+                        <li key={i} className="o-cr">
                           <span className="t">{a[0]}</span>
-                          <span className="m w-mono">{a[1]}</span>
+                          <span className="st">{a[1]}</span>
                         </li>
                       ))}
                     </ul>
@@ -218,18 +218,34 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
                     <p className="o-sub">Inne oferty tej firmy</p>
                     <ul className="o-co">
                       {o.co.of.map((x) => {
+                        // One of yours opens here; the others are said to be outside what you search for
                         const mine = !!offerById(x[0]);
-                        const meta = [x[4], x[3], x[2]].filter(Boolean).join(" · ");
+                        const body = (
+                          <>
+                            <span className="l">
+                              <span className="t">{x[1]}</span>
+                              <span className="m">
+                                {[x[4], x[3]].filter(Boolean).join(" · ")}
+                                {mine ? null : <i>poza wymaganiami</i>}
+                              </span>
+                            </span>
+                            {x[2] ? <span className="p">{x[2]}</span> : null}
+                            {mine ? (
+                              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="m9 6 6 6-6 6" />
+                              </svg>
+                            ) : null}
+                          </>
+                        );
                         return (
                           <li key={x[0]}>
                             {mine ? (
-                              <button type="button" className="t w-f" onClick={() => onPick(x[0])}>
-                                {x[1]}
+                              <button type="button" className="o-cr go w-f" onClick={() => onPick(x[0])}>
+                                {body}
                               </button>
                             ) : (
-                              <span className="t off">{x[1]}</span>
+                              <div className="o-cr off">{body}</div>
                             )}
-                            <span className="m w-mono">{meta + (mine ? "" : " · poza Twoimi wymaganiami")}</span>
                           </li>
                         );
                       })}
@@ -241,7 +257,7 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
             ) : null}
 
             <Section name="Historia" />
-            <ul className="o-ul">
+            <ul className="o-hist">
               {o.hist.map((h, i) => (
                 <li key={i}>{h}</li>
               ))}
@@ -250,6 +266,10 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
               {o.src.map((x, i) => (
                 <a key={i} className="w-f" href={x[1]} target="_blank" rel="noreferrer">
                   {x[0]}
+                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
                 </a>
               ))}
             </p>
