@@ -59,6 +59,8 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
   newer file is refused, a search that leaves nothing.
 
 ## Checking your work
+- Everything running, with one command: `node dev.cjs you@example.com` (the database, the API and the worker in Docker, the API
+  restarting on a change; the frontend on Vite, opened in the browser; sign in with the code 000000, or open `/demo`).
 - The whole flow as a new person against the local backend, with assertions: `node design/tools/walk.cjs <port> <out dir>`
   (gate → CV → analysis → requirements → search → offers → application → tabs → a newer CV → the sample account → an
   invitation). It needs the API running with `DEV_LOGIN_CODE=000000` and `DEV_TOOLS=true` (the repo's `.env`); it makes

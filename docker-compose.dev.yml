@@ -1,0 +1,25 @@
+# Local development, on top of docker-compose.yml (node dev.cjs starts both):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile full up -d --build
+# The API runs from the code on disk and restarts when it changes; signing in takes the code 000000
+# instead of an e-mailed one, and /demo opens the sample account. The frontend is not here: it runs
+# on the machine itself (cd frontend && npm run dev), where a change shows at once.
+
+x-dev: &dev
+  environment:
+    # The code on disk, not the copy the image was built with
+    PYTHONPATH: /app/src
+    DEV_LOGIN_CODE: "000000"
+    DEV_TOOLS: "true"
+  volumes:
+    - ./backend/src:/app/src
+    - ./backend/alembic:/app/alembic
+    # The sample account's CV (/demo)
+    - ./backend/tests/fixtures/cv_sample.txt:/backend/tests/fixtures/cv_sample.txt:ro
+
+services:
+  api:
+    <<: *dev
+    command: sh -c "alembic upgrade head && exec uvicorn rpjob.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src"
+
+  worker:
+    <<: *dev
