@@ -202,33 +202,21 @@ export function StepsRail({ at }: { at: 1 | 2 | 3 | 4 }) {
   }, [at]);
   return (
     <aside className={`s-rail${first ? " in" : ""}`} aria-label="Cztery kroki do pierwszych ofert">
-      {/* The head counts: the step's number set large, and four strokes that fill as the steps are done */}
-      <p className="s-cap">
-        <span className="w-mono">Krok</span>
-        <b>
-          <span key={shown} className="s-num">{shown}</span>
-          <i className="w-mono"> z 4</i>
-        </b>
-      </p>
-      <div className="s-bar" aria-hidden="true">
-        {STEP_TEXTS.map((step, i) => (
-          <i key={step.n} className={i + 1 < shown ? "done" : i + 1 === shown ? "on" : ""} />
-        ))}
-      </div>
+      {/* Variant D of design/variants/steps.html (the owner, 2026-12-01: "pokaż opcję D"): no box, a line down the edge with
+          a dot per step, the names set against it; the step you are on is larger and says what happens in it */}
       <ol>
         {STEP_TEXTS.map((step, i) => {
           const n = i + 1;
           const state = n < shown ? "done" : n === shown ? "on" : "";
           return (
             <li key={step.n} className={`s-step ${state}`} aria-current={n === shown ? "step" : undefined}>
-              <span className="s-node" aria-hidden="true">
-                {state === "done" ? <Tick size={12} /> : state === "on" ? <span className="w-beacon" /> : <span className="w-mono">{step.n}</span>}
+              <span className="s-n w-mono">
+                {step.n}
+                {state === "on" ? " · teraz" : state === "done" ? " · gotowe" : ""}
               </span>
-              <span className="s-body">
-                <span className="s-t">{step.title}</span>
-                <span className="s-x">
-                  <span>{step.text}</span>
-                </span>
+              <span className="s-t">{step.title}</span>
+              <span className="s-x">
+                <span>{step.text}</span>
               </span>
             </li>
           );

@@ -369,51 +369,46 @@ html{scrollbar-color:#3A3731 transparent}
   .o-tools{margin:0 0 0 auto}
 }
 
-/* The steps to the first offers, at the right edge of a wide window: a capsule like the menu's, hanging at mid-height. The
-   step you are on opens to say what happens in it; the line between the steps fills as they are done (StepsRail in ui/Shell.tsx) */
+/* The steps to the first offers, at the right edge of a wide window, hanging at mid-height: no box, one line with a dot per
+   step and the names set against it (variant D, design/variants/steps.html). The line fills down as steps are done, the dot
+   of the step you are on glows, and that step grows and says what happens in it (StepsRail in ui/Shell.tsx) */
 .s-rail{display:none}
 @media (min-width:1360px){
-  .s-rail{display:block;position:fixed;z-index:6;right:28px;top:50%;width:224px;box-sizing:border-box;padding:16px 18px 10px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-50%)}
+  .s-rail{display:block;position:fixed;z-index:6;right:32px;top:50%;width:200px;transform:translateY(-50%);text-align:right}
   .s-rail.in{animation:sRail .5s cubic-bezier(.22,1,.36,1) .35s both}
-  .s-cap{display:flex;align-items:baseline;justify-content:space-between;margin:0}
-  .s-cap > span{font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
-  .s-cap b{display:inline-flex;align-items:baseline;font-size:26px;line-height:1;font-weight:700;letter-spacing:-0.02em;color:#FFFFFF}
-  .s-cap b i{margin-left:5px;font-style:normal;font-size:12px;font-weight:400;letter-spacing:0;color:#8C877D}
-  .s-num{display:inline-block;animation:sNum .4s cubic-bezier(.22,1,.36,1) both}
-  .s-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 16px}
-  .s-bar i{position:relative;height:3px;border-radius:2px;background:#2B2924;overflow:hidden}
-  .s-bar i::after{content:"";position:absolute;inset:0;border-radius:2px;background:#6F86FF;transform-origin:left;transform:scaleX(0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
-  .s-bar i.done::after{transform:scaleX(1);background:#B5B0A6}
-  .s-bar i.on::after{transform:scaleX(1)}
   .s-rail ol{list-style:none;margin:0;padding:0}
-  .s-step{position:relative;display:flex;align-items:flex-start;gap:12px;padding-bottom:14px}
-  .s-step::before,.s-step::after{content:"";position:absolute;left:11px;top:27px;bottom:3px;width:1px;background:#2B2924}
-  .s-step::after{background:#B5B0A6;transform-origin:top;transform:scaleY(0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
-  .s-step.done::after{transform:scaleY(1)}
-  .s-step:last-child{padding-bottom:6px}
-  .s-step:last-child::before,.s-step:last-child::after{content:none}
-  .s-node{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #2B2924;border-radius:50%;font-size:10.5px;color:#8C877D;transition:border-color .3s,background .3s}
-  .s-step.on .s-node{border-color:#4460F0;background:rgba(68,96,240,.16)}
-  .s-step.done .s-node{border-color:#3A3731}
-  .s-body{display:block;min-width:0;padding-top:2px}
-  .s-t{display:block;font-size:14px;line-height:1.35;font-weight:600;color:#8C877D;transition:color .3s}
+  .s-step{position:relative;display:block;padding:0 28px 24px 0}
+  .s-step:last-child{padding-bottom:0}
+  /* The line to the next step, and its fill */
+  .s-step::before,.s-step > .s-n::before{content:"";position:absolute;right:5px;top:16px;bottom:-4px;width:1px;background:#2B2924}
+  .s-step > .s-n::before{background:#7CCFA4;transform-origin:top;transform:scaleY(0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .s-step.done > .s-n::before{transform:scaleY(1)}
+  .s-step:last-child::before,.s-step:last-child > .s-n::before{content:none}
+  /* The dot */
+  .s-step::after{content:"";position:absolute;right:1px;top:4px;box-sizing:border-box;width:9px;height:9px;border:1px solid #57534A;border-radius:50%;background:#100F0D;transition:background .3s,border-color .3s,box-shadow .3s}
+  .s-step.done::after{border-color:#7CCFA4;background:#7CCFA4}
+  .s-step.on::after{border-color:#6F86FF;background:#6F86FF;box-shadow:0 0 0 4px rgba(111,134,255,.2);animation:sGlow 2.6s ease-in-out infinite}
+  .s-n{display:block;font-size:11px;line-height:17px;color:#8C877D}
+  .s-step.on .s-n{color:#93A5FF}
+  .s-step.done .s-n{color:#7CCFA4}
+  .s-t{display:block;font-size:14.5px;line-height:1.35;font-weight:600;color:#8C877D;transition:color .3s,font-size .3s}
   .s-step.done .s-t{color:#B5B0A6}
-  .s-step.on .s-t{color:#FFFFFF}
+  .s-step.on .s-t{font-size:17px;letter-spacing:-0.01em;color:#FFFFFF}
   .s-x{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),opacity .3s}
   .s-x > span{min-height:0;overflow:hidden;font-size:12.5px;line-height:1.5;color:#B5B0A6;text-wrap:pretty}
   .s-step.on .s-x{grid-template-rows:1fr;opacity:1}
   .s-step.on .s-x > span{padding-top:4px}
   /* The page makes room for it, and its own steps go */
-  .page:has(.s-rail) .w-wrap{--sr:max(32px,calc(268px - (100vw - 1264px) / 2));padding-right:var(--sr)}
+  .page:has(.s-rail) .w-wrap{--sr:max(32px,calc(264px - (100vw - 1264px) / 2));padding-right:var(--sr)}
   /* Welcome is one centred column: it stays in the middle of the window */
   .page.page.w-welcome:has(.s-rail) .w-wrap{padding-left:var(--sr)}
   .page:has(.s-rail) .a-steps,.page:has(.s-rail) .w-steps{display:none}
 }
-@keyframes sNum{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sGlow{0%,100%{box-shadow:0 0 0 4px rgba(111,134,255,.2)}50%{box-shadow:0 0 0 7px rgba(111,134,255,.08)}}
 @keyframes sRail{from{opacity:0;transform:translate(14px,-50%)}to{opacity:1;transform:translateY(-50%)}}
 @media (prefers-reduced-motion:reduce){
-  .s-rail.in,.s-num{animation:none}
-  .s-step::after,.s-x,.s-bar i::after{transition:none}
+  .s-rail.in,.s-step.on::after{animation:none}
+  .s-step > .s-n::before,.s-x{transition:none}
 }
 }
 
