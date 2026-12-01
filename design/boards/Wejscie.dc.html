@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>rpjob · Wejście</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#100F0D;color-scheme:dark}
+a{color:#B5B0A6}a:hover{color:#EFECE5}
+::selection{background:#4460F0;color:#FFFFFF}
+.w-f:focus-visible{outline:2px solid #93A5FF;outline-offset:3px}
+.w-mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.w-wrap{box-sizing:border-box;width:100%;max-width:1264px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+/* Background (React Bits): Dot Grid, its dots turning cobalt near the pointer, under a quiet Aurora in the title's own hues */
+.w-aur{position:absolute;left:0;right:0;top:0;height:600px;overflow:hidden;pointer-events:none;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 100%);mask-image:linear-gradient(to bottom,#000 8%,transparent 100%)}
+.w-aur i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+.w-aur .a1{width:920px;height:430px;left:4%;top:-240px;background:radial-gradient(closest-side,rgba(68,96,240,.6),transparent);animation:wA1 19s ease-in-out infinite alternate}
+.w-aur .a2{width:800px;height:410px;left:36%;top:-260px;background:radial-gradient(closest-side,rgba(142,123,255,.42),transparent);animation:wA2 23s ease-in-out infinite alternate}
+.w-aur .a3{width:720px;height:370px;right:0;top:-220px;background:radial-gradient(closest-side,rgba(169,184,255,.28),transparent);animation:wA3 21s ease-in-out infinite alternate}
+@keyframes wA1{to{transform:translate(170px,44px) scale(1.15)}}
+@keyframes wA2{to{transform:translate(-150px,60px) scale(.9)}}
+@keyframes wA3{to{transform:translate(-210px,30px) scale(1.1)}}
+.w-dots{position:absolute;left:0;right:0;top:0;height:940px;pointer-events:none;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;background-position:center top;-webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%)}
+.w-dots-on{position:absolute;inset:0;opacity:var(--on,0);transition:opacity .5s;background:radial-gradient(circle 150px at var(--mx,-999px) var(--my,-999px),#6F86FF 0%,rgba(68,96,240,.6) 45%,rgba(68,96,240,0) 100%);-webkit-mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:center top;mask-position:center top}
+
+/* The title, kept as it is in the app: Blur Text on the first line, Rotating Text in the pill (values measured in the running app) */
+.w-h1{margin:0;font-size:64px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
+.w-l2{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-top:8px}
+.w-bt{display:inline-block;will-change:transform,filter,opacity;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both}
+.w-bt{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1)}
+.w-grad{background:linear-gradient(90deg,#FFFFFF,#A9B8FF,#C9B8FF,#FFFFFF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both,wGrad 8s linear infinite}
+.w-grad{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1),linear}
+@keyframes wFade{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+@keyframes wDrop{from{transform:translateY(-50px)}to{transform:none}}
+@keyframes wGrad{from{background-position:0% 50%}to{background-position:300% 50%}}
+.w-bl{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wBlur{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+.w-rt{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;box-sizing:content-box;overflow:hidden;white-space:pre;padding:.1em .28em;border-radius:.16em;background:#4460F0;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 34px rgba(68,96,240,.38)}
+.w-rt.live{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.w-rt.live{transition-timing-function:linear(0,.231 10%,.55 20%,.771 30%,.894 40%,.955 50%,.982 60%,.994 70%,.998 80%,1)}
+.w-rin{display:flex;flex-shrink:0;white-space:pre}
+.w-rout{position:absolute;left:.28em;top:.1em;display:flex;white-space:pre;pointer-events:none}
+.w-rc{display:inline-block;animation-duration:.5s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
+.w-rc{animation-timing-function:linear(0,.243 10%,.618 20%,.879 30%,1.003 40%,1.037 50%,1.032 60%,1.018 70%,1.006 80%,1.001 90%,1)}
+@keyframes wInA{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wInB{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wOutA{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+@keyframes wOutB{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+
+/* The rest of the page comes in once, quietly */
+.w-fade{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes wUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Header and footer share one bar: the mark on the left, one quiet thing on the right */
+.w-top{display:flex;align-items:center;justify-content:space-between;column-gap:20px;min-height:64px}
+.w-acc-n{transition:color .15s}
+.w-av{transition:border-color .15s}
+.w-acc:hover .w-acc-n{color:#B5B0A6!important}
+.w-acc:hover .w-av{border-color:#8C877D!important}
+
+/* The sheet: an empty page that the CV fills. Every state keeps one skeleton: caption, title, one line of detail, a rule, the action at the foot */
+.w-stage{display:grid;grid-template-columns:minmax(0,280px) 272px minmax(0,280px);grid-template-areas:"nl sw nr";justify-content:center;align-items:start;column-gap:40px;row-gap:28px}
+.w-sw{grid-area:sw;position:relative;width:272px;height:385px}
+.w-sl{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.w-sl path{transition:stroke .2s,fill .2s}
+.w-sl .o{stroke:#575349;stroke-dasharray:5 5;fill:#100F0D}
+.w-sl .f{stroke:#575349}
+.w-sw.hot:hover .w-sl .o{stroke:#9A958A;fill:#181714}
+.w-sw.hot:hover .w-sl .f{stroke:#9A958A}
+.w-sw.busy .w-sl .o,.w-sw.done .w-sl .o{stroke-dasharray:none}
+.w-sw.error .w-sl .o,.w-sw.error .w-sl .f{stroke:#C98A52}
+.w-sw.over .w-sl .o{stroke:#93A5FF;stroke-dasharray:none;fill:#161928}
+.w-sw.over .w-sl .f{stroke:#93A5FF}
+.w-rule{transition:background .2s}
+.w-sw.hot:hover .w-rule{background:#575349!important}
+.w-sw.error .w-rule,.w-sw.error:hover .w-rule{background:#8A6238!important}
+.w-sw.over .w-rule,.w-sw.over:hover .w-rule{background:#93A5FF!important}
+.w-bot{transition:opacity .2s}
+.w-sw.over .w-bot{opacity:.3}
+.w-b1{transition:background .15s,transform .15s}
+.w-sw.hot:hover .w-b1{background:#FFFFFF!important}
+.w-drop:active .w-b1{transform:scale(.985)}
+.w-up{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.w-sw.hot:hover .w-up{transform:translateY(-2px)}
+.w-swap{animation:wSwap .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes wSwap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.w-bar{transition:width .12s linear}
+.w-rev{position:absolute;inset:0;animation:wRev .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes wRev{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.w-paper{position:absolute;inset:0;background:#F1EEE6;color:#15140F;clip-path:path('M4 0H246L272 26V381a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z')}
+.w-paper .w-f:focus-visible{outline-color:#2F47C9}
+.w-pin{animation:wUp .5s .22s cubic-bezier(.22,1,.36,1) both}
+.w-b2{transition:background .15s,transform .15s}
+.w-b2:hover{background:#2E2B25!important}
+.w-b2:active{transform:scale(.985)}
+.w-arr{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.w-b2:hover .w-arr{transform:translateX(3px)}
+.w-tx{transition:color .15s}
+.w-tx:hover{color:#15140F!important}
+
+/* While the file comes in (React Bits): Star Border, a light with a trail going round the sheet's outline, and Shiny Text on the line that says what is happening */
+.w-star{position:absolute;inset:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px rgba(111,134,255,.75));animation:wSwap .4s cubic-bezier(.22,1,.36,1) both}
+.w-star path{fill:none;stroke-width:1.5;stroke-linecap:round;animation:wStar3 2.8s linear infinite}
+/* Three strokes sharing one head: long and faint, shorter and brighter, a short white tip */
+.w-star .t3{stroke:rgba(88,114,248,.32);stroke-dasharray:24 76}
+.w-star .t2{stroke:rgba(140,160,255,.62);stroke-dasharray:12 88;animation-name:wStar2}
+.w-star .t1{stroke:#E3E8FF;stroke-dasharray:3.5 96.5;animation-name:wStar1}
+@keyframes wStar3{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes wStar2{from{stroke-dashoffset:-12}to{stroke-dashoffset:-112}}
+@keyframes wStar1{from{stroke-dashoffset:-20.5}to{stroke-dashoffset:-120.5}}
+.w-shiny{background-image:linear-gradient(105deg,#B5B0A6 0%,#B5B0A6 38%,#FFFFFF 50%,#B5B0A6 62%,#B5B0A6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 2s linear infinite}
+@keyframes wShine{from{background-position:160% 0}to{background-position:-60% 0}}
+
+/* Notes beside the sheet: their rule arrives where the sheet's own rule runs */
+.w-note{position:relative;min-width:0;margin-top:125px}
+.w-nl{grid-area:nl;text-align:right}
+.w-nr{grid-area:nr;text-align:left}
+.w-lead{position:absolute;top:10px;width:32px;height:1px;background:#3A3731}
+.w-nl .w-lead{left:calc(100% + 8px)}
+.w-nr .w-lead{right:calc(100% + 8px)}
+
+/* Steps: the rules are drawn one after another, the text follows; the step you are on carries a beacon */
+.w-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px}
+.w-step{--d:0ms}
+.w-step:nth-child(2){--d:130ms}
+.w-step:nth-child(3){--d:260ms}
+.w-step:nth-child(4){--d:390ms}
+.w-sr2{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924;transform-origin:left}
+.w-sf{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.w-step.on .w-sf,.w-step.next .w-sf{transform:scaleX(1)}
+.w-st{transition:color .5s}
+.w-steps.arm .w-sr2{transform:scaleX(0)}
+.w-steps.arm .w-st{opacity:0}
+.w-steps.arm.in .w-sr2{animation:wDraw 1s cubic-bezier(.22,1,.36,1) var(--d) both}
+.w-steps.arm.in .w-st{animation:wUp .8s cubic-bezier(.22,1,.36,1) calc(var(--d) + 180ms) both}
+.w-steps.arm.in .w-st.b{animation-delay:calc(var(--d) + 260ms)}
+.w-steps.arm.in .w-st.c{animation-delay:calc(var(--d) + 340ms)}
+@keyframes wDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.w-beacon{position:relative;display:block;width:6px;height:6px;border-radius:50%;background:#93A5FF}
+.w-beacon::before,.w-beacon::after{content:"";position:absolute;inset:0;border-radius:50%;background:#93A5FF;animation:wPing 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.w-beacon::after{animation-delay:1.3s}
+@keyframes wPing{from{transform:scale(1);opacity:.55}to{transform:scale(3.6);opacity:0}}
+.w-pop{animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes wPop{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Footer: on a narrow screen the year drops under the mark instead of breaking in two */
+.w-foot{box-sizing:border-box;flex-wrap:wrap;row-gap:2px;padding-top:10px;padding-bottom:10px}
+
+@media (max-width:980px){
+  .w-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w-step:nth-child(3){--d:0ms}
+  .w-step:nth-child(4){--d:130ms}
+}
+@media (max-width:940px){
+  .w-stage{grid-template-columns:repeat(2,minmax(0,300px));grid-template-areas:"sw sw" "nl nr"}
+  .w-sw{justify-self:center}
+  .w-note{margin-top:12px;text-align:left}
+  .w-lead{display:none}
+}
+@media (max-width:860px){
+  .w-h1{font-size:46px}
+}
+@media (max-width:640px){
+  .w-wrap{padding-left:20px;padding-right:20px}
+  .w-h1{font-size:30px}
+  .w-l2{flex-wrap:wrap;gap:6px 12px}
+  .w-hero{padding-top:44px!important}
+  .w-lede{margin-top:20px!important;font-size:16.5px!important}
+  .w-stage{margin-top:36px!important}
+  .w-steps{margin-top:64px!important}
+  .w-ftr{margin-top:56px!important}
+}
+@media (max-width:560px){
+  .w-steps{grid-template-columns:minmax(0,1fr);gap:28px}
+  .w-step:nth-child(n){--d:0ms}
+  .w-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"sw" "nl" "nr"}
+  .w-nr{margin-top:0}
+  .w-acc-n{display:none}
+}
+@media (max-width:359px){
+  .w-h1{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-bt,.w-bl,.w-fade,.w-pin,.w-rev,.w-rc,.w-swap,.w-pop{animation:none}
+  .w-shiny{animation:none;background-image:none;color:#B5B0A6}
+  .w-star{display:none}
+  .w-grad{animation:none}
+  .w-rout{display:none}
+  .w-rt.live{transition:none}
+  .w-steps.arm .w-sr2{transform:none;animation:none}
+  .w-steps.arm .w-st{opacity:1;animation:none}
+  .w-beacon::before,.w-beacon::after{animation:none;opacity:0}
+  .w-aur i{animation:none}
+}
+
+/* The pass: the sheet as a form. A solid outline that wakes when you are in a field; one step leaves as the next comes */
+.w-sw.form .w-sl .o{stroke-dasharray:none}
+.w-sw.form:focus-within .w-sl .o,.w-sw.form:focus-within .w-sl .f{stroke:#8C877D}
+.w-sw.form.error .w-sl .o,.w-sw.form.error .w-sl .f{stroke:#C98A52}
+.g-step{animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+@keyframes gFwdA{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes gFwdB{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes gBackA{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes gBackB{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.g-lab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;line-height:18px;color:#8C877D}
+.g-in{box-sizing:border-box;width:100%;height:46px;margin-top:6px;padding:0 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;transition:border-color .15s}
+.g-in::placeholder{color:#8C877D}
+.g-in:hover{border-color:#57534A}
+.g-in:focus{outline:none;border-color:#93A5FF}
+.g-in.bad,.g-in.bad:focus{border-color:#C98A52}
+.g-err{min-height:36px;margin:8px 0 0;font-size:12.5px;line-height:18px;color:#F0A35E}
+.g-err span{display:block;animation:wSwap .35s cubic-bezier(.22,1,.36,1) both}
+/* The code: one field, drawn as six places. A line marks the place you are on and slides to the next as you type */
+.g-code{position:relative;height:48px;margin-top:6px;overflow:hidden;border-radius:4px}
+.g-code.shake{animation:gShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes gShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.g-code input{position:absolute;left:0;top:0;box-sizing:border-box;width:calc(100% + 60px);height:46px;margin:0;padding:0 0 0 10px;border:0;background:transparent;color:#EFECE5;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:24px;font-weight:500;letter-spacing:25.93px;caret-color:transparent}
+.g-code input:focus{outline:none}
+.g-slots{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;pointer-events:none}
+.g-slots i{flex:1 1 0;height:1px;background:#3A3731;transition:background .25s}
+.g-slots i.f{background:#8C877D}
+.g-code.bad .g-slots i{background:#C98A52}
+.g-cur{position:absolute;left:0;bottom:0;width:34.33px;height:2px;border-radius:1px;background:#93A5FF;opacity:0;transition:transform .28s cubic-bezier(.3,1.3,.4,1),opacity .2s;pointer-events:none}
+.g-cur.on{opacity:1}
+.g-code:focus-within .g-cur.on::after{content:"";position:absolute;left:50%;bottom:9px;width:1.5px;height:26px;margin-left:-1px;background:#93A5FF;animation:gBlink 1.1s steps(1) infinite}
+@keyframes gBlink{50%{opacity:0}}
+.g-btn{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;height:46px;padding:0 14px 0 16px;border:0;border-radius:10px;background:#F1EEE6;color:#15140F;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;transition:background .2s,opacity .3s,transform .15s}
+.g-btn:hover{background:#FFFFFF}
+.g-btn:active{transform:scale(.985)}
+.g-btn[aria-disabled="true"]{opacity:.42;cursor:default}
+.g-btn[aria-disabled="true"]:hover{background:#F1EEE6}
+.g-btn.work{background:#1B1A17;cursor:default;opacity:1}
+.g-btn.work:hover{background:#1B1A17}
+.g-btn .w-arr{transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.g-btn:hover .w-arr{transform:translateX(3px)}
+.g-lnk{min-height:40px;padding:0 2px;border:0;border-radius:8px;background:transparent;color:#B5B0A6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .15s}
+.g-lnk:hover{color:#EFECE5}
+.g-lnk[disabled]{color:#8C877D;font-weight:400;cursor:default}
+@media (prefers-reduced-motion:reduce){
+  .g-step,.g-code.shake,.g-err span{animation:none}
+  .g-cur{transition:none}
+  .g-code:focus-within .g-cur.on::after{animation:none}
+}
+</style>
+</helmet>
+<div onPointerMove="{{bgMove}}" onPointerLeave="{{bgLeave}}" style="position: relative; display: flex; flex-direction: column; min-height: 100vh; background: #100F0D; color: #EFECE5; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow: hidden">
+
+  <sc-if value="{{bgAurora}}" hint-placeholder-val="{{true}}">
+    <div class="w-aur" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  </sc-if>
+  <sc-if value="{{bgDots}}" hint-placeholder-val="{{true}}">
+    <div class="w-dots" aria-hidden="true" ref="{{setDots}}"><span class="w-dots-on"></span></div>
+  </sc-if>
+
+  <header style="position: relative; border-bottom: 1px solid #2B2924">
+    <div class="w-wrap w-top">
+      <a href="Wejscie.dc.html" class="w-f" aria-label="rpjob" style="display: flex; align-items: center; gap: 3px; min-height: 44px; border-radius: 6px; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5; text-decoration: none">
+        <span>rp</span>
+        <span style="padding: 0 6px 1px; border-radius: 6px; background: #4460F0; color: #FFFFFF">job</span>
+      </a>
+    </div>
+  </header>
+
+  <main style="position: relative; flex: 1 0 auto">
+    <div class="w-wrap">
+
+      <section class="w-hero" style="display: flex; flex-direction: column; align-items: center; padding-top: 60px; text-align: center">
+        <h1 class="w-h1">
+          <span style="display: flex; flex-wrap: wrap; justify-content: center">
+            <span class="w-sr">Twoja następna praca</span>
+            <span style="display: inline-flex"><span aria-hidden="true" class="w-bt">Twoja&nbsp;</span></span>
+            <span style="display: inline-flex"><span aria-hidden="true" class="w-bt w-grad" style="animation-delay: 90ms">następna&nbsp;</span></span>
+            <span style="display: inline-flex"><span aria-hidden="true" class="w-bt w-grad" style="animation-delay: 180ms">praca</span></span>
+          </span>
+          <span class="w-l2">
+            <span class="w-bl" style="animation-delay: 330ms">jako</span>
+            <span class="w-bl" style="animation-delay: 420ms">
+              <span class="w-rt {{pillCls}}" style="width: {{pillW}}">
+                <span class="w-sr">{{role}}</span>
+                <span class="w-rout" aria-hidden="true"><sc-for list="{{outChars}}" as="c" hint-placeholder-count="0"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+                <span class="w-rin" aria-hidden="true" ref="{{setIn}}"><sc-for list="{{inChars}}" as="c" hint-placeholder-count="16"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+              </span>
+            </span>
+          </span>
+        </h1>
+        <p class="w-fade w-lede" style="margin: 26px 0 0; max-width: 560px; font-size: 18px; line-height: 1.55; color: #B5B0A6; animation-delay: 700ms"><span style="display: block; text-wrap: balance">{{lede1}}</span><span style="display: block; text-wrap: balance">{{lede2}}</span></p>
+      </section>
+
+      <div class="w-stage w-fade" style="margin-top: 44px; animation-delay: 820ms">
+        <div class="w-sw form {{swCls}}">
+          <svg class="w-sl" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none"><path class="o" d="M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z"/><path class="f" d="M245.5.5v22a4 4 0 0 0 4 4h22"/></svg>
+          <sc-if value="{{working}}" hint-placeholder-val="{{false}}">
+            <svg class="w-star" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none"><path class="t3" pathLength="100" d="M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z"/><path class="t2" pathLength="100" d="M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z"/><path class="t1" pathLength="100" d="M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z"/></svg>
+          </sc-if>
+
+          <sc-if value="{{isEmail}}" hint-placeholder-val="{{true}}">
+            <div role="group" aria-labelledby="g-t1" style="position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 17px 18px 8px; text-align: left">
+              <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">{{cap}}</span>
+              <div class="g-step" style="display: flex; flex-direction: column; flex: 1 1 auto; animation-name: {{stepAnim}}">
+                <span style="margin-top: 44px; display: flex; flex-direction: column; gap: 6px">
+                  <span id="g-t1" style="font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">{{emailTitle}}</span>
+                  <span class="w-mono" style="font-size: 12px; line-height: 16px; color: #B5B0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{emailSub}}</span>
+                </span>
+                <span class="w-rule" style="display: block; flex: none; height: 1px; margin-top: 18px; background: #3A3731"></span>
+                <label class="g-lab" for="g-email" style="margin-top: 16px"><span>Adres e-mail</span></label>
+                <input id="g-email" class="g-in {{emailCls}}" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="ty@example.com" value="{{email}}" aria-describedby="g-e1" readonly="{{sending}}" onChange="{{onEmail}}" onKeyDown="{{keyEmail}}" ref="{{setEmail}}">
+                <p id="g-e1" class="g-err" role="alert"><sc-if value="{{hasEmailErr}}" hint-placeholder-val="{{false}}"><span>To nie wygląda na adres e-mail.</span></sc-if></p>
+                <span style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+                  <button type="button" class="g-btn w-f {{sendCls}}" aria-disabled="{{sending}}" onClick="{{send}}">
+                    <sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><span>Wyślij kod</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></sc-if>
+                    <sc-if value="{{sending}}" hint-placeholder-val="{{false}}"><span class="w-shiny" role="status">Wysyłam kod…</span></sc-if>
+                  </button>
+                  <span class="w-mono" style="display: flex; align-items: center; justify-content: center; height: 40px; font-size: 11.5px; line-height: 1.2; color: #8C877D">Krok 1 z 2 · bez hasła</span>
+                </span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isCode}}" hint-placeholder-val="{{false}}">
+            <div role="group" aria-labelledby="g-t2" style="position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 17px 18px 8px; text-align: left">
+              <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">{{cap}}</span>
+              <div class="g-step" style="display: flex; flex-direction: column; flex: 1 1 auto; animation-name: {{stepAnim}}">
+                <span style="margin-top: 44px; display: flex; flex-direction: column; gap: 6px">
+                  <span id="g-t2" style="font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Sprawdź skrzynkę</span>
+                  <span class="w-mono" style="font-size: 12px; line-height: 16px; color: #B5B0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sentTo}}</span>
+                </span>
+                <span style="position: relative; display: block; flex: none; height: 1px; margin-top: 18px; background: {{ruleBg}}"><span class="w-bar" style="position: absolute; left: 0; top: -0.5px; height: 2px; width: {{lifeW}}; border-radius: 1px; background: {{lifeBg}}"></span></span>
+                <label class="g-lab" for="g-code" style="margin-top: 16px"><span>Kod z maila</span><span class="w-mono" style="font-size: 11.5px">{{lifeTxt}}</span></label>
+                <div class="g-code {{codeCls}}" style="animation-name: {{shakeAnim}}">
+                  <input id="g-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" aria-describedby="g-e2" value="{{code}}" readonly="{{checking}}" onChange="{{onCode}}" ref="{{setCode}}">
+                  <span class="g-slots" aria-hidden="true"><sc-for list="{{slots}}" as="s" hint-placeholder-count="6"><i class="{{s.cls}}"></i></sc-for></span>
+                  <span class="g-cur {{curCls}}" aria-hidden="true" style="transform: translateX({{curX}})"></span>
+                </div>
+                <p id="g-e2" class="g-err" role="alert"><sc-if value="{{hasCodeErr}}" hint-placeholder-val="{{false}}"><span>{{codeErr}}</span></sc-if></p>
+                <span style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+                  <button type="button" class="g-btn w-f {{checkCls}}" aria-disabled="{{cantEnter}}" onClick="{{enter}}">
+                    <sc-if value="{{notChecking}}" hint-placeholder-val="{{true}}"><span>Wejdź</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></sc-if>
+                    <sc-if value="{{checking}}" hint-placeholder-val="{{false}}"><span class="w-shiny" role="status">Sprawdzam…</span></sc-if>
+                  </button>
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px">
+                    <button type="button" class="g-lnk w-f" disabled="{{cantResend}}" onClick="{{resend}}">{{resendTxt}}</button>
+                    <button type="button" class="g-lnk w-f" onClick="{{change}}">Zmień adres</button>
+                  </span>
+                </span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isBroken}}" hint-placeholder-val="{{false}}">
+            <div style="position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 17px 18px 8px; text-align: left">
+              <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">ZAPROSZENIE</span>
+              <span role="alert" style="margin-top: 44px; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Zaproszenie nie działa</span>
+                <span class="w-mono" style="font-size: 12px; line-height: 16px; color: #F0A35E">wygasło albo było już użyte</span>
+              </span>
+              <span style="display: block; flex: none; height: 1px; margin-top: 18px; background: #8A6238"></span>
+              <p style="margin: 16px 0 0; font-size: 13.5px; line-height: 1.55; color: #B5B0A6; text-wrap: pretty">Link działa raz i przez 7 dni. Poproś osobę, która Cię zaprosiła, o nowy.</p>
+              <span style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+                <a href="Wejscie.dc.html" class="g-btn w-f" style="text-decoration: none"><span>Mam już konto</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                <span class="w-mono" style="display: flex; align-items: center; justify-content: center; height: 40px; font-size: 11.5px; line-height: 1.2; color: #8C877D">logowanie kodem z maila</span>
+              </span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+            <div class="w-rev">
+              <div class="w-paper">
+                <svg aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" style="position: absolute; inset: 0; pointer-events: none"><path d="M246 0v22a4 4 0 0 0 4 4h22Z" fill="#D9D5CA"/></svg>
+                <div style="position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 17px 18px 8px; text-align: left">
+                  <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #5F5B52">KONTO</span>
+                  <div style="margin-top: 44px; display: flex; flex-direction: column; gap: 6px">
+                    <span style="font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em; color: #15140F">{{doneTitle}}</span>
+                    <span class="w-mono" style="font-size: 12px; line-height: 16px; color: #5F5B52; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sentTo}}</span>
+                  </div>
+                  <span style="display: block; height: 1px; margin-top: 18px; background: rgba(21,20,15,.16)"></span>
+                  <div class="w-pin" aria-hidden="true" style="margin-top: 18px; display: flex; flex-direction: column; gap: 9px">
+                    <span style="display: block; height: 5px; border-radius: 3px; background: rgba(21,20,15,.09)"></span>
+                    <span style="display: block; width: 88%; height: 5px; border-radius: 3px; background: rgba(21,20,15,.09)"></span>
+                    <span style="display: block; width: 56%; height: 5px; border-radius: 3px; background: rgba(21,20,15,.09)"></span>
+                  </div>
+                  <div class="w-pin" style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+                    <span role="status" style="display: flex; align-items: center; gap: 7px; font-size: 13.5px; line-height: 1.4; font-weight: 600; color: #1A6E48"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{doneNote}}</span>
+                    <div style="display: flex; flex-direction: column; gap: 2px">
+                      <sc-if value="{{toOffers}}" hint-placeholder-val="{{true}}">
+                        <a href="OfertyPowrot.dc.html" class="w-b2 w-f" style="display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; height: 46px; padding: 0 14px 0 16px; border-radius: 10px; background: #15140F; color: #F1EEE6; font-size: 15px; font-weight: 600; text-decoration: none">Przejdź do ofert<svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                      </sc-if>
+                      <sc-if value="{{toCv}}" hint-placeholder-val="{{false}}">
+                        <a href="Main.dc.html" class="w-b2 w-f" style="display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; height: 46px; padding: 0 14px 0 16px; border-radius: 10px; background: #15140F; color: #F1EEE6; font-size: 15px; font-weight: 600; text-decoration: none">Zaczynamy od CV<svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+                      </sc-if>
+                      <button type="button" class="w-tx w-f" onClick="{{change}}" style="height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #5F5B52; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer">To nie ten adres</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{forLogin}}" hint-placeholder-val="{{true}}">
+          <aside class="w-note w-nl" aria-labelledby="g-n1">
+            <span class="w-lead" aria-hidden="true"></span>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 id="g-n1" style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #EFECE5">Bez hasła</h2>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: #B5B0A6">
+                <li>Podajesz adres e-mail</li>
+                <li>Przepisujesz kod z maila</li>
+                <li>Kod działa 10 minut</li>
+              </ul>
+              <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #8C877D">Na tym urządzeniu logujesz się raz.</p>
+            </div>
+          </aside>
+          <aside class="w-note w-nr" aria-labelledby="g-n2">
+            <span class="w-lead" aria-hidden="true"></span>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 id="g-n2" style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #EFECE5">Tylko na zaproszenie</h2>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: #B5B0A6">
+                <li>Konto powstaje z linku od znajomego</li>
+                <li>Link działa raz, przez 7 dni</li>
+                <li>Twoje CV widzisz tylko Ty</li>
+              </ul>
+              <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #8C877D">Nie masz konta? Poproś o zaproszenie kogoś, kto już je ma.</p>
+            </div>
+          </aside>
+        </sc-if>
+
+        <sc-if value="{{forInvite}}" hint-placeholder-val="{{false}}">
+          <aside class="w-note w-nl" aria-labelledby="g-n3">
+            <span class="w-lead" aria-hidden="true"></span>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 id="g-n3" style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #EFECE5">Co jest w środku</h2>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: #B5B0A6">
+                <li>Oferty IT dopasowane do Twojego CV</li>
+                <li>Ocena 0–10 przy każdej ofercie</li>
+                <li>Nowe ogłoszenia dwa razy dziennie</li>
+              </ul>
+              <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #8C877D">Liczymy to regułami, bez AI.</p>
+            </div>
+          </aside>
+          <aside class="w-note w-nr" aria-labelledby="g-n4">
+            <span class="w-lead" aria-hidden="true"></span>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 id="g-n4" style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #EFECE5">Jak powstaje konto</h2>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: #B5B0A6">
+                <li>Podajesz adres e-mail</li>
+                <li>Przepisujesz kod z maila</li>
+                <li>Hasła nie ma</li>
+              </ul>
+              <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: #8C877D">Masz już konto? <a href="Wejscie.dc.html" class="w-f" style="border-radius: 4px; font-weight: 600">Zaloguj się</a></p>
+            </div>
+          </aside>
+        </sc-if>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="w-fade w-ftr" style="position: relative; margin-top: 72px; border-top: 1px solid #2B2924; animation-delay: 1100ms">
+    <div class="w-wrap w-top w-foot">
+      <span style="display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="display: flex; align-items: center; gap: 3px; font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #8C877D">
+          <span>rp</span>
+          <span style="padding: 0 5px 1px; border: 1px solid #3A3731; border-radius: 5px">job</span>
+        </span>
+        <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">Prywatnie, na zaproszenie.</span>
+      </span>
+      <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">© 2026</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"wejscie":{"editor":"enum","default":"logowanie","options":["logowanie","zaproszenie","zaproszenie nie działa"],"section":"Wejście"},"stan":{"editor":"enum","default":"auto","options":["auto","e-mail","wysyłanie","kod","sprawdzanie","zły kod","w środku"],"section":"Wejście"},"tlo":{"editor":"enum","default":"kropki i zorza","options":["kropki i zorza","same kropki","bez tła"],"section":"Tło"},"$preview":{"width":1440,"height":932}}'>
+// How the board opens when its tweaks say nothing else. The copies on the canvas change these
+const START_ENTRY = 'logowanie', START_STATE = 'auto';
+// The roles of the app's title, in its order
+const ROLES = ['Senior Fullstack', 'Network Engineer', 'Frontend Developer', 'DevOps Engineer', 'Administrator sieci', 'Data Engineer', 'Cloud Architect', 'QA Engineer', 'Security Analyst', 'Backend Developer', 'Mobile Developer', 'Data Scientist', 'SAP Consultant', 'Embedded Developer', 'Scrum Master'];
+const STAGGER = 18;
+// As in rpgeo: a code is six digits and lasts ten minutes; a new one can be asked for after a minute
+const CODE_LEN = 6, LIFE_S = 600, RESEND_S = 60;
+// The least time each "working" state stays on screen, so that none flashes by
+const SEND_MS = 1000, CHECK_MS = 1150;
+const SAMPLE = 'rafal@example.com';
+// A step of the code field: a slot and the gap after it, px
+const PITCH = 40.33;
+const FORCED = { 'e-mail': 'email', 'wysyłanie': 'email', 'kod': 'code', 'sprawdzanie': 'code', 'zły kod': 'code', 'w środku': 'done' };
+
+function letters(text, anim) {
+  let n = 0;
+  return Array.from(text).map(function (ch) {
+    return { ch: ch, anim: anim, d: (ch === ' ' ? 0 : n++ * STAGGER) + 'ms' };
+  });
+}
+function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { word: 0, prev: -1, w: 0, live: false, step: 'email', back: false, stepSeq: 0, email: '', emailErr: false, sending: false,
+      code: '', checking: false, wrong: 0, shake: 0, sentAt: 0, now: 0, again: false };
+    this.setIn = (el) => { this.inEl = el; };
+    this.setDots = (el) => { this.dotsEl = el; };
+    this.setEmail = (el) => { this.emailEl = el; };
+    this.setCode = (el) => { this.codeEl = el; };
+    this.bgMove = (e) => {
+      this.bgAt = [e.clientX, e.clientY];
+      if (this.bgRaf) return;
+      this.bgRaf = requestAnimationFrame(() => {
+        this.bgRaf = 0;
+        const el = this.dotsEl;
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (this.bgAt[0] - box.left) + 'px');
+        el.style.setProperty('--my', (this.bgAt[1] - box.top) + 'px');
+        el.style.setProperty('--on', '1');
+      });
+    };
+    this.bgLeave = () => { if (this.dotsEl) this.dotsEl.style.setProperty('--on', '0'); };
+    this.onEmail = (e) => this.setState({ email: e.target.value, emailErr: false });
+    this.keyEmail = (e) => { if (e.key === 'Enter') this.send(); };
+    // The address goes off; the code step comes when the mail is on its way, never sooner than a second
+    this.send = () => {
+      if (this.state.sending) return;
+      const email = this.state.email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { this.setState({ emailErr: true }); if (this.emailEl) this.emailEl.focus(); return; }
+      this.setState({ sending: true, email: email });
+      this.sendT = setTimeout(() => {
+        this.setState((s) => ({ sending: false, step: 'code', back: false, stepSeq: s.stepSeq + 1, code: '', wrong: 0, sentAt: Date.now(), now: Date.now(), again: false }));
+        this.focusCode = true;
+      }, SEND_MS);
+    };
+    this.onCode = (e) => {
+      if (this.state.checking) return;
+      const code = e.target.value.replace(/\D/g, '').slice(0, CODE_LEN);
+      this.setState({ code: code, wrong: code ? 0 : this.state.wrong });
+      if (code.length === CODE_LEN) this.check(code);
+    };
+    this.enter = () => { if (this.state.code.length === CODE_LEN && !this.state.checking) this.check(this.state.code); else if (this.codeEl) this.codeEl.focus(); };
+    this.check = (code) => {
+      this.setState({ checking: true });
+      this.checkT = setTimeout(() => {
+        // On this board every code lets you in, but six zeros: they show what a wrong code looks like
+        if (code === '000000') { this.setState((s) => ({ checking: false, code: '', wrong: s.wrong + 1, shake: s.shake + 1 })); this.focusCode = true; }
+        else this.setState({ checking: false, step: 'done' });
+      }, CHECK_MS);
+    };
+    this.resend = () => {
+      this.setState({ sentAt: Date.now(), now: Date.now(), code: '', wrong: 0, again: true });
+      this.focusCode = true;
+    };
+    this.change = () => {
+      clearTimeout(this.checkT);
+      this.setState((s) => ({ step: 'email', back: true, stepSeq: s.stepSeq + 1, checking: false, code: '', wrong: 0 }));
+      this.focusEmail = true;
+    };
+  }
+  entry() { return this.props.wejscie || START_ENTRY; }
+  held() { const s = this.props.stan && this.props.stan !== 'auto' ? this.props.stan : START_STATE; return s === 'auto' ? '' : s; }
+  componentDidMount() {
+    this.fit();
+    this.rotate = setInterval(() => this.setState((s) => ({ prev: s.word, word: (s.word + 1) % ROLES.length })), 2600);
+    // The clocks of the code step: how long the code still works, when a new one can be asked for
+    this.tick = setInterval(() => { if (this.state.step === 'code' && !this.held()) this.setState({ now: Date.now() }); }, 1000);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fit());
+    if (typeof ResizeObserver !== 'undefined' && this.inEl) { this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.inEl); }
+  }
+  componentDidUpdate() {
+    this.fit();
+    if (this.focusCode && this.codeEl) { this.focusCode = false; this.codeEl.focus(); }
+    if (this.focusEmail && this.emailEl) { this.focusEmail = false; this.emailEl.focus(); }
+  }
+  componentWillUnmount() {
+    clearInterval(this.rotate); clearInterval(this.tick); clearTimeout(this.sendT); clearTimeout(this.checkT);
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.bgRaf);
+    if (this.ro) this.ro.disconnect();
+  }
+  fit() {
+    if (!this.inEl) return;
+    const w = this.inEl.offsetWidth + 1;
+    if (w !== this.state.w) this.setState({ w: w });
+    if (!this.state.live && !this.raf) {
+      this.raf = requestAnimationFrame(() => { this.raf = requestAnimationFrame(() => this.setState({ live: true })); });
+    }
+  }
+  renderVals() {
+    const st = this.state, entry = this.entry(), held = this.held();
+    const invite = entry === 'zaproszenie', broken = entry === 'zaproszenie nie działa';
+    const step = broken ? 'broken' : FORCED[held] || st.step;
+    // A held state shows a moment of the flow: an address typed, half a code, the clocks stopped
+    const email = held && held !== 'e-mail' ? SAMPLE : st.email;
+    const code = held === 'kod' ? '381' : held === 'sprawdzanie' ? '381204' : held === 'zły kod' ? '' : st.code;
+    const sending = held ? held === 'wysyłanie' : st.sending, checking = held ? held === 'sprawdzanie' : st.checking;
+    const wrong = held ? (held === 'zły kod' ? 1 : 0) : st.wrong;
+    const gone = held ? 19 : st.sentAt ? (st.now - st.sentAt) / 1000 : 0;
+    const life = LIFE_S - gone, wait = RESEND_S - gone, dead = life <= 0;
+    const odd = st.word % 2 === 1, first = st.prev < 0, tlo = this.props.tlo || 'kropki i zorza';
+    const stepAnim = !st.stepSeq ? 'none' : (st.back ? 'gBack' : 'gFwd') + (st.stepSeq % 2 ? 'A' : 'B');
+    return {
+      bgAurora: tlo === 'kropki i zorza', bgDots: tlo !== 'bez tła', setDots: this.setDots, bgMove: this.bgMove, bgLeave: this.bgLeave,
+      role: ROLES[st.word], inChars: letters(ROLES[st.word], first ? 'none' : odd ? 'wInB' : 'wInA'), outChars: first ? [] : letters(ROLES[st.prev], odd ? 'wOutB' : 'wOutA'),
+      setIn: this.setIn, pillW: st.w ? st.w + 'px' : 'auto', pillCls: st.live ? 'live' : '',
+      lede1: broken ? 'Ten link już nie otworzy konta.' : invite ? 'Masz zaproszenie do rpjob: ofert IT dopasowanych do CV.' : 'Zaloguj się, żeby wrócić do swoich ofert.',
+      lede2: broken ? 'Jeśli masz konto, zaloguj się kodem z maila.' : invite ? 'Konto założy się samo, wystarczy adres e-mail.' : 'Bez hasła: wystarczy kod z maila.',
+      swCls: (step === 'done' ? 'done' : '') + (broken || wrong || dead || (step === 'email' && st.emailErr && !held) ? ' error' : ''),
+      working: sending || checking, stepAnim: stepAnim,
+      isEmail: step === 'email', isCode: step === 'code', isDone: step === 'done', isBroken: broken, forLogin: !invite, forInvite: invite,
+      cap: invite ? 'ZAPROSZENIE' : 'WEJŚCIE',
+      emailTitle: invite ? 'Załóż konto' : 'Zaloguj się', emailSub: invite ? 'ważne do 18 lis, działa raz' : 'kodem z maila, bez hasła',
+      email: email, emailCls: st.emailErr && !held ? 'bad' : '', hasEmailErr: st.emailErr && !held, setEmail: this.setEmail, onEmail: this.onEmail, keyEmail: this.keyEmail,
+      send: this.send, sending: sending, idle: !sending, sendCls: sending ? 'work' : '',
+      sentTo: email || SAMPLE, code: code, setCode: this.setCode, onCode: this.onCode, checking: checking, notChecking: !checking,
+      slots: [0, 1, 2, 3, 4, 5].map(function (i) { return { cls: i < code.length ? 'f' : '' }; }),
+      curX: Math.min(code.length, CODE_LEN - 1) * PITCH + 'px', curCls: code.length < CODE_LEN && !checking ? 'on' : '',
+      codeCls: wrong || dead ? 'bad' : '', shakeAnim: !st.shake || held ? 'none' : 'gShake',
+      hasCodeErr: !!wrong || dead, codeErr: dead ? 'Ten kod już nie działa. Wyślij nowy.' : wrong >= 3 ? 'Kod znów się nie zgadza. Wyślij nowy albo sprawdź adres.' : 'Kod się nie zgadza. Sprawdź go w mailu i wpisz jeszcze raz.',
+      ruleBg: wrong || dead ? '#8A6238' : '#3A3731', lifeBg: wrong || dead ? '#C98A52' : '#F1EEE6', lifeW: Math.max(0, Math.min(100, life / LIFE_S * 100)) + '%',
+      lifeTxt: dead ? 'wygasł' : 'ważny ' + clock(life),
+      enter: this.enter, cantEnter: code.length < CODE_LEN || checking, checkCls: checking ? 'work' : '',
+      resend: this.resend, cantResend: wait > 0 || checking, resendTxt: wait > 0 ? (st.again && !held ? 'Wysłany. Kolejny za ' : 'Nowy kod za ') + clock(wait) : 'Wyślij nowy kod',
+      change: this.change,
+      doneTitle: invite ? 'Konto gotowe' : 'Jesteś w środku', doneNote: invite ? 'Teraz Twoje CV' : 'Oferty czekają', toOffers: !invite, toCv: invite
+    };
+  }
+}
+</script>
+</body>
+</html>

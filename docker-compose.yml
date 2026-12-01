@@ -1,0 +1,55 @@
+name: rpjob
+
+x-backend: &backend
+  build:
+    context: ./backend
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rpjob}:${POSTGRES_PASSWORD:-rpjob}@db:5432/${POSTGRES_DB:-rpjob}
+
+services:
+  db:
+    image: postgres:17
+    container_name: rpjob-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rpjob}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rpjob}
+      POSTGRES_DB: ${POSTGRES_DB:-rpjob}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    container_name: rpjob-api
+    command: sh -c "alembic upgrade head && exec uvicorn rpjob.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "127.0.0.1:8010:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["full"]
+    restart: unless-stopped
+
+  # Fetches offers at FETCH_HOURS and scores them for every user
+  worker:
+    <<: *backend
+    container_name: rpjob-worker
+    command: rpjob worker
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["full"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

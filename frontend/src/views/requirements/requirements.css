@@ -1,0 +1,168 @@
+/* The Requirements view, rule for rule from design/boards/Wymagania.dc.html (minus what ui/base.css already has).
+   Every rule sits under .rq, the class this view puts on the page: other views reuse some of these names with other values. */
+
+/* The search as a sheet: one line per point, filled in from the CV, gone through one by one */
+.rq .a-sheet{padding:19px 26px 20px}
+.rq .q-row{position:relative;display:grid;grid-template-columns:30px 92px minmax(0,1fr);align-items:baseline;column-gap:10px;box-sizing:border-box;width:100%;min-height:56px;padding:16px 0 15px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+/* The marker of a line: a box that keeps clear of the rules above and below */
+.rq .q-row::before{content:"";position:absolute;inset:5px -14px;border-radius:8px;background:transparent;transition:background .2s}
+.rq .q-row > span{position:relative}
+.rq .q-row:hover::before{background:#161513}
+.rq .q-row.now::before{background:#1B1A17}
+.rq .q-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#8C877D;transition:background .2s,color .2s}
+.rq .q-row.now .n{background:#4460F0;color:#FFFFFF}
+.rq .q-row .n svg{display:block;transform:translateY(2px);animation:qTick .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes qTick{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.rq .q-row .lb{font-size:13.5px;color:#8C877D;transition:color .2s}
+.rq .q-row:hover .lb{color:#B5B0A6}
+.rq .q-row.now .lb{color:#EFECE5}
+.rq .q-row .vl{transition:color .25s}
+/* A value that was just changed is written in again */
+.rq .q-ink{animation-duration:.6s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@keyframes qInkA{from{color:#93A5FF;opacity:.3}to{opacity:1}}
+@keyframes qInkB{from{color:#93A5FF;opacity:.3}to{opacity:1}}
+.rq .q-rule{display:block;height:1px;background:#22201C}
+
+/* The editor of the chosen line. It comes from the side you are heading to */
+.rq .q-pane{animation:qFwd .45s cubic-bezier(.22,1,.36,1) both}
+.rq .q-pane.back{animation-name:qBack}
+@keyframes qFwd{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes qBack{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+/* Where you are in the eight, for the widths at which the sheet sits below the editor */
+.rq .q-prog{display:none;gap:4px;list-style:none;margin:0 0 14px;padding:0}
+.rq .q-prog li{flex:1 1 0;height:2px;border-radius:1px;background:#2B2924;transition:background .35s}
+.rq .q-prog li.done{background:#EFECE5}
+.rq .q-prog li.now{background:#4460F0}
+.rq .q-no{position:relative;top:-2px;display:inline-block;margin-right:10px;padding:1px 6px;border-radius:5px;background:#4460F0;color:#FFFFFF;font-size:12.5px;line-height:1.4;font-weight:400;letter-spacing:0}
+.rq .q-opt{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;box-sizing:border-box;width:100%;min-height:48px;padding:6px 0;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rq .q-opt .nm{font-size:15px;font-weight:600;color:#B5B0A6;transition:color .15s}
+.rq .q-opt.on .nm{color:#EFECE5}
+.rq .q-opt:hover .nm{color:#FFFFFF}
+.rq .a-tg{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:22px;height:22px;border:1px solid #57534A;border-radius:6px;background:transparent;color:transparent;transition:background .15s,border-color .15s,transform .15s}
+.rq .q-opt:hover .a-tg{border-color:#9A958A}
+.rq .q-opt.on .a-tg{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
+.rq .q-opt:active .a-tg{transform:scale(.92)}
+.rq .q-chip{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:36px;padding:0 12px;border:1px solid #3A3731;border-radius:9px;background:transparent;color:#B5B0A6;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.rq .q-chip::after{content:"";position:absolute;inset:-4px 0}
+.rq .q-chip .k{font-size:12px;font-weight:400;color:#8C877D}
+.rq .q-chip:hover{border-color:#8C877D;color:#EFECE5}
+.rq .q-chip.on{background:#4460F0;border-color:#4460F0;color:#FFFFFF;animation:qChip .3s cubic-bezier(.34,1.4,.64,1)}
+@keyframes qChip{from{opacity:.5;scale:.92}to{opacity:1;scale:1}}
+.rq .q-chip.on:hover{background:#5571F5;border-color:#5571F5}
+.rq .q-chip.no{border-style:dashed}
+.rq .q-chip.no.on{background:rgba(240,163,94,.14);border:1px solid #C98A52;color:#F6C08A}
+.rq .q-chip.no.on:hover{background:rgba(240,163,94,.22);border-color:#F0A35E}
+.rq .q-join{min-width:20px;font-size:13px;text-align:center;color:#8C877D}
+.rq .q-mode{animation:wUp .35s cubic-bezier(.22,1,.36,1) both}
+/* base.css has the segmented control of the other boards; this board centres its words and answers faster */
+.rq .q-seg button{justify-content:center;gap:0;transition:background .15s,color .15s}
+.rq .q-in{box-sizing:border-box;width:100%;height:46px;padding:0 14px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;transition:border-color .15s}
+.rq .q-in::placeholder{color:#8C877D}
+.rq .q-in:hover{border-color:#57534A}
+.rq .q-in:focus{outline:none;border-color:#93A5FF}
+.rq .q-step{display:flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;padding:0;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.rq .q-step:hover{border-color:#8C877D;background:#191815}
+.rq .q-step:active{transform:scale(.94)}
+.rq .q-lang{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;column-gap:12px;min-height:56px;border-top:1px solid #22201C;animation:wUp .35s cubic-bezier(.22,1,.36,1) both}
+.rq .q-lang .nm{font-size:15px;font-weight:600;color:#EFECE5}
+.rq .q-lv button{min-width:36px;padding:0 9px}
+.rq .q-x{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#8C877D;cursor:pointer;transition:color .15s,background .15s}
+.rq .q-x::after{content:"";position:absolute;inset:-4px}
+.rq .q-x:hover{color:#EFECE5;background:#1B1A17}
+
+/* The way on: one button that leads to the next point, and to the search once every point was seen */
+.rq .w-b1:hover .w-arr{transform:translateX(3px)}
+.rq .q-cta{animation:qCta .4s cubic-bezier(.22,1,.36,1)}
+@keyframes qCta{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes qCtaB{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* The app's tab: nothing has to be walked through, and what counts is what differs from the saved search */
+/* Two texts in one place, for "saved" and for "changed": one leaves upwards as the other comes from below, and the place keeps the size of the bigger */
+.rq .q-st{display:grid;min-width:0}
+.rq .q-st > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
+.rq .q-st > .w-b1{transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s,background .15s}
+.rq .q-st > .b{opacity:0;visibility:hidden;transform:translateY(6px)}
+.rq.dirty .q-st > .a{opacity:0;visibility:hidden;transform:translateY(-6px)}
+.rq.dirty .q-st > .b{opacity:1;visibility:visible;transform:none;transition-delay:.14s,.14s,0s}
+.rq.dirty .q-st > .w-b1{transition-delay:.14s,.14s,0s,0s}
+/* A changed line keeps what it said in the saved search under its new value */
+.rq .q-was{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+.rq .q-was > span{display:block;overflow:hidden;min-height:0}
+.rq .q-row.chg .q-was{grid-template-rows:1fr;opacity:1}
+.rq .q-row.chg .n{color:#93A5FF}
+.rq .q-row.now.chg .n{color:#FFFFFF}
+.rq .q-row > svg{position:relative}
+.rq .q-go{display:none;align-self:center;justify-self:end}
+.rq .o-sq{transition:border-color .15s,background .15s,color .15s,transform .15s}
+.rq .q-bk,.rq .q-un{display:none}
+@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+
+@media (max-width:940px){
+  /* One column: the editor first, the sheet under it as the record of what was set */
+  .rq .q-col{order:1;min-height:0!important}
+  .rq .a-sheet{order:2;position:relative;top:0}
+  .rq .q-prog{display:flex}
+}
+@media (max-width:640px){
+  .rq .a-hero{padding-top:32px!important}
+  .rq .a-work{margin-top:32px!important}
+  .rq .a-sheet{padding-left:18px;padding-right:18px}
+  /* The way on, in one row: back as a square, the button takes the rest */
+  .rq .a-foot{margin-top:40px!important}
+  .rq .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+  .rq .f-bk{flex:none;justify-content:center;box-sizing:border-box;width:46px;height:46px;border:1px solid #3A3731!important;border-radius:10px!important;color:#EFECE5!important}
+  .rq .f-bk .tx,.rq .f-s{display:none}
+  .rq .f-r{flex:1 1 auto;flex-wrap:nowrap!important}
+  .rq .f-go{flex:1 1 auto;justify-content:space-between;gap:12px!important;white-space:nowrap}
+  .rq .q-row{grid-template-columns:30px minmax(0,1fr);row-gap:2px}
+  .rq .q-row .vl{grid-column:2}
+  .rq .q-lang{grid-template-columns:minmax(0,1fr) 36px;padding-top:6px}
+  .rq .q-lang .q-x{grid-column:2;grid-row:1}
+  .rq .q-lang .q-lv{grid-column:1 / -1;grid-row:2;justify-self:start;margin:0 0 12px}
+}
+@media (max-width:400px){
+  .rq .q-seg button{padding:0 8px;font-size:13px}
+  .rq .q-lv button{min-width:32px;padding:0 7px}
+}
+@media (max-width:940px){
+  /* The tab on one column: the sheet is the screen, a line you tap opens its editor in the sheet's place, and the foot leads back */
+  .rq.app .a-sheet{order:1}
+  .rq.app .q-col{order:2;display:none!important}
+  .rq.app .q-prog{display:none}
+  .rq.app .q-go{display:block}
+  .rq.app .q-row{grid-template-columns:30px 92px minmax(0,1fr) 18px}
+  .rq.app .q-row.now::before{background:transparent}
+  .rq.app .q-row.now:hover::before{background:#161513}
+  .rq.app .q-row.now .n{background:transparent;color:#8C877D}
+  .rq.app .q-row.now.chg .n{color:#93A5FF}
+  .rq.app .q-row.now .lb{color:#8C877D}
+  .rq.app.is-open .q-col{display:flex!important;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
+  .rq.app.is-open .a-sheet,.rq.app.is-open .a-hero{display:none!important}
+  .rq.app.is-open .a-work{margin-top:24px!important}
+  .rq.app.is-open .q-bk{display:inline-flex}
+  /* Nothing to save and nothing open: no foot */
+  .rq.app .q-afoot{display:none}
+  .rq.app.dirty .q-afoot,.rq.app.is-open .q-afoot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
+}
+@media (max-width:640px){
+  .rq.app .a-h1{flex-direction:column;align-items:center;gap:.22em}
+  .rq.app .a-hero{padding-top:36px!important}
+  /* The same rhythm as every other view on a phone: 16 px under the title, a 15 px lede, 28 px above the sheet */
+  .rq .a-hero p{margin-top:16px!important;font-size:15px!important}
+  .rq .a-work{margin-top:28px!important}
+  .rq .a-sheet{padding-top:17px}
+  .rq.app .q-row{grid-template-columns:30px minmax(0,1fr) 18px}
+  .rq.app .q-go{grid-column:3;grid-row:1 / span 2}
+  /* The foot in one row: back (or undo) as a square, then either what is saved or the button */
+  .rq.app .q-stl{flex:1 1 auto!important}
+  .rq.app.dirty .q-stl,.rq.app .q-str > .a{display:none}
+  .rq.app .q-str{display:none;flex:1 1 auto;justify-items:stretch!important;margin-left:0!important}
+  .rq.app.dirty .q-str{display:grid}
+  .rq.app.dirty:not(.is-open) .q-un{display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){
+  .rq .q-pane,.rq .q-mode,.rq .q-lang,.rq .q-cta,.rq .q-ink,.rq .q-chip.on,.rq .q-row .n svg{animation:none}
+  .rq.app.is-open .q-col,.rq.app .q-afoot{animation:none!important}
+  .rq .q-st > *,.rq .q-was{transition:none}
+}

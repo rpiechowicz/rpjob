@@ -1,0 +1,131 @@
+/* Welcome, rule for rule from design/boards/Main.dc.html (what src/ui/base.css already has is not repeated). */
+
+/* The title, kept as it is in the app: Blur Text on the first line, Rotating Text in the pill (values measured in the running app) */
+.w-h1{margin:0;font-size:64px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
+.w-l2{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-top:8px}
+.w-bt{display:inline-block;will-change:transform,filter,opacity;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both}
+.w-bt{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1)}
+.w-grad{background:linear-gradient(90deg,#FFFFFF,#A9B8FF,#C9B8FF,#FFFFFF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both,wGrad 8s linear infinite}
+.w-grad{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1),linear}
+@keyframes wFade{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+@keyframes wDrop{from{transform:translateY(-50px)}to{transform:none}}
+@keyframes wGrad{from{background-position:0% 50%}to{background-position:300% 50%}}
+
+/* The shared footer has no entrance of its own; on this board it comes in last, further below the steps */
+.w-welcome > footer{margin-top:72px;animation:wUp .7s cubic-bezier(.22,1,.36,1) 1100ms both}
+
+/* The sheet: an empty page that the CV fills. Every state keeps one skeleton: caption, title, one line of detail, a rule, the action at the foot */
+.w-stage{display:grid;grid-template-columns:minmax(0,280px) 272px minmax(0,280px);grid-template-areas:"nl sw nr";justify-content:center;align-items:start;column-gap:40px;row-gap:28px}
+.w-sw{grid-area:sw;position:relative;width:272px;height:385px}
+.w-sl{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.w-sl path{transition:stroke .2s,fill .2s}
+.w-sl .o{stroke:#575349;stroke-dasharray:5 5;fill:#100F0D}
+.w-sl .f{stroke:#575349}
+.w-sw.hot:hover .w-sl .o{stroke:#9A958A;fill:#181714}
+.w-sw.hot:hover .w-sl .f{stroke:#9A958A}
+.w-sw.busy .w-sl .o,.w-sw.done .w-sl .o{stroke-dasharray:none}
+.w-sw.error .w-sl .o,.w-sw.error .w-sl .f{stroke:#C98A52}
+.w-sw.over .w-sl .o{stroke:#93A5FF;stroke-dasharray:none;fill:#161928}
+.w-sw.over .w-sl .f{stroke:#93A5FF}
+.w-rule{transition:background .2s}
+.w-sw.hot:hover .w-rule{background:#575349!important}
+.w-sw.error .w-rule,.w-sw.error:hover .w-rule{background:#8A6238!important}
+.w-sw.over .w-rule,.w-sw.over:hover .w-rule{background:#93A5FF!important}
+.w-bot{transition:opacity .2s}
+.w-sw.over .w-bot{opacity:.3}
+.w-sw.hot:hover .w-b1{background:#FFFFFF!important}
+.w-drop:active .w-b1{transform:scale(.985)}
+.w-up{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.w-sw.hot:hover .w-up{transform:translateY(-2px)}
+.w-swap{animation:wSwap .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes wSwap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.w-bar{transition:width .12s linear}
+.w-rev{position:absolute;inset:0;animation:wRev .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes wRev{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.w-paper{position:absolute;inset:0;background:#F1EEE6;color:#15140F;clip-path:path('M4 0H246L272 26V381a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z')}
+.w-paper .w-f:focus-visible{outline-color:#2F47C9}
+.w-pin{animation:wUp .5s .22s cubic-bezier(.22,1,.36,1) both}
+.w-b2{transition:background .15s,transform .15s}
+.w-b2:hover{background:#2E2B25!important}
+.w-b2:active{transform:scale(.985)}
+.w-b2:hover .w-arr{transform:translateX(3px)}
+.w-tx{transition:color .15s}
+.w-tx:hover{color:#15140F!important}
+
+/* While the file comes in (React Bits): Star Border, a light with a trail going round the sheet's outline, and Shiny Text on the line that says what is happening */
+.w-star{position:absolute;inset:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px rgba(111,134,255,.75));animation:wSwap .4s cubic-bezier(.22,1,.36,1) both}
+.w-star path{fill:none;stroke-width:1.5;stroke-linecap:round;animation:wStar3 2.8s linear infinite}
+/* Three strokes sharing one head: long and faint, shorter and brighter, a short white tip */
+.w-star .t3{stroke:rgba(88,114,248,.32);stroke-dasharray:24 76}
+.w-star .t2{stroke:rgba(140,160,255,.62);stroke-dasharray:12 88;animation-name:wStar2}
+.w-star .t1{stroke:#E3E8FF;stroke-dasharray:3.5 96.5;animation-name:wStar1}
+@keyframes wStar3{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes wStar2{from{stroke-dashoffset:-12}to{stroke-dashoffset:-112}}
+@keyframes wStar1{from{stroke-dashoffset:-20.5}to{stroke-dashoffset:-120.5}}
+
+/* Notes beside the sheet: their rule arrives where the sheet's own rule runs */
+.w-note{position:relative;min-width:0;margin-top:125px}
+.w-nl{grid-area:nl;text-align:right}
+.w-nr{grid-area:nr;text-align:left}
+.w-lead{position:absolute;top:10px;width:32px;height:1px;background:#3A3731}
+.w-nl .w-lead{left:calc(100% + 8px)}
+.w-nr .w-lead{right:calc(100% + 8px)}
+
+/* Steps: the rules are drawn one after another, the text follows; the step you are on carries a beacon */
+.w-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px}
+.w-step{--d:0ms}
+.w-step:nth-child(2){--d:130ms}
+.w-step:nth-child(3){--d:260ms}
+.w-step:nth-child(4){--d:390ms}
+.w-sr2{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924;transform-origin:left}
+.w-sf{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.w-step.on .w-sf,.w-step.next .w-sf{transform:scaleX(1)}
+.w-st{transition:color .5s}
+.w-steps.arm .w-sr2{transform:scaleX(0)}
+.w-steps.arm .w-st{opacity:0}
+.w-steps.arm.in .w-sr2{animation:wDraw 1s cubic-bezier(.22,1,.36,1) var(--d) both}
+.w-steps.arm.in .w-st{animation:wUp .8s cubic-bezier(.22,1,.36,1) calc(var(--d) + 180ms) both}
+.w-steps.arm.in .w-st.b{animation-delay:calc(var(--d) + 260ms)}
+.w-steps.arm.in .w-st.c{animation-delay:calc(var(--d) + 340ms)}
+
+@media (max-width:980px){
+  .w-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w-step:nth-child(3){--d:0ms}
+  .w-step:nth-child(4){--d:130ms}
+}
+@media (max-width:940px){
+  .w-stage{grid-template-columns:repeat(2,minmax(0,300px));grid-template-areas:"sw sw" "nl nr"}
+  .w-sw{justify-self:center}
+  .w-note{margin-top:12px;text-align:left}
+  .w-lead{display:none}
+}
+@media (max-width:860px){
+  .w-h1{font-size:46px}
+}
+@media (max-width:640px){
+  .w-h1{font-size:30px}
+  .w-l2{flex-wrap:wrap;gap:6px 12px}
+  .w-hero{padding-top:44px!important}
+  .w-lede{margin-top:20px!important;font-size:16.5px!important}
+  .w-stage{margin-top:36px!important}
+  .w-steps{margin-top:64px!important}
+  .w-welcome > footer{margin-top:56px}
+}
+@media (max-width:560px){
+  .w-steps{grid-template-columns:minmax(0,1fr);gap:28px}
+  .w-step:nth-child(n){--d:0ms}
+  .w-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"sw" "nl" "nr"}
+  .w-nr{margin-top:0}
+  .w-acc-n{display:none}
+}
+@media (max-width:359px){
+  .w-h1{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-bt,.w-pin,.w-rev,.w-swap,.w-welcome > footer{animation:none}
+  .w-shiny{animation:none;background-image:none;color:#B5B0A6}
+  .w-star{display:none}
+  .w-grad{animation:none}
+  .w-steps.arm .w-sr2{transform:none;animation:none}
+  .w-steps.arm .w-st{opacity:1;animation:none}
+}

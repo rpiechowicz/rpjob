@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>rpjob · Wymagania</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#100F0D;color-scheme:dark}
+a{color:#B5B0A6}a:hover{color:#EFECE5}
+::selection{background:#4460F0;color:#FFFFFF}
+.w-f:focus-visible{outline:2px solid #93A5FF;outline-offset:3px}
+.w-mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.w-wrap{box-sizing:border-box;width:100%;max-width:1264px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+/* Background, header and footer: the same as on Welcome */
+.w-aur{position:absolute;left:0;right:0;top:0;height:600px;overflow:hidden;pointer-events:none;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 100%);mask-image:linear-gradient(to bottom,#000 8%,transparent 100%)}
+.w-aur i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+.w-aur .a1{width:920px;height:430px;left:4%;top:-240px;background:radial-gradient(closest-side,rgba(68,96,240,.6),transparent);animation:wA1 19s ease-in-out infinite alternate}
+.w-aur .a2{width:800px;height:410px;left:36%;top:-260px;background:radial-gradient(closest-side,rgba(142,123,255,.42),transparent);animation:wA2 23s ease-in-out infinite alternate}
+.w-aur .a3{width:720px;height:370px;right:0;top:-220px;background:radial-gradient(closest-side,rgba(169,184,255,.28),transparent);animation:wA3 21s ease-in-out infinite alternate}
+@keyframes wA1{to{transform:translate(170px,44px) scale(1.15)}}
+@keyframes wA2{to{transform:translate(-150px,60px) scale(.9)}}
+@keyframes wA3{to{transform:translate(-210px,30px) scale(1.1)}}
+.w-dots{position:absolute;left:0;right:0;top:0;height:940px;pointer-events:none;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;background-position:center top;-webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%)}
+.w-dots-on{position:absolute;inset:0;opacity:var(--on,0);transition:opacity .5s;background:radial-gradient(circle 150px at var(--mx,-999px) var(--my,-999px),#6F86FF 0%,rgba(68,96,240,.6) 45%,rgba(68,96,240,0) 100%);-webkit-mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:center top;mask-position:center top}
+.w-top{display:flex;align-items:center;justify-content:space-between;column-gap:20px;min-height:64px}
+.w-acc-n{transition:color .15s}
+.w-av{transition:border-color .15s}
+.w-acc:hover .w-acc-n{color:#B5B0A6!important}
+.w-acc:hover .w-av{border-color:#8C877D!important}
+
+/* The title's pill (Rotating Text): here it asks. One question per point, rolling over as you move on */
+.a-h1{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2em .36em;font-size:44px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
+.w-bl{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wBlur{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+.w-rt{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;box-sizing:content-box;overflow:hidden;white-space:pre;padding:.1em .28em;border-radius:.16em;background:#4460F0;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 34px rgba(68,96,240,.38)}
+.w-rt.live{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.w-rt.live{transition-timing-function:linear(0,.231 10%,.55 20%,.771 30%,.894 40%,.955 50%,.982 60%,.994 70%,.998 80%,1)}
+.w-rin{display:flex;flex-shrink:0;white-space:pre}
+.w-rout{position:absolute;left:.28em;top:.1em;display:flex;white-space:pre;pointer-events:none}
+.w-rc{display:inline-block;animation-duration:.5s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
+.w-rc{animation-timing-function:linear(0,.243 10%,.618 20%,.879 30%,1.003 40%,1.037 50%,1.032 60%,1.018 70%,1.006 80%,1.001 90%,1)}
+@keyframes wInA{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wInB{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wOutA{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+@keyframes wOutB{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+
+.w-fade{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes wUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.w-beacon{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:#93A5FF}
+.w-beacon::before,.w-beacon::after{content:"";position:absolute;inset:0;border-radius:50%;background:#93A5FF;animation:wPing 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.w-beacon::after{animation-delay:1.3s}
+@keyframes wPing{from{transform:scale(1);opacity:.55}to{transform:scale(3.6);opacity:0}}
+
+/* Steps, short form */
+.a-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none;margin:0;padding:0}
+.a-step{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding-top:6px;font-size:14px;font-weight:600;color:#8C877D}
+.a-step.done,.a-step.on{color:#EFECE5}
+.a-sr2{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
+.a-sf{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0)}
+.a-step.done .a-sf{transform:scaleX(1)}
+.a-step.on .a-sf{animation:wDraw 1.1s cubic-bezier(.22,1,.36,1) .45s both}
+
+/* The search as a sheet: one line per point, filled in from the CV, gone through one by one. No offers are counted here: nothing has been searched yet */
+.a-work{display:grid;grid-template-columns:500px minmax(0,1fr);gap:40px 56px;align-items:start}
+.a-sheet{position:sticky;top:24px;box-sizing:border-box;border:1px solid #3A3731;border-radius:4px;background:#100F0D;padding:19px 26px 20px;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+.a-fold{position:absolute;top:-1px;right:-1px;box-sizing:border-box;width:27px;height:27px;border-left:1px solid #3A3731;border-bottom:1px solid #3A3731;border-bottom-left-radius:4px}
+.a-fold::after{content:"";position:absolute;left:-1px;top:-1px;width:38px;height:1px;background:#3A3731;transform-origin:0 0;transform:rotate(45deg)}
+.q-row{position:relative;display:grid;grid-template-columns:30px 92px minmax(0,1fr);align-items:baseline;column-gap:10px;box-sizing:border-box;width:100%;min-height:56px;padding:16px 0 15px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+/* The marker of a line: a box that keeps clear of the rules above and below */
+.q-row::before{content:"";position:absolute;inset:5px -14px;border-radius:8px;background:transparent;transition:background .2s}
+.q-row > span{position:relative}
+.q-row:hover::before{background:#161513}
+.q-row.now::before{background:#1B1A17}
+.q-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#8C877D;transition:background .2s,color .2s}
+.q-row.now .n{background:#4460F0;color:#FFFFFF}
+.q-row .n svg{display:block;transform:translateY(2px);animation:qTick .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes qTick{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.q-row .lb{font-size:13.5px;color:#8C877D;transition:color .2s}
+.q-row:hover .lb{color:#B5B0A6}
+.q-row.now .lb{color:#EFECE5}
+.q-row .vl{transition:color .25s}
+/* A value that was just changed is written in again */
+.q-ink{animation-duration:.6s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@keyframes qInkA{from{color:#93A5FF;opacity:.3}to{opacity:1}}
+@keyframes qInkB{from{color:#93A5FF;opacity:.3}to{opacity:1}}
+.q-rule{display:block;height:1px;background:#22201C}
+
+/* The editor of the chosen line */
+/* It comes from the side you are heading to */
+.q-pane{animation:qFwd .45s cubic-bezier(.22,1,.36,1) both}
+.q-pane.back{animation-name:qBack}
+@keyframes qFwd{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes qBack{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+/* Where you are in the eight, for the widths at which the sheet sits below the editor */
+.q-prog{display:none;gap:4px;list-style:none;margin:0 0 14px;padding:0}
+.q-prog li{flex:1 1 0;height:2px;border-radius:1px;background:#2B2924;transition:background .35s}
+.q-prog li.done{background:#EFECE5}
+.q-prog li.now{background:#4460F0}
+.q-no{position:relative;top:-2px;display:inline-block;margin-right:10px;padding:1px 6px;border-radius:5px;background:#4460F0;color:#FFFFFF;font-size:12.5px;line-height:1.4;font-weight:400;letter-spacing:0}
+.q-opt{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;box-sizing:border-box;width:100%;min-height:48px;padding:6px 0;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.q-opt .nm{font-size:15px;font-weight:600;color:#B5B0A6;transition:color .15s}
+.q-opt.on .nm{color:#EFECE5}
+.q-opt:hover .nm{color:#FFFFFF}
+.a-tg{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:22px;height:22px;border:1px solid #57534A;border-radius:6px;background:transparent;color:transparent;transition:background .15s,border-color .15s,transform .15s}
+.q-opt:hover .a-tg{border-color:#9A958A}
+.q-opt.on .a-tg{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
+.q-opt:active .a-tg{transform:scale(.92)}
+.q-chip{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:36px;padding:0 12px;border:1px solid #3A3731;border-radius:9px;background:transparent;color:#B5B0A6;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.q-chip::after{content:"";position:absolute;inset:-4px 0}
+.q-chip .k{font-size:12px;font-weight:400;color:#8C877D}
+.q-chip:hover{border-color:#8C877D;color:#EFECE5}
+.q-chip.on{background:#4460F0;border-color:#4460F0;color:#FFFFFF;animation:qChip .3s cubic-bezier(.34,1.4,.64,1)}
+@keyframes qChip{from{opacity:.5;scale:.92}to{opacity:1;scale:1}}
+.q-chip.on:hover{background:#5571F5;border-color:#5571F5}
+.q-chip.no{border-style:dashed}
+.q-chip.no.on{background:rgba(240,163,94,.14);border:1px solid #C98A52;color:#F6C08A}
+.q-chip.no.on:hover{background:rgba(240,163,94,.22);border-color:#F0A35E}
+.q-join{min-width:20px;font-size:13px;text-align:center;color:#8C877D}
+.q-mode{animation:wUp .35s cubic-bezier(.22,1,.36,1) both}
+.q-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid #2B2924;border-radius:10px}
+.q-seg button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 11px;border:0;border-radius:7px;background:transparent;color:#8C877D;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.q-seg button::after{content:"";position:absolute;inset:-7px 0}
+.q-seg button:focus-visible{outline-offset:1px}
+.q-seg button:hover{color:#EFECE5}
+.q-seg button[aria-pressed="true"]{background:#2B2924;color:#EFECE5}
+.q-in{box-sizing:border-box;width:100%;height:46px;padding:0 14px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;transition:border-color .15s}
+.q-in::placeholder{color:#8C877D}
+.q-in:hover{border-color:#57534A}
+.q-in:focus{outline:none;border-color:#93A5FF}
+.q-step{display:flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;padding:0;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.q-step:hover{border-color:#8C877D;background:#191815}
+.q-step:active{transform:scale(.94)}
+.q-lang{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;column-gap:12px;min-height:56px;border-top:1px solid #22201C;animation:wUp .35s cubic-bezier(.22,1,.36,1) both}
+.q-lang .nm{font-size:15px;font-weight:600;color:#EFECE5}
+.q-lv button{min-width:36px;padding:0 9px}
+.q-x{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#8C877D;cursor:pointer;transition:color .15s,background .15s}
+.q-x::after{content:"";position:absolute;inset:-4px}
+.q-x:hover{color:#EFECE5;background:#1B1A17}
+.a-lnk{transition:color .15s}
+.a-lnk:hover{color:#EFECE5!important}
+
+/* The overview board: the sheet and every line's editor at once, numbered like the lines */
+.spec .q-no{top:0;width:34px;margin-right:0;padding:0;border-radius:0;background:transparent;color:#8C877D}
+.spec .q-pg{display:none!important}
+.spec .w-wrap{max-width:none;padding-left:48px;padding-right:48px}
+.spec main{padding:48px 0 56px}
+.spec .a-work{margin-top:0!important;grid-template-columns:500px minmax(0,1fr)}
+.spec .q-col{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 56px;align-items:start;min-height:0!important}
+.spec .q-pane,.spec .a-work,.spec .q-chip.on{animation:none}
+
+/* The way on: one button that leads to the next point, and to the search once every point was seen */
+.a-foot{position:sticky;bottom:0;z-index:4;background:#100F0D;border-top:1px solid #2B2924}
+.w-b1{transition:background .15s,transform .15s}
+.w-b1:hover{background:#FFFFFF!important}
+.w-b1:active{transform:scale(.985)}
+.w-arr{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.w-b1:hover .w-arr{transform:translateX(3px)}
+.q-cta{animation:qCta .4s cubic-bezier(.22,1,.36,1)}
+@keyframes qCta{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes qCtaB{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* The app's tab. Once the first search was made this board is the tab "Wymagania": the header carries the navigation
+   (as on the offers), nothing has to be walked through, and what counts is what differs from the saved search */
+.o-nv{display:flex;align-self:stretch;gap:28px;margin:0 auto 0 40px}
+.o-nv a{position:relative;display:flex;align-items:center;min-height:44px;border-radius:6px;font-size:14px;font-weight:600;color:#8C877D;text-decoration:none;transition:color .15s}
+.o-nv a:hover{color:#EFECE5}
+.o-nv a[aria-current="page"]{color:#EFECE5}
+.o-nv a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#EFECE5;transform-origin:left;animation:wDraw 1.1s cubic-bezier(.22,1,.36,1) .3s both}
+/* The title's first words change with what there is to save; their width follows like the pill's */
+.s-lead{position:relative;display:inline-flex;justify-content:flex-end;white-space:nowrap}
+.s-lead.live{transition:width .55s cubic-bezier(.3,.9,.3,1)}
+.s-lead-in{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+.s-lead-out{position:absolute;right:0;top:0;animation:sLeadA .4s cubic-bezier(.4,0,.7,.2) both}
+@keyframes sLeadA{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+@keyframes sLeadB{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+@keyframes wBlurB{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+/* Two texts in one place, for "saved" and for "changed": one leaves upwards as the other comes from below, and the place keeps the size of the bigger */
+.q-st{display:grid;min-width:0}
+.q-st > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
+.q-st > .w-b1{transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s,background .15s}
+.q-st > .b{opacity:0;visibility:hidden;transform:translateY(6px)}
+.dirty .q-st > .a{opacity:0;visibility:hidden;transform:translateY(-6px)}
+.dirty .q-st > .b{opacity:1;visibility:visible;transform:none;transition-delay:.14s,.14s,0s}
+.dirty .q-st > .w-b1{transition-delay:.14s,.14s,0s,0s}
+/* A changed line keeps what it said in the saved search under its new value */
+.q-was{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+.q-was > span{display:block;overflow:hidden;min-height:0}
+.q-row.chg .q-was{grid-template-rows:1fr;opacity:1}
+.q-row.chg .n{color:#93A5FF}
+.q-row.now.chg .n{color:#FFFFFF}
+.q-row > svg{position:relative}
+.q-go{display:none;align-self:center;justify-self:end}
+.o-sq{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:46px;height:46px;padding:0;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s}
+.o-sq:hover{border-color:#8C877D;background:#191815}
+.o-sq:active{transform:scale(.94)}
+.q-bk,.q-un{display:none}
+@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+
+/* Footer: on a narrow screen the year drops under the mark instead of breaking in two */
+.w-foot{box-sizing:border-box;flex-wrap:wrap;row-gap:2px;padding-top:10px;padding-bottom:10px}
+
+@media (max-width:1100px){
+  .a-work{grid-template-columns:440px minmax(0,1fr);gap:40px 40px}
+}
+@media (max-width:940px){
+  /* One column: the editor first, the sheet under it as the record of what was set */
+  .a-work{grid-template-columns:minmax(0,1fr)}
+  .q-col{order:1;min-height:0!important}
+  .a-sheet{order:2;position:relative;top:0}
+  .q-prog{display:flex}
+  .a-h1{font-size:36px}
+}
+@media (max-width:640px){
+  .w-wrap{padding-left:20px;padding-right:20px}
+  .a-h1{font-size:min(28px,6.9vw)}
+  .a-hero{padding-top:32px!important}
+  .a-work{margin-top:32px!important}
+  .a-steps{display:flex;gap:0 12px}
+  .a-step{flex:0 0 52px}
+  .a-step.on{flex:1 1 auto}
+  .a-step .tt{display:none}
+  .a-step.on .tt{display:inline}
+  .a-sheet{padding-left:18px;padding-right:18px}
+  /* The way on, in one row: back as a square, the button takes the rest */
+  .a-foot{margin-top:40px!important}
+  .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+  .f-bk{flex:none;justify-content:center;box-sizing:border-box;width:46px;height:46px;border:1px solid #3A3731!important;border-radius:10px!important;color:#EFECE5!important}
+  .f-bk .tx,.f-s{display:none}
+  .f-r{flex:1 1 auto;flex-wrap:nowrap!important}
+  .f-go{flex:1 1 auto;justify-content:space-between;gap:12px!important;white-space:nowrap}
+  .q-row{grid-template-columns:30px minmax(0,1fr);row-gap:2px}
+  .q-row .vl{grid-column:2}
+  .q-lang{grid-template-columns:minmax(0,1fr) 36px;padding-top:6px}
+  .q-lang .q-x{grid-column:2;grid-row:1}
+  .q-lang .q-lv{grid-column:1 / -1;grid-row:2;justify-self:start;margin:0 0 12px}
+  .w-acc-n{display:none}
+}
+@media (max-width:400px){
+  .a-steps{gap:0 8px}
+  .a-step{flex:0 0 40px;gap:6px}
+  .q-seg button{padding:0 8px;font-size:13px}
+  .q-lv button{min-width:32px;padding:0 7px}
+}
+@media (max-width:940px){
+  /* The tab on one column: the sheet is the screen, a line you tap opens its editor in the sheet's place, and the foot leads back */
+  .app .a-sheet{order:1}
+  .app .q-col{order:2;display:none!important}
+  .app .q-prog{display:none}
+  .app .q-go{display:block}
+  .app .q-row{grid-template-columns:30px 92px minmax(0,1fr) 18px}
+  .app .q-row.now::before{background:transparent}
+  .app .q-row.now:hover::before{background:#161513}
+  .app .q-row.now .n{background:transparent;color:#8C877D}
+  .app .q-row.now.chg .n{color:#93A5FF}
+  .app .q-row.now .lb{color:#8C877D}
+  .app.is-open .q-col{display:flex!important;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
+  .app.is-open .a-sheet,.app.is-open .a-hero{display:none!important}
+  .app.is-open .a-work{margin-top:24px!important}
+  .app.is-open .q-bk{display:inline-flex}
+  /* Nothing to save and nothing open: no foot */
+  .app .q-afoot{display:none}
+  .app.dirty .q-afoot,.app.is-open .q-afoot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
+}
+@media (max-width:640px){
+  .app .a-h1{flex-direction:column;align-items:center;gap:.22em}
+  .app .a-hero{padding-top:36px!important}
+  /* The same rhythm as every other view on a phone: 16 px under the title, a 15 px lede, 28 px above the sheet */
+  .a-hero p{margin-top:16px!important;font-size:15px!important}
+  .a-work{margin-top:28px!important}
+  .a-sheet{padding-top:17px}
+  /* The navigation takes a row of its own under the mark */
+  .app .w-top{flex-wrap:wrap}
+  .o-nv{order:3;flex:1 1 100%;gap:26px;margin:0 -20px;padding:0 20px;border-top:1px solid #22201C}
+  .app .q-row{grid-template-columns:30px minmax(0,1fr) 18px}
+  .app .q-go{grid-column:3;grid-row:1 / span 2}
+  /* The foot in one row: back (or undo) as a square, then either what is saved or the button */
+  .app .q-stl{flex:1 1 auto!important}
+  .app.dirty .q-stl,.app .q-str > .a{display:none}
+  .app .q-str{display:none;flex:1 1 auto;justify-items:stretch!important;margin-left:0!important}
+  .app.dirty .q-str{display:grid}
+  .app.dirty:not(.is-open) .q-un{display:inline-flex}
+}
+@media (max-width:400px){
+  .o-nv{gap:18px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-bl,.w-fade,.w-rc,.q-pane,.q-mode,.q-lang,.q-cta,.q-ink,.q-chip.on,.q-row .n svg{animation:none}
+  .w-rout{display:none}
+  .w-rt.live{transition:none}
+  .a-step.on .a-sf{animation:none;transform:scaleX(1)}
+  .w-beacon::before,.w-beacon::after{animation:none;opacity:0}
+  .w-aur i{animation:none}
+  .s-lead-in,.o-nv a::after,.app.is-open .q-col,.app .q-afoot{animation:none!important}
+  .s-lead-out{display:none}
+  .s-lead.live,.q-st > *,.q-was{transition:none}
+}
+</style>
+</helmet>
+<div class="{{rootCls}}" onPointerMove="{{bgMove}}" onPointerLeave="{{bgLeave}}" style="position: relative; display: flex; flex-direction: column; min-height: 100vh; background: #100F0D; color: #EFECE5; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow: clip">
+
+  <sc-if value="{{bgAurora}}" hint-placeholder-val="{{true}}">
+    <div class="w-aur" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  </sc-if>
+  <sc-if value="{{bgDots}}" hint-placeholder-val="{{true}}">
+    <div class="w-dots" aria-hidden="true" ref="{{setDots}}"><span class="w-dots-on"></span></div>
+  </sc-if>
+
+  <header class="q-pg" style="position: relative; border-bottom: 1px solid #2B2924">
+    <div class="w-wrap w-top">
+      <a href="{{home}}" class="w-f" aria-label="{{homeAria}}" style="display: flex; align-items: center; gap: 3px; min-height: 44px; border-radius: 6px; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5; text-decoration: none">
+        <span>rp</span>
+        <span style="padding: 0 6px 1px; border-radius: 6px; background: #4460F0; color: #FFFFFF">job</span>
+      </a>
+      <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+        <nav class="o-nv" aria-label="Główne">
+          <a href="Oferty.dc.html" class="w-f">Oferty</a>
+          <a href="Aplikacje.dc.html" class="w-f">Aplikacje</a>
+          <a href="ZakladkaWymagania.dc.html" class="w-f" aria-current="page">Wymagania</a>
+          <a href="ZakladkaCV.dc.html" class="w-f">CV</a>
+        </nav>
+      </sc-if>
+      <button type="button" class="w-acc w-f" aria-label="Konto: rafal@example.com" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; cursor: pointer">
+        <span class="w-acc-n w-mono" style="font-size: 12.5px; line-height: 1.4; color: #8C877D">rafal@example.com</span>
+        <span class="w-av" style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; border: 1px solid #3A3731; border-radius: 50%; font-size: 13px; font-weight: 600; color: #EFECE5">R</span>
+      </button>
+    </div>
+  </header>
+
+  <main style="position: relative; flex: 1 0 auto">
+    <div class="w-wrap">
+
+      <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+      <ol class="a-steps q-pg" aria-label="Cztery kroki do pierwszych ofert" style="margin-top: 28px">
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">01</span>
+          <span class="tt">Twoje CV</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">02</span>
+          <span class="tt">Analiza</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step on" aria-current="step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">03</span>
+          <span class="tt">Wymagania</span>
+          <span class="w-beacon" aria-hidden="true" style="margin-left: 3px"></span>
+        </li>
+        <li class="a-step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">04</span>
+          <span class="tt">Oferty</span>
+        </li>
+      </ol>
+      </sc-if>
+
+      <section class="q-pg a-hero" style="display: flex; flex-direction: column; align-items: center; padding-top: {{heroPad}}; text-align: center">
+        <h1 class="a-h1">
+          <sc-if value="{{start}}" hint-placeholder-val="{{true}}"><span class="w-bl">Powiedz,</span></sc-if>
+          <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+            <span class="s-lead {{pillCls}}" style="width: {{leadW}}">
+              <sc-if value="{{hasLeadOut}}" hint-placeholder-val="{{false}}"><span class="s-lead-out" aria-hidden="true" style="animation-name: {{leadOutAnim}}">{{leadPrev}}</span></sc-if>
+              <span class="s-lead-in" ref="{{setLead}}" style="animation-name: {{leadAnim}}">{{lead}}</span>
+            </span>
+          </sc-if>
+          <span class="w-bl" style="animation-delay: 110ms">
+            <span class="w-rt {{pillCls}}" style="width: {{pillW}}">
+              <span class="w-sr" aria-live="polite">{{pill}}</span>
+              <span class="w-rout" aria-hidden="true"><sc-for list="{{outChars}}" as="c" hint-placeholder-count="0"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+              <span class="w-rin" aria-hidden="true" ref="{{setIn}}"><sc-for list="{{inChars}}" as="c" hint-placeholder-count="6"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+            </span>
+          </span>
+          <sc-if value="{{start}}" hint-placeholder-val="{{true}}"><span class="w-bl" style="animation-delay: 220ms">chcesz pracować</span></sc-if>
+        </h1>
+        <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+        <p class="w-fade" style="margin: 20px 0 0; max-width: 560px; font-size: 16px; line-height: 1.55; color: #B5B0A6; text-wrap: balance; animation-delay: 380ms">Zaczęliśmy od tego, co wyszło z Twojego CV. Przejdź przez osiem punktów i popraw, co trzeba. Ofert poszukamy dopiero na końcu.</p>
+        </sc-if>
+        <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+          <p class="w-fade a-lede q-st" style="margin: 20px 0 0; max-width: 560px; font-size: 16px; line-height: 1.55; color: #B5B0A6; animation-delay: 380ms">
+            <span class="a"><span style="display: block; text-wrap: balance">Według tych ośmiu punktów dobieramy Twoje oferty.</span><span style="display: block; text-wrap: balance">Zmień dowolny z nich, a poszukamy jeszcze raz.</span></span>
+            <span class="b"><span style="display: block; text-wrap: balance">Ile ofert zostanie, pokaże dopiero nowe szukanie.</span><span style="display: block; text-wrap: balance">Oferty zapisane i odrzucone zostają bez zmian.</span></span>
+          </p>
+        </sc-if>
+      </section>
+
+      <div class="a-work w-fade" style="margin-top: 44px; animation-delay: 480ms">
+
+        <section class="a-sheet" aria-label="Twoje wyszukiwanie">
+          <span class="a-fold" aria-hidden="true"></span>
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">SZUKAM</span>
+            <span class="w-mono" style="min-width: 0; font-size: 12px; line-height: 16px; color: #B5B0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{name}}</span>
+          </div>
+          <span style="display: block; height: 1px; margin-top: 14px; background: #3A3731"></span>
+
+          <ol style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+              <li>
+                <button type="button" class="q-row w-f {{r.cls}}" aria-pressed="{{r.on}}" onClick="{{r.pick}}">
+                  <span class="n w-mono"><sc-if value="{{r.done}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="przejrzane" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{r.num}}" hint-placeholder-val="{{true}}">{{r.n}}</sc-if></span>
+                  <span class="lb">{{r.label}}</span>
+                  <span class="vl" style="min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: {{r.fg}}"><span class="q-ink" style="animation-name: {{r.ink}}">{{r.value}}</span><sc-if value="{{r.cv}}" hint-placeholder-val="{{false}}"><span class="w-mono" style="margin-left: 8px; font-size: 11.5px; font-weight: 400; color: #8C877D; white-space: nowrap">z CV</span></sc-if><sc-if value="{{app}}" hint-placeholder-val="{{false}}"><span class="q-was"><span class="w-mono" style="padding-top: 3px; font-size: 12px; font-weight: 400; line-height: 1.5; color: #8C877D">było: {{r.was}}</span></span></sc-if></span>
+                  <sc-if value="{{app}}" hint-placeholder-val="{{false}}"><svg class="q-go" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></sc-if>
+                </button>
+                <span class="q-rule" aria-hidden="true"></span>
+              </li>
+            </sc-for>
+          </ol>
+
+          <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+          <p class="w-mono" aria-live="polite" style="margin: 16px 0 0; padding-left: 40px; font-size: 12px; line-height: 1.5; color: {{noteFg}}">{{sheetNote}}</p>
+          </sc-if>
+          <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+            <p class="w-mono q-st q-note" aria-live="polite" style="margin: 16px 0 0; padding-left: 40px; font-size: 12px; line-height: 1.5; color: #8C877D">
+              <span class="a">{{noteA}}</span>
+              <span class="b" style="color: #93A5FF">{{noteB}}</span>
+            </p>
+          </sc-if>
+        </section>
+
+        <div class="q-col" ref="{{setCol}}" style="display: flex; flex-direction: column; min-width: 0; min-height: 520px">
+
+          <ol class="q-prog" aria-hidden="true">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><li class="{{r.cls}}"></li></sc-for>
+          </ol>
+
+          <sc-if value="{{p0}}" hint-placeholder-val="{{true}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h0">
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <h2 id="q-h0" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">01</span>Technologie</h2>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">{{d0}}</p>
+              <div style="border-top: 1px solid #2B2924; padding-top: 18px; display: flex; flex-direction: column; gap: 22px">
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-size: 13px; color: #8C877D">Szukasz w</span>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <sc-for list="{{tokens}}" as="t" hint-placeholder-count="2">
+                      <span style="display: inline-flex; align-items: center; gap: 8px">
+                        <sc-if value="{{t.sep}}" hint-placeholder-val="{{false}}"><span class="q-join">{{t.join}}</span></sc-if>
+                        <button type="button" class="q-chip on w-f" aria-label="{{t.aria}}" onClick="{{t.rm}}"><span>{{t.n}}</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+                      </span>
+                    </sc-for>
+                    <sc-if value="{{noTokens}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; color: #8C877D">Każda technologia. Wybierz coś niżej, żeby zawęzić.</span></sc-if>
+                  </div>
+                  <sc-if value="{{multi}}" hint-placeholder-val="{{true}}">
+                    <div class="q-mode" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 4px">
+                      <span id="q-mode" style="font-size: 13px; color: #8C877D">Oferta ma mieć</span>
+                      <div class="q-seg" role="group" aria-labelledby="q-mode">
+                        <button type="button" class="w-f" aria-pressed="{{anyOn}}" onClick="{{setAny}}">dowolną z nich</button>
+                        <button type="button" class="w-f" aria-pressed="{{allOn}}" onClick="{{setAll}}">wszystkie naraz</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+                <sc-if value="{{hasCvAdd}}" hint-placeholder-val="{{true}}">
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <span style="font-size: 13px; color: #8C877D">Dodaj z Twojego CV</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <sc-for list="{{cvAdd}}" as="t" hint-placeholder-count="8">
+                        <button type="button" class="q-chip w-f" aria-label="{{t.aria}}" onClick="{{t.add}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>{{t.n}}</span><sc-if value="{{t.has}}" hint-placeholder-val="{{true}}"><span class="k w-mono">{{t.c}}</span></sc-if></button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <label for="q-tech" style="font-size: 13px; color: #8C877D">Albo inna technologia</label>
+                  <input id="q-tech" class="q-in" type="text" autocomplete="off" placeholder="np. Go, Angular, Kubernetes" value="{{q}}" onChange="{{onQ}}">
+                  <sc-if value="{{sugOpen}}" hint-placeholder-val="{{false}}">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <sc-for list="{{sugs}}" as="t" hint-placeholder-count="3">
+                        <button type="button" class="q-chip w-f" onClick="{{t.add}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>{{t.n}}</span></button>
+                      </sc-for>
+                      <sc-if value="{{noSug}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #8C877D">Nie mamy takiej w słowniku.</span></sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p1}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h1">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px">
+                <h2 id="q-h1" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">02</span>Stanowisko</h2>
+                <sc-if value="{{roleSet}}" hint-placeholder-val="{{true}}"><button type="button" class="a-lnk w-f" onClick="{{clearRoles}}" style="min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">Każde</button></sc-if>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">{{d1}}</p>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); column-gap: 32px; border-bottom: 1px solid #22201C">
+                <sc-for list="{{roles}}" as="o" hint-placeholder-count="8">
+                  <button type="button" class="q-opt w-f {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">
+                    <span class="a-tg" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="nm">{{o.n}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p2}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h2">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px">
+                <h2 id="q-h2" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">03</span>Poziom</h2>
+                <sc-if value="{{levelSet}}" hint-placeholder-val="{{true}}"><button type="button" class="a-lnk w-f" onClick="{{clearLevels}}" style="min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">Każdy</button></sc-if>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Z CV: 9 lat od pierwszej pracy i „Senior” w tytule. Możesz zaznaczyć więcej niż jeden. Junior obejmuje też staże.</p>
+              <div style="border-bottom: 1px solid #22201C">
+                <sc-for list="{{levels}}" as="o" hint-placeholder-count="4">
+                  <button type="button" class="q-opt w-f {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">
+                    <span class="a-tg" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="nm">{{o.n}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p3}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h3">
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <h2 id="q-h3" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">04</span>Gdzie</h2>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">{{d3}}</p>
+              <div style="border-bottom: 1px solid #22201C">
+                <sc-for list="{{modes}}" as="o" hint-placeholder-count="3">
+                  <button type="button" class="q-opt w-f {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">
+                    <span class="a-tg" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 4px 0"><span class="nm">{{o.n}}</span><span style="font-size: 13.5px; color: #8C877D">{{o.sub}}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{onsite}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px">
+                  <span style="font-size: 13px; color: #8C877D">Miasta dla pracy hybrydowej i w biurze</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{cities}}" as="c" hint-placeholder-count="9">
+                      <button type="button" class="q-chip w-f {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}"><span>{{c.n}}</span></button>
+                    </sc-for>
+                    <button type="button" class="a-lnk w-f" aria-expanded="{{citiesOpen}}" onClick="{{toggleCities}}" style="min-height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">{{moreCitiesTxt}}</button>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p4}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h4">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px">
+                <h2 id="q-h4" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">05</span>Stawka</h2>
+                <sc-if value="{{paySet}}" hint-placeholder-val="{{false}}"><button type="button" class="a-lnk w-f" onClick="{{clearPay}}" style="min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">Bez limitu</button></sc-if>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">{{d4}}</p>
+              <div style="border-top: 1px solid #2B2924; padding-top: 20px; display: flex; flex-direction: column; gap: 22px">
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <button type="button" class="q-step w-f" aria-label="Mniej o tysiąc" onClick="{{payDown}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                  <div aria-live="polite" style="display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; gap: 2px; text-align: center">
+                    <span style="font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5">{{payTxt}}</span>
+                    <span class="w-mono" style="font-size: 12px; color: #8C877D">{{paySub}}</span>
+                  </div>
+                  <button type="button" class="q-step w-f" aria-label="Więcej o tysiąc" onClick="{{payUp}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-size: 13px; color: #8C877D">Albo od razu</span>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <sc-for list="{{picks}}" as="c" hint-placeholder-count="4">
+                      <button type="button" class="q-chip w-f {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}"><span>{{c.n}}</span></button>
+                    </sc-for>
+                  </div>
+                </div>
+                <sc-if value="{{hasMin}}" hint-placeholder-val="{{false}}">
+                  <button type="button" class="q-opt q-mode w-f {{noPayCls}}" aria-pressed="{{noPay}}" onClick="{{togNoPay}}" style="border-bottom: 1px solid #22201C">
+                    <span class="a-tg" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 4px 0"><span class="nm">Pokaż też oferty bez podanej stawki</span><span style="font-size: 13.5px; color: #8C877D">Część ogłoszeń widełek nie podaje</span></span>
+                  </button>
+                </sc-if>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p5}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h5">
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <h2 id="q-h5" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">06</span>Umowa</h2>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Nic nie zaznaczone znaczy: każda umowa. Gdy oferta daje obie, stawkę liczymy z tej lepszej.</p>
+              <div style="border-bottom: 1px solid #22201C">
+                <sc-for list="{{contracts}}" as="o" hint-placeholder-count="2">
+                  <button type="button" class="q-opt w-f {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">
+                    <span class="a-tg" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 4px 0"><span class="nm">{{o.n}}</span><span style="font-size: 13.5px; color: #8C877D">{{o.sub}}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p6}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h6">
+              <div style="display: flex; align-items: center; min-height: 44px">
+                <h2 id="q-h6" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">07</span>Język</h2>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Języki, które znasz, i jak dobrze. Oferta, która wymaga innego języka albo wyższego poziomu, nie trafi do wyników.</p>
+              <div style="border-bottom: 1px solid #22201C">
+                <sc-for list="{{langs}}" as="l" hint-placeholder-count="2">
+                  <div class="q-lang">
+                    <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0"><span class="nm">{{l.n}}</span><sc-if value="{{l.cv}}" hint-placeholder-val="{{true}}"><span class="w-mono" style="font-size: 11.5px; color: #8C877D; white-space: nowrap">z CV</span></sc-if></span>
+                    <div class="q-seg q-lv" role="group" aria-label="{{l.lvAria}}">
+                      <sc-for list="{{l.levels}}" as="v" hint-placeholder-count="6">
+                        <button type="button" class="w-f" aria-pressed="{{v.on}}" onClick="{{v.go}}">{{v.n}}</button>
+                      </sc-for>
+                    </div>
+                    <button type="button" class="q-x w-f" aria-label="{{l.rmAria}}" onClick="{{l.rm}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{noLangs}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 16px 0; border-top: 1px solid #22201C; font-size: 14px; line-height: 1.5; color: #8C877D">Żaden język. Zostaną tylko oferty, które języka nie wymagają.</p></sc-if>
+              </div>
+              <sc-if value="{{hasLangAdd}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px">
+                  <span style="font-size: 13px; color: #8C877D">Dodaj język</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{langAdd}}" as="t" hint-placeholder-count="6">
+                      <button type="button" class="q-chip w-f" aria-label="{{t.aria}}" onClick="{{t.add}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>{{t.n}}</span></button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{p7}}" hint-placeholder-val="{{false}}">
+            <section class="q-pane {{paneDir}}" aria-labelledby="q-h7">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px">
+                <h2 id="q-h7" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="q-no w-mono" aria-hidden="true">08</span>Nie chcę pracować z</h2>
+                <sc-if value="{{exSet}}" hint-placeholder-val="{{false}}"><button type="button" class="a-lnk w-f" onClick="{{clearEx}}" style="min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">Wyczyść</button></sc-if>
+              </div>
+              <p style="margin: 0; max-width: 540px; padding-bottom: 16px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Oferta, która wymaga czegoś z tej listy, nie trafi do wyników. Możesz zostawić pustą.</p>
+              <div style="border-top: 1px solid #2B2924; padding-top: 18px; display: flex; flex-direction: column; gap: 22px">
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-size: 13px; color: #8C877D">Wykluczasz</span>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <sc-for list="{{exTokens}}" as="t" hint-placeholder-count="0">
+                      <button type="button" class="q-chip no on w-f" aria-label="{{t.aria}}" onClick="{{t.rm}}"><span>{{t.n}}</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+                    </sc-for>
+                    <sc-if value="{{noEx}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; color: #8C877D">Nic. Każda technologia może się pojawić.</span></sc-if>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-size: 13px; color: #8C877D">Popularne technologie, których nie ma w Twoim CV</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{exAdd}}" as="t" hint-placeholder-count="10">
+                      <button type="button" class="q-chip no w-f" aria-label="{{t.aria}}" onClick="{{t.add}}"><span>{{t.n}}</span></button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <label for="q-ex" style="font-size: 13px; color: #8C877D">Albo inna technologia</label>
+                  <input id="q-ex" class="q-in" type="text" autocomplete="off" placeholder="np. PHP, Salesforce, Ruby" value="{{qx}}" onChange="{{onQx}}">
+                  <sc-if value="{{exSugOpen}}" hint-placeholder-val="{{false}}">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <sc-for list="{{exSugs}}" as="t" hint-placeholder-count="3">
+                        <button type="button" class="q-chip no w-f" onClick="{{t.add}}"><span>{{t.n}}</span></button>
+                      </sc-for>
+                      <sc-if value="{{noExSug}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #8C877D">Nie mamy takiej w słowniku.</span></sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </section>
+          </sc-if>
+
+        </div>
+      </div>
+
+    </div>
+
+    <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+    <div class="a-foot q-pg" style="margin-top: 56px">
+      <div class="w-wrap f-wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px">
+        <sc-if value="{{first}}" hint-placeholder-val="{{true}}">
+          <a href="Analiza.dc.html" class="w-f f-bk" aria-label="Wróć do analizy" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 8px; font-size: 14.5px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span class="tx">Wróć do analizy</span></a>
+        </sc-if>
+        <sc-if value="{{hasBack}}" hint-placeholder-val="{{false}}">
+          <button type="button" class="a-lnk w-f f-bk" aria-label="{{backAria}}" onClick="{{goBack}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span class="tx">{{backTxt}}</span></button>
+        </sc-if>
+        <div class="f-r" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 24px; min-width: 0; margin-left: auto">
+          <span class="w-mono f-s" aria-live="polite" style="font-size: 12.5px; color: {{stepFg}}">{{stepTxt}}</span>
+          <sc-if value="{{walking}}" hint-placeholder-val="{{true}}">
+            <button type="button" class="w-b1 w-f f-go" onClick="{{ctaGo}}" style="display: inline-flex; align-items: center; gap: 28px; height: 46px; padding: 0 14px 0 18px; border: 0; border-radius: 10px; background: #F1EEE6; color: #15140F; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer"><span class="q-cta" style="animation-name: {{ctaAnim}}">{{ctaTxt}}</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+          </sc-if>
+          <sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+            <a href="Szukanie.dc.html" class="w-b1 w-f f-go" style="display: inline-flex; align-items: center; gap: 28px; box-sizing: border-box; height: 46px; padding: 0 14px 0 18px; border-radius: 10px; background: #F1EEE6; color: #15140F; font-size: 15px; font-weight: 600; text-decoration: none"><span class="q-cta">Szukaj ofert</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+    <div class="a-foot q-pg q-afoot" style="margin-top: 56px">
+      <div class="w-wrap f-wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px">
+        <button type="button" class="o-sq q-bk w-f" aria-label="Wróć do listy wymagań" onClick="{{close}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button>
+        <button type="button" class="o-sq q-un w-f" aria-label="Cofnij zmiany" onClick="{{reset}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <div class="q-st q-stl" aria-live="polite" style="flex: 1 1 300px">
+          <span class="a" style="display: flex; flex-direction: column; justify-content: center; gap: 1px">
+            <span class="w-mono" style="display: flex; align-items: center; gap: 7px; font-size: 12px; line-height: 1.5; color: #8C877D"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Zapisane, bez zmian</span>
+            <span style="font-size: 14px; line-height: 1.4; font-weight: 600; color: #EFECE5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lastTxt}}</span>
+          </span>
+          <span class="b" style="display: flex; align-items: center; gap: 18px">
+            <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #93A5FF">{{chgTxt}}</span>
+              <span style="font-size: 14px; line-height: 1.4; font-weight: 600; color: #EFECE5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{chgNames}}</span>
+            </span>
+            <button type="button" class="a-lnk w-f" onClick="{{reset}}" style="flex: none; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer">Cofnij zmiany</button>
+          </span>
+        </div>
+        <div class="q-st q-str" style="justify-items: end; align-items: center; margin-left: auto">
+          <a href="Oferty.dc.html" class="a a-lnk w-f" style="display: inline-flex; align-items: center; gap: 8px; min-height: 46px; border-radius: 8px; font-size: 14.5px; font-weight: 600; text-decoration: none; white-space: nowrap">Wróć do ofert<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a href="SzukaniePonowne.dc.html" class="b w-b1 w-f f-go" style="display: inline-flex; align-items: center; gap: 28px; box-sizing: border-box; height: 46px; padding: 0 14px 0 18px; border-radius: 10px; background: #F1EEE6; color: #15140F; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap"><span>Zapisz i szukaj ponownie</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+
+  <footer class="q-pg" style="position: relative; border-top: 1px solid #2B2924">
+    <div class="w-wrap w-top w-foot">
+      <span style="display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="display: flex; align-items: center; gap: 3px; font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #8C877D">
+          <span>rp</span>
+          <span style="padding: 0 5px 1px; border: 1px solid #3A3731; border-radius: 5px">job</span>
+        </span>
+        <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">Prywatnie, na zaproszenie.</span>
+      </span>
+      <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">© 2026</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"wiersz":{"editor":"enum","default":"Technologie","options":["Technologie","Stanowisko","Poziom","Gdzie","Stawka","Umowa","Język","Nie chcę"],"section":"Wymagania"},"tlo":{"editor":"enum","default":"kropki i zorza","options":["kropki i zorza","same kropki","bez tła"],"section":"Tło"},"$preview":{"width":1440,"height":1115}}'>
+// 'strona': the screen. 'wiersze': every line's editor at once, for the overview board (a copy of this file with only this word changed)
+const VIEW = 'strona';
+// 'start': step 03 of the first run. 'app': the tab "Wymagania" of the app, once the first search was made (a copy of this file with only this word changed)
+const MODE = 'start';
+// How the tab's copies on the canvas open: with two points already changed, and (on one column) with a point's editor open
+const START_CHANGED = false, START_OPEN = false;
+// The saved search, as the tab knows it: when it last ran and what it left
+const LAST = { when: 'dziś o 15:00', next: 'jutro o 7:00', left: 82, of: 1982 };
+// Dictionaries the app has before any search (its taxonomy), not offers: nothing here is counted
+const ROLES = ['Fullstack', 'Frontend', 'Backend', 'Mobile', 'DevOps', 'Data', 'QA', 'Security', 'Embedded', 'Architekt', 'PM', 'Analityk', 'UX', 'ERP', 'Support', 'GameDev'];
+const ROLE_LABEL = { Data: 'Data i AI', QA: 'Tester / QA', Security: 'Bezpieczeństwo', PM: 'PM / Product', UX: 'UX / UI', ERP: 'ERP / SAP', Support: 'Wsparcie IT' };
+const LEVELS = ['Junior', 'Mid', 'Senior', 'Lead'];
+const CITIES = ['Warszawa', 'Kraków', 'Wrocław', 'Gdańsk', 'Poznań', 'Łódź', 'Katowice', 'Gdynia', 'Białystok', 'Szczecin', 'Rzeszów', 'Lublin'];
+const CITIES_SHOWN = 8;
+const TECHS = ['SQL', 'Python', 'Java', 'Kubernetes', 'Azure', 'AWS', 'Spring', 'React', 'Docker', 'TypeScript', 'Kafka', 'PostgreSQL', 'JavaScript', 'GCP', 'Angular', '.NET', 'Oracle', 'Terraform', 'C#', 'Node.js', 'Hibernate', 'HTML', 'CSS', 'Go', 'MS SQL', 'Elasticsearch', 'RabbitMQ', 'Apache Spark', 'Redis', 'Grafana', 'MongoDB', 'Jest', 'Kotlin', 'Prometheus', 'FastAPI', 'Ansible', 'Next.js', 'Databricks', 'C++', 'Android', 'Playwright', 'SAP', 'Power BI', 'MySQL', 'Vue.js', 'Snowflake', 'BigQuery', 'GraphQL', 'PHP', 'Ruby', 'Rust', 'Scala', 'Swift', 'Salesforce', 'NestJS', 'Redux', 'Tailwind', 'Django', 'Laravel'];
+const LANGS = ['pl', 'en', 'de', 'fr', 'es', 'it', 'uk', 'nl'];
+const LANG_NAME = { pl: 'polski', en: 'angielski', de: 'niemiecki', fr: 'francuski', es: 'hiszpański', it: 'włoski', uk: 'ukraiński', nl: 'niderlandzki' };
+// Levels as offers give them: 2 A2 ... 6 C2, 7 native
+const LANG_LEVELS = [[2, 'A2'], [3, 'B1'], [4, 'B2'], [5, 'C1'], [6, 'C2'], [7, 'ojczysty']];
+const LEVEL_NAME = { 2: 'A2', 3: 'B1', 4: 'B2', 5: 'C1', 6: 'C2', 7: 'ojczysty' };
+const PICKS = [15000, 20000, 25000, 30000];
+// What the analysis (board 2) hands over: the picked technologies, and every skill with the years it counted
+const CV = { techs: ['React', 'TypeScript'], roles: ['Fullstack', 'Frontend'], level: 'Senior', city: 'Kraków', langs: { pl: 7, en: 5 },
+  skills: [['React', '7 lat'], ['TypeScript', '4 lata'], ['Node.js', '4 lata'], ['NestJS', '4 lata'], ['PostgreSQL', '4 lata'], ['AWS', '4 lata'], ['Docker', '4 lata'], ['JavaScript', '9 lat'], ['HTML', '9 lat'], ['CSS', '9 lat'], ['Redux', '2 lata'], ['Python', '2 lata'], ['FastAPI', '2 lata'], ['Jest', '2 lata'], ['Playwright', '2 lata'], ['Next.js', ''], ['Tailwind', ''], ['Vue.js', '']] };
+const CV_ADD = 10, EX_ADD = 10;
+const PANES = ['Technologie', 'Stanowisko', 'Poziom', 'Gdzie', 'Stawka', 'Umowa', 'Język', 'Nie chcę'];
+// The title asks about the point you are on: "Powiedz, [w czym] chcesz pracować"
+const ASK = ['w czym', 'jako kto', 'na jakim poziomie', 'gdzie', 'za ile', 'na jakiej umowie', 'w jakim języku', 'z czym nie'];
+const STAGGER = 18;
+const NBSP = ' ';
+
+function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP); }
+function plural(n, f) { const a = Math.abs(n) % 100, b = a % 10; if (n === 1) return f[0]; if (b >= 2 && b <= 4 && (a < 12 || a > 14)) return f[1]; return f[2]; }
+function label(r) { return ROLE_LABEL[r] || r; }
+function toMap(list) { const m = {}; list.forEach(function (x) { m[x] = true; }); return m; }
+function keys(m, order) { return order.filter(function (x) { return m[x]; }); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function whereText(remote, hybrid, office, cities) {
+  const place = cities.length ? cities.join(', ') : 'każde miasto';
+  const onsite = hybrid && office ? place : hybrid ? 'hybrydowo: ' + place : office ? 'w biurze: ' + place : '';
+  return [remote ? 'zdalnie' : '', onsite].filter(Boolean).join(' lub ') || 'nigdzie';
+}
+function letters(text, anim) {
+  let n = 0;
+  return Array.from(text).map(function (ch) {
+    const gap = ch === ' ' || ch === NBSP;
+    return { ch: gap ? NBSP : ch, anim: anim, d: (gap ? 0 : n++ * STAGGER) + 'ms' };
+  });
+}
+/** Dictionary names that contain the typed text, those that start with it first */
+function lookup(text, skip) {
+  const q = (text || '').trim().toLowerCase();
+  if (!q) return [];
+  return TECHS.map(function (t) { return { n: t, at: t.toLowerCase().indexOf(q) }; })
+    .filter(function (x) { return x.at >= 0 && skip.indexOf(x.n) < 0; })
+    .sort(function (a, b) { return (a.at > 0) - (b.at > 0); }).slice(0, 6).map(function (x) { return x.n; });
+}
+const START = { techs: CV.techs.slice(), all: false, roles: toMap(CV.roles), levels: toMap([CV.level]), remote: true, hybrid: true, office: true, cities: toMap([CV.city]), minPay: 0, noPay: false, contracts: {}, langs: Object.assign({}, CV.langs), excl: [] };
+
+/** The eight lines of the sheet for a search: name, value in words, whether it is what the CV said */
+function describe(st) {
+  const lvOn = keys(st.levels, LEVELS), roleOn = keys(st.roles, ROLES), cityOn = keys(st.cities, CITIES), onsite = st.hybrid || st.office;
+  const langOn = LANGS.filter(function (l) { return st.langs[l]; });
+  const same = function (a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); };
+  const langTxt = langOn.map(function (l) { return LANG_NAME[l] + (st.langs[l] < 7 ? ' ' + LEVEL_NAME[st.langs[l]] : ''); }).join(', ') || 'żaden';
+  const langCv = langOn.length === Object.keys(CV.langs).length && langOn.every(function (l) { return CV.langs[l] === st.langs[l]; });
+  const lines = [
+    ['Technologie', st.techs.length ? st.techs.join(st.all ? ' i ' : ' lub ') : 'dowolne', same(st.techs, CV.techs)],
+    ['Stanowisko', roleOn.map(label).join(', ') || 'dowolne', same(roleOn, CV.roles)],
+    ['Poziom', lvOn.join(', ') || 'dowolny', same(lvOn, [CV.level])],
+    ['Gdzie', whereText(st.remote, st.hybrid, st.office, cityOn), st.remote && st.hybrid && st.office && same(cityOn, [CV.city])],
+    ['Stawka', st.minPay ? 'od ' + fmt(st.minPay) + ' zł' + (st.noPay ? ' lub bez stawki' : '') : 'bez limitu', false],
+    ['Umowa', st.contracts.b2b && st.contracts.uop ? 'B2B lub umowa o pracę' : st.contracts.b2b ? 'B2B' : st.contracts.uop ? 'umowa o pracę' : 'dowolna', false],
+    ['Język', langTxt, langCv],
+    ['Nie chcę', st.excl.join(', ') || 'nic', false]
+  ];
+  return { lines: lines, lvOn: lvOn, roleOn: roleOn, cityOn: cityOn, langOn: langOn };
+}
+const APP = MODE === 'app';
+const SAVED = describe(START).lines;
+// The tab's sample of unsaved changes: remote only, and at least 20 000 zł
+const CHANGED = { hybrid: false, office: false, minPay: 20000 };
+/** Which lines say something else than the saved search (only the tab asks) */
+function changed(lines) { return lines.map(function (l, j) { return APP && l[1] !== SAVED[j][1]; }); }
+/** The tab's title: what the saved search gives, or how much there is to save */
+function titleOf(n) {
+  return n ? { lead: 'Do zapisania', pill: n + ' ' + plural(n, ['zmiana', 'zmiany', 'zmian']) }
+    : { lead: 'Te wymagania dają', pill: fmt(LAST.left) + ' ' + plural(LAST.left, ['ofertę', 'oferty', 'ofert']) };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const start = Math.max(0, PANES.indexOf(props && props.wiersz));
+    const begun = APP && START_CHANGED ? Object.assign({}, START, CHANGED) : START;
+    const title = APP ? titleOf(changed(describe(begun).lines).filter(Boolean).length) : { lead: '', pill: ASK[start] };
+    this.state = Object.assign({}, begun, { sel: APP && START_CHANGED ? PANES.indexOf('Stawka') : -1, open: APP && START_OPEN, done: {}, q: '', qx: '', moreCities: false,
+      pill: title.pill, pillPrev: '', lead: title.lead, leadPrev: '', leadSeq: 0, lw: 0, seq: 0, w: 0, live: false });
+    this.setIn = (el) => { this.inEl = el; };
+    this.setLead = (el) => { this.leadEl = el; };
+    this.setDots = (el) => { this.dotsEl = el; };
+    this.setCol = (el) => { this.colEl = el; };
+    // What each line of the sheet said at the last render, to write a changed one in again
+    this.said = []; this.inks = PANES.map(function () { return 0; });
+    this.bgMove = (e) => {
+      this.bgAt = [e.clientX, e.clientY];
+      if (this.bgRaf) return;
+      this.bgRaf = requestAnimationFrame(() => {
+        this.bgRaf = 0;
+        const el = this.dotsEl;
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (this.bgAt[0] - box.left) + 'px');
+        el.style.setProperty('--my', (this.bgAt[1] - box.top) + 'px');
+        el.style.setProperty('--on', '1');
+      });
+    };
+    this.bgLeave = () => { if (this.dotsEl) this.dotsEl.style.setProperty('--on', '0'); };
+  }
+  componentDidMount() {
+    this.fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fit());
+    if (typeof ResizeObserver !== 'undefined' && this.inEl) {
+      this.ro = new ResizeObserver(() => this.fit());
+      this.ro.observe(this.inEl);
+      if (this.leadEl) this.ro.observe(this.leadEl);
+    }
+  }
+  narrow() { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 940px)').matches; }
+  componentDidUpdate() {
+    this.fit();
+    // The pill follows the point you are on: its question rolls in as the old one leaves
+    if (this.nowTxt && this.nowTxt !== this.state.pill) this.setState((s) => ({ pillPrev: s.pill, pill: this.nowTxt, seq: s.seq + 1 }));
+    if (this.nowLead && this.nowLead !== this.state.lead) this.setState((s) => ({ leadPrev: s.lead, lead: this.nowLead, leadSeq: s.leadSeq + 1 }));
+    // Back on the list of the tab (one column): where it was scrolled to before a line was opened
+    if (this.toY != null) { const y = this.toY; this.toY = null; window.scrollTo(0, y); }
+    // After a move to another point the editor's head is brought back into view, if it was scrolled away
+    if (this.jump) {
+      this.jump = false;
+      const el = this.colEl;
+      if (el && VIEW === 'strona') {
+        const top = el.getBoundingClientRect().top, calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (top < 8 || top > window.innerHeight - 160) window.scrollTo({ top: window.scrollY + top - 16, behavior: calm ? 'auto' : 'smooth' });
+      }
+    }
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.bgRaf);
+    if (this.ro) this.ro.disconnect();
+  }
+  fit() {
+    if (!this.inEl) return;
+    const w = this.inEl.offsetWidth + 1, lw = this.leadEl ? this.leadEl.offsetWidth + 1 : 0;
+    if (w !== this.state.w || (lw && lw !== this.state.lw)) this.setState({ w: w, lw: lw || this.state.lw });
+    if (!this.state.live && !this.raf) {
+      this.raf = requestAnimationFrame(() => { this.raf = requestAnimationFrame(() => this.setState({ live: true })); });
+    }
+  }
+  renderVals() {
+    const self = this, st = this.state;
+    function set(patch) { self.setState(patch); }
+    function togIn(key, name) { return function () { const m = Object.assign({}, self.state[key]); if (m[name]) delete m[name]; else m[name] = true; const p = {}; p[key] = m; set(p); }; }
+    const picked = PANES.indexOf(this.props.wiersz), spec = VIEW === 'wiersze', start = Math.max(0, picked);
+    const sel = st.sel >= 0 ? st.sel : start;
+    // Moving to another line leaves the one you were on marked as looked at
+    // In the tab, on one column, a line opens its editor in the sheet's place (also the line that is already the chosen one)
+    function go(j) {
+      if (j === sel && !(APP && !st.open)) return;
+      const seen = Object.assign({}, self.state.done); seen[sel] = true; self.back = j < sel; self.jump = true;
+      if (APP && !st.open && self.narrow()) self.backY = window.scrollY;
+      self.setState({ sel: j, done: seen, open: true });
+    }
+
+    // The sheet's lines
+    const d = describe(st), lines = d.lines, lvOn = d.lvOn, roleOn = d.roleOn, cityOn = d.cityOn, langOn = d.langOn, onsite = st.hybrid || st.office;
+    // The tab: which lines differ from the saved search. Its title counts them; with none it says what the search gives
+    const chg = changed(lines), nChg = chg.filter(Boolean).length, dirty = nChg > 0, title = titleOf(nChg);
+    this.nowTxt = APP ? title.pill : ASK[sel]; this.nowLead = APP ? title.lead : '';
+    if (dirty) this.lastChg = { names: lines.filter(function (l, j) { return chg[j]; }).map(function (l) { return l[0]; }).join(', '), n: nChg };
+    // A line is the one you are on, one you have been through (it, or the tweak, started further down), or one still waiting
+    const state = lines.map(function (l, j) { return spec ? '' : sel === j ? 'now' : APP ? 'set' : st.done[j] || j < start ? 'done' : 'todo'; });
+    const rows = lines.map(function (l, j) {
+      const s = state[j];
+      if (self.said[j] !== undefined && self.said[j] !== l[1]) self.inks[j]++;
+      self.said[j] = l[1];
+      return { n: '0' + (j + 1), label: l[0], value: l[1], cv: l[2], on: s === 'now', done: s === 'done', num: s !== 'done', cls: s + (chg[j] ? ' chg' : ''), was: SAVED[j][1], fg: s === 'todo' ? '#8C877D' : '#EFECE5',
+        ink: !self.inks[j] ? 'none' : self.inks[j] % 2 ? 'qInkA' : 'qInkB', pick: function () { go(j); } };
+    });
+    // The way on: the next line still waiting, looking down from here first; none left means the search
+    let left = 0, next = -1;
+    for (let i = 1; i <= lines.length; i++) { const j = (sel + i) % lines.length; if (state[j] === 'todo') { left++; if (next < 0) next = j; } }
+
+    // Technologies
+    const tokens = st.techs.map(function (t, i) { return { n: t, sep: i > 0, join: st.all ? 'i' : 'lub', aria: 'Usuń ' + t, rm: function () { set({ techs: self.state.techs.filter(function (x) { return x !== t; }) }); } }; });
+    const addTech = function (t) { return function () { set({ techs: self.state.techs.concat([t]), excl: self.state.excl.filter(function (x) { return x !== t; }), q: '' }); }; };
+    const cvAdd = CV.skills.filter(function (s) { return st.techs.indexOf(s[0]) < 0; }).slice(0, CV_ADD)
+      .map(function (s) { return { n: s[0], c: s[1], has: !!s[1], aria: 'Dodaj ' + s[0], add: addTech(s[0]) }; });
+    const sugs = lookup(st.q, st.techs).map(function (t) { return { n: t, add: addTech(t) }; });
+
+    // Role, level, place, contract
+    const tick = function (on) { return on ? 'on' : ''; };
+    const roles = ROLES.map(function (ro) { const on = !!st.roles[ro]; return { n: label(ro), on: on, cls: tick(on), go: togIn('roles', ro) }; });
+    const levels = LEVELS.map(function (l) { const on = !!st.levels[l]; return { n: l, on: on, cls: tick(on), go: togIn('levels', l) }; });
+    const modes = [['remote', 'Zdalnie', 'Cały tydzień z domu, z każdego miejsca'], ['hybrid', 'Hybrydowo', 'Część tygodnia w biurze, reszta z domu'], ['office', 'W biurze', 'Cały tydzień na miejscu']]
+      .map(function (m) { const on = !!st[m[0]]; return { n: m[1], sub: m[2], on: on, cls: tick(on), go: function () { const p = {}; p[m[0]] = !self.state[m[0]]; set(p); } }; });
+    const cityList = CITIES.filter(function (x, i) { return st.moreCities || i < CITIES_SHOWN || st.cities[x]; });
+    const cities = [{ n: 'Wszystkie', on: !cityOn.length, cls: tick(!cityOn.length), go: function () { set({ cities: {} }); } }]
+      .concat(cityList.map(function (x) { const on = !!st.cities[x]; return { n: x, on: on, cls: tick(on), go: togIn('cities', x) }; }));
+    const hidden = CITIES.length - cityList.length;
+    const contracts = [['b2b', 'B2B', 'Faktura, stawka netto'], ['uop', 'Umowa o pracę', 'Etat, stawka brutto']]
+      .map(function (x) { const on = !!st.contracts[x[0]]; return { n: x[1], sub: x[2], on: on, cls: tick(on), go: togIn('contracts', x[0]) }; });
+
+    // Pay
+    const picks = PICKS.map(function (v) { const on = st.minPay === v; return { n: 'od ' + (v / 1000) + ' tys.', on: on, cls: tick(on), go: function () { set({ minPay: self.state.minPay === v ? 0 : v }); } }; });
+
+    // Languages: the ones you know, each with its level
+    const putLang = function (l, v) { return function () { const m = Object.assign({}, self.state.langs); if (v) m[l] = v; else delete m[l]; set({ langs: m }); }; };
+    const langs = langOn.map(function (l) {
+      const lv = st.langs[l], name = LANG_NAME[l];
+      return { n: cap(name), cv: CV.langs[l] === lv, lvAria: 'Poziom, język ' + name, rmAria: 'Usuń język ' + name, rm: putLang(l, 0),
+        levels: LANG_LEVELS.map(function (x) { return { n: x[1], on: lv === x[0], go: putLang(l, x[0]) }; }) };
+    });
+    const langAdd = LANGS.filter(function (l) { return !st.langs[l]; }).map(function (l) { return { n: cap(LANG_NAME[l]), aria: 'Dodaj język ' + LANG_NAME[l], add: putLang(l, CV.langs[l] || 4) }; });
+
+    // Exclusions: picked ones, then dictionary names that are neither in the CV nor in the search
+    const mine = CV.skills.map(function (s) { return s[0]; });
+    const addEx = function (t) { return function () { set({ excl: self.state.excl.concat([t]), qx: '' }); }; };
+    const exTokens = st.excl.map(function (t) { return { n: t, aria: 'Przestań wykluczać ' + t, rm: function () { set({ excl: self.state.excl.filter(function (x) { return x !== t; }) }); } }; });
+    const exAdd = TECHS.filter(function (t) { return mine.indexOf(t) < 0 && st.techs.indexOf(t) < 0 && st.excl.indexOf(t) < 0 && t !== 'SQL'; }).slice(0, EX_ADD)
+      .map(function (t) { return { n: t, aria: 'Wyklucz ' + t, add: addEx(t) }; });
+    const exSugs = lookup(st.qx, st.excl.concat(st.techs)).map(function (t) { return { n: t, add: addEx(t) }; });
+
+    const odd = st.seq % 2 === 1, still = !st.pillPrev;
+    const tlo = this.props.tlo || 'kropki i zorza';
+    const ready = left === 0;
+    return {
+      rootCls: (spec ? 'spec' : '') + (APP ? ' app' : '') + (APP && st.open ? ' is-open' : '') + (dirty ? ' dirty' : ''),
+      app: APP, start: !APP, home: APP ? 'Oferty.dc.html' : 'Main.dc.html', homeAria: APP ? 'rpjob, lista ofert' : 'rpjob, strona główna', heroPad: APP ? '56px' : '44px',
+      lead: st.lead, leadPrev: st.leadPrev, hasLeadOut: !!st.leadPrev, leadAnim: st.leadSeq % 2 ? 'wBlurB' : 'wBlur', leadOutAnim: st.leadSeq % 2 ? 'sLeadB' : 'sLeadA',
+      setLead: this.setLead, leadW: st.lw ? st.lw + 'px' : 'auto',
+      d0: APP ? 'W czym chcesz pracować. Dodaj kolejne technologie albo usuń te, w których nie chcesz już szukać.' : 'W czym chcesz pracować. Technologie zaznaczone w analizie już tu są; dodaj kolejne albo usuń te, w których nie chcesz szukać.',
+      d1: 'Rodzaj pracy, nie tytuł z ogłoszenia. ' + (APP ? '' : 'Role z Twojego CV są już zaznaczone. ') + 'Nic nie zaznaczone znaczy: każde stanowisko.',
+      d3: (APP ? '' : 'Miasto wzięliśmy z nagłówka CV. ') + 'Oferty zdalne nie mają miasta, więc miasta dotyczą tylko pracy hybrydowej i w biurze.',
+      d4: 'Najmniej, ile ma sięgać górna granica widełek, miesięcznie.' + (APP ? '' : ' W CV stawki nie ma, więc zaczynamy bez limitu.'),
+      noteA: 'Ostatnie szukanie: ' + LAST.when + '. Z ' + fmt(LAST.of) + ' ogłoszeń ' + plural(LAST.left, ['została', 'zostały', 'zostało']) + ' ' + fmt(LAST.left) + ' ' + plural(LAST.left, ['oferta', 'oferty', 'ofert']) + '.',
+      noteB: self.lastChg ? plural(self.lastChg.n, ['Zmieniony', 'Zmienione', 'Zmienionych']) + ' ' + self.lastChg.n + ' ' + plural(self.lastChg.n, ['punkt', 'punkty', 'punktów']) + '. Wynik pokaże nowe szukanie.' : '',
+      lastTxt: 'Nowe oferty sprawdzimy ' + LAST.next, chgTxt: self.lastChg ? plural(self.lastChg.n, ['Zmieniony punkt', 'Zmienione punkty', 'Zmienione punkty']) : '', chgNames: self.lastChg ? self.lastChg.names : '',
+      reset: function () { self.setState(Object.assign({}, START)); },
+      close: function () { self.toY = self.backY || 0; self.setState({ open: false }); },
+      bgAurora: !spec && tlo === 'kropki i zorza', bgDots: tlo !== 'bez tła', setDots: this.setDots, setCol: this.setCol, bgMove: this.bgMove, bgLeave: this.bgLeave,
+      pill: st.pill, inChars: letters(st.pill, still ? 'none' : odd ? 'wInB' : 'wInA'), outChars: still ? [] : letters(st.pillPrev, odd ? 'wOutB' : 'wOutA'),
+      setIn: this.setIn, pillW: st.w ? st.w + 'px' : 'auto', pillCls: st.live ? 'live' : '',
+      name: [lvOn.join(', '), st.techs.slice(0, 2).join(', ') || roleOn.map(label).slice(0, 2).join(', ') || 'każda oferta IT'].filter(Boolean).join(' · '),
+      rows: rows, paneDir: self.back ? 'back' : '',
+      sheetNote: spec ? 'Osiem punktów, każdy z własnym panelem obok.' : ready ? 'Wszystkie punkty przejrzane. Możesz szukać.' : 'Ofert poszukamy po wszystkich punktach. ' + plural(left, ['Został', 'Zostały', 'Zostało']) + ' ' + left + '.',
+      noteFg: ready && !spec ? '#7CCFA4' : '#8C877D',
+      p0: spec || sel === 0, p1: spec || sel === 1, p2: spec || sel === 2, p3: spec || sel === 3, p4: spec || sel === 4, p5: spec || sel === 5, p6: spec || sel === 6, p7: spec || sel === 7,
+      tokens: tokens, noTokens: !st.techs.length, multi: st.techs.length > 1, anyOn: !st.all, allOn: st.all,
+      setAny: function () { set({ all: false }); }, setAll: function () { set({ all: true }); },
+      cvAdd: cvAdd, hasCvAdd: cvAdd.length > 0, q: st.q, onQ: function (e) { self.setState({ q: e.target.value }); }, sugOpen: !!st.q.trim(), sugs: sugs, noSug: !!st.q.trim() && !sugs.length,
+      roles: roles, roleSet: roleOn.length > 0, clearRoles: function () { set({ roles: {} }); },
+      levels: levels, levelSet: lvOn.length > 0, clearLevels: function () { set({ levels: {} }); },
+      modes: modes, onsite: onsite, cities: cities, citiesOpen: st.moreCities, moreCitiesTxt: st.moreCities ? 'Mniej miast' : 'Więcej miast (' + hidden + ')',
+      toggleCities: function () { self.setState({ moreCities: !self.state.moreCities }); },
+      picks: picks, payTxt: st.minPay ? 'od ' + fmt(st.minPay) + ' zł' : 'Bez limitu',
+      paySub: st.minPay ? 'około ' + Math.round(st.minPay / 168) + ' zł za godzinę na B2B' : 'pokażemy każdą stawkę',
+      payDown: function () { set({ minPay: Math.max(0, self.state.minPay - 1000) }); }, payUp: function () { set({ minPay: Math.min(50000, self.state.minPay + 1000) }); },
+      paySet: st.minPay > 0, hasMin: st.minPay > 0, clearPay: function () { set({ minPay: 0, noPay: false }); },
+      noPay: st.noPay, noPayCls: tick(st.noPay), togNoPay: function () { set({ noPay: !self.state.noPay }); },
+      contracts: contracts,
+      langs: langs, noLangs: !langs.length, langAdd: langAdd, hasLangAdd: langAdd.length > 0,
+      exTokens: exTokens, noEx: !st.excl.length, exSet: st.excl.length > 0, clearEx: function () { set({ excl: [] }); }, exAdd: exAdd,
+      qx: st.qx, onQx: function (e) { self.setState({ qx: e.target.value }); }, exSugOpen: !!st.qx.trim(), exSugs: exSugs, noExSug: !!st.qx.trim() && !exSugs.length,
+      first: sel === 0, hasBack: sel > 0, backTxt: sel > 0 ? PANES[sel - 1] : '', backAria: sel > 0 ? 'Wróć do punktu: ' + PANES[sel - 1] : '', goBack: function () { go(Math.max(0, sel - 1)); },
+      stepTxt: ready ? 'Wszystkie punkty przejrzane' : 'Punkt ' + (sel + 1) + ' z ' + PANES.length, stepFg: ready ? '#7CCFA4' : '#8C877D',
+      walking: !ready, ready: ready, ctaTxt: ready ? 'Szukaj ofert' : 'Dalej: ' + PANES[next], ctaAnim: sel % 2 ? 'qCtaB' : 'qCta', ctaGo: function () { if (!ready) go(next); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Rafał P.
+Senior Fullstack Developer
+Kraków, Polska · GitHub · LinkedIn
+
+DOŚWIADCZENIE
+Senior Fullstack Developer · Acme Software 03.2022 – obecnie
+• Rozwój platformy SaaS w React i TypeScript, backend w Node.js (NestJS) i PostgreSQL.
+• Wdrożenia na AWS (Lambda, S3), Docker, CI/CD w GitHub Actions.
+• Mentoring trzech osób, code review, prowadzenie rekrutacji technicznych.
+Fullstack Developer · Brightlab 06.2019 – 02.2022
+• Aplikacje w React i Redux, API w Python (FastAPI).
+• Testy w Jest i Playwright, praca w zespole Scrum.
+Frontend Developer · Webmakers 09.2017 – 05.2019
+• Strony i sklepy w JavaScript, HTML i CSS, trochę Vue.js.
+
+UMIEJĘTNOŚCI
+TypeScript, React, Next.js, Node.js, JavaScript, Python, PostgreSQL, Docker, AWS, Git, Linux, Tailwind
+
+JĘZYKI
+angielski C1, polski ojczysty
+
+EDUKACJA
+Informatyka, inżynier · AGH Kraków 2013 – 2017

@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>rpjob · Szukanie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#100F0D;color-scheme:dark}
+a{color:#B5B0A6}a:hover{color:#EFECE5}
+::selection{background:#4460F0;color:#FFFFFF}
+.w-f:focus-visible{outline:2px solid #93A5FF;outline-offset:3px}
+.w-mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.w-wrap{box-sizing:border-box;width:100%;max-width:1264px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+/* Background, header and footer: the same as on Welcome */
+.w-aur{position:absolute;left:0;right:0;top:0;height:600px;overflow:hidden;pointer-events:none;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 100%);mask-image:linear-gradient(to bottom,#000 8%,transparent 100%)}
+.w-aur i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+.w-aur .a1{width:920px;height:430px;left:4%;top:-240px;background:radial-gradient(closest-side,rgba(68,96,240,.6),transparent);animation:wA1 19s ease-in-out infinite alternate}
+.w-aur .a2{width:800px;height:410px;left:36%;top:-260px;background:radial-gradient(closest-side,rgba(142,123,255,.42),transparent);animation:wA2 23s ease-in-out infinite alternate}
+.w-aur .a3{width:720px;height:370px;right:0;top:-220px;background:radial-gradient(closest-side,rgba(169,184,255,.28),transparent);animation:wA3 21s ease-in-out infinite alternate}
+@keyframes wA1{to{transform:translate(170px,44px) scale(1.15)}}
+@keyframes wA2{to{transform:translate(-150px,60px) scale(.9)}}
+@keyframes wA3{to{transform:translate(-210px,30px) scale(1.1)}}
+.w-dots{position:absolute;left:0;right:0;top:0;height:940px;pointer-events:none;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;background-position:center top;-webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%)}
+.w-dots-on{position:absolute;inset:0;opacity:var(--on,0);transition:opacity .5s;background:radial-gradient(circle 150px at var(--mx,-999px) var(--my,-999px),#6F86FF 0%,rgba(68,96,240,.6) 45%,rgba(68,96,240,0) 100%);-webkit-mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:center top;mask-position:center top}
+.w-top{display:flex;align-items:center;justify-content:space-between;column-gap:20px;min-height:64px}
+.w-acc-n{transition:color .15s}
+.w-av{transition:border-color .15s}
+.w-acc:hover .w-acc-n{color:#B5B0A6!important}
+.w-acc:hover .w-av{border-color:#8C877D!important}
+
+/* The title: its words say what is being done, its pill (Rotating Text) counts what is left */
+.a-h1{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2em .36em;font-size:44px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
+.w-bl{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wBlur{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+@keyframes wBlurB{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+.w-rt{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;box-sizing:content-box;overflow:hidden;white-space:pre;padding:.1em .28em;border-radius:.16em;background:#4460F0;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 34px rgba(68,96,240,.38)}
+.w-rt.live{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.w-rt.live{transition-timing-function:linear(0,.231 10%,.55 20%,.771 30%,.894 40%,.955 50%,.982 60%,.994 70%,.998 80%,1)}
+.w-rin{display:flex;flex-shrink:0;white-space:pre}
+.w-rout{position:absolute;left:.28em;top:.1em;display:flex;white-space:pre;pointer-events:none}
+.w-rc{display:inline-block;animation-duration:.5s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
+.w-rc{animation-timing-function:linear(0,.243 10%,.618 20%,.879 30%,1.003 40%,1.037 50%,1.032 60%,1.018 70%,1.006 80%,1.001 90%,1)}
+@keyframes wInA{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wInB{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wOutA{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+@keyframes wOutB{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+
+.w-fade{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes wUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.w-beacon{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:#93A5FF}
+.w-beacon::before,.w-beacon::after{content:"";position:absolute;inset:0;border-radius:50%;background:#93A5FF;animation:wPing 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.w-beacon::after{animation-delay:1.3s}
+@keyframes wPing{from{transform:scale(1);opacity:.55}to{transform:scale(3.6);opacity:0}}
+.w-pop{animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes wPop{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Steps, short form */
+.a-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none;margin:0;padding:0}
+.a-step{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding-top:6px;font-size:14px;font-weight:600;color:#8C877D}
+.a-step.done,.a-step.on{color:#EFECE5}
+.a-sr2{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
+.a-sf{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0)}
+.a-step.done .a-sf{transform:scaleX(1)}
+.a-step.on .a-sf{animation:wDraw 1.1s cubic-bezier(.22,1,.36,1) .45s both}
+
+/* The search's sheet, the one filled in a step ago: now each line gets what it leaves, as the search reaches it */
+.a-work{display:grid;grid-template-columns:500px minmax(0,1fr);gap:40px 56px;align-items:start}
+.a-sheet{position:sticky;top:24px;box-sizing:border-box;border:1px solid #3A3731;border-radius:4px;background:#100F0D;padding:19px 26px 22px;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+.a-fold{position:absolute;top:-1px;right:-1px;box-sizing:border-box;width:27px;height:27px;border-left:1px solid #3A3731;border-bottom:1px solid #3A3731;border-bottom-left-radius:4px}
+.a-fold::after{content:"";position:absolute;left:-1px;top:-1px;width:38px;height:1px;background:#3A3731;transform-origin:0 0;transform:rotate(45deg)}
+.s-row{position:relative;display:grid;grid-template-columns:30px 92px minmax(0,1fr) 46px 50px;align-items:baseline;column-gap:10px;box-sizing:border-box;min-height:56px;padding:16px 0 15px}
+/* The marker of the line being checked. It does not blink from line to line: it leaves downwards as the next line's comes from above,
+   so the eye sees one box sliding down the sheet */
+.s-row::before{content:"";position:absolute;inset:5px -14px;border-radius:8px;background:#1B1A17;opacity:0;transform:translateY(-100%);transition:transform .55s cubic-bezier(.3,1.2,.4,1),opacity .3s}
+.s-row.now::before{opacity:1;transform:none}
+.s-row.done::before{transform:translateY(100%)}
+.s-row > span{position:relative}
+.s-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#8C877D;transition:background .35s,color .35s}
+.s-row.now .n{background:#4460F0;color:#FFFFFF}
+.s-row .n svg{display:block;transform:translateY(2px);animation:sTick .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes sTick{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.s-row .lb{font-size:13.5px;color:#8C877D;transition:color .35s}
+.s-row.now .lb{color:#EFECE5}
+.s-row .vl{transition:color .45s}
+.s-row .ct,.s-row .cu{white-space:nowrap}
+.s-num{display:inline-block;animation:sNum .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes sNum{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.s-rule{position:relative;display:block;height:1px;background:#22201C}
+.s-fill{position:absolute;left:0;top:-1px;height:2px;border-radius:1px;background:#4460F0;transition:width .8s cubic-bezier(.22,1,.36,1),opacity .45s}
+.s-sumf{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.22,1,.36,1)}
+.s-sumf.on{grid-template-rows:1fr}
+.s-sumf > div{min-height:0;overflow:hidden}
+.s-sum > *{opacity:0;transform:translateY(7px);transition:opacity .55s .15s,transform .55s cubic-bezier(.22,1,.36,1) .15s}
+.s-sumf.on .tot,.is-done .s-sum > .fac{opacity:1;transform:none}
+.is-done .s-sum > .fac{transition-delay:.35s}
+.s-note{animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+@keyframes sTxtA{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes sTxtB{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* The title's first words change with the part of the search; their width follows like the pill's, so the line never jerks */
+.s-lead{position:relative;display:inline-flex;justify-content:flex-end;white-space:nowrap}
+.s-lead.live{transition:width .55s cubic-bezier(.3,.9,.3,1)}
+.s-lead-in{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+.s-lead-out{position:absolute;right:0;top:0;animation:sLeadA .4s cubic-bezier(.4,0,.7,.2) both}
+@keyframes sLeadA{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+@keyframes sLeadB{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+
+/* The field: every advert a dot, the search turning over it */
+.s-stage{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1 / 1}
+.s-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;animation-duration:.7s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@keyframes sDipA{from{opacity:.08}to{opacity:1}}
+@keyframes sDipB{from{opacity:.08}to{opacity:1}}
+.s-ping{position:absolute;left:19%;top:19%;box-sizing:border-box;width:62%;height:62%;border:1.5px solid rgba(111,134,255,.55);border-radius:50%;pointer-events:none;opacity:0}
+.is-done .s-ping{animation:sPing 3.4s cubic-bezier(.2,.6,.3,1) 1.4s infinite both}
+@keyframes sPing{from{transform:scale(.03);opacity:.55}to{transform:scale(1);opacity:0}}
+
+/* Under the field: what is being done, and on its right either the progress or, once done, the key to the dots. Both sit in one
+   cell, so the row keeps its size when one gives way to the other */
+.s-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;min-height:44px;margin-top:12px}
+.s-status{font-size:12.5px;line-height:1.5;color:#B5B0A6;animation-duration:.45s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+.s-swap{display:grid;justify-items:end;align-items:center}
+.s-swap > *{grid-area:1 / 1;transition:opacity .45s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.s-run{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#8C877D}
+.s-leg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:12px;color:#8C877D;opacity:0;visibility:hidden;transform:translateY(6px)}
+.is-done .s-run{opacity:0;visibility:hidden;transform:translateY(-6px)}
+.is-done .s-leg{opacity:1;visibility:visible;transform:none;transition-delay:.25s,.25s,0s}
+.s-key{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.s-key i{display:block;flex:none;border-radius:50%}
+
+/* The result unfolds under the field, cell after cell */
+.s-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .75s cubic-bezier(.22,1,.36,1)}
+.s-fold > div{min-height:0;overflow:hidden}
+.is-done .s-fold{grid-template-rows:1fr;transition-delay:.3s}
+.s-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 0;border-top:1px solid #2B2924}
+.s-res > div{display:flex;flex-direction:column;gap:3px;padding:16px 16px 2px 0;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .6s cubic-bezier(.22,1,.36,1)}
+.s-res > div + div{padding-left:16px;border-left:1px solid #22201C}
+.is-done .s-res > div{opacity:1;transform:none;transition-delay:.55s}
+.is-done .s-res > div:nth-child(2){transition-delay:.65s}
+.is-done .s-res > div:nth-child(3){transition-delay:.75s}
+.is-done .s-res > div:nth-child(4){transition-delay:.85s}
+.s-res dt{font-size:12.5px;line-height:1.4;color:#8C877D}
+.s-res dd{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-0.01em;color:#EFECE5;white-space:nowrap}
+.a-lnk{transition:color .15s}
+.a-lnk:hover{color:#EFECE5!important}
+
+/* Shiny Text (React Bits): words that say the app is working carry a light passing over them */
+.s-shiny{background-image:linear-gradient(105deg,#B5B0A6 0%,#B5B0A6 38%,#FFFFFF 50%,#B5B0A6 62%,#B5B0A6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sShine 2s linear infinite}
+@keyframes sShine{from{background-position:160% 0}to{background-position:-60% 0}}
+.is-done .s-status .s-shiny{background-image:none;color:inherit;animation:none}
+
+/* The way on: one button the whole time. While the search runs it is Star Border (React Bits): a light with a trail going round
+   its edge, the words shining, the percent counting up, a wash filling it from the left. When the result is in, the light makes
+   a last quick lap, the edge flashes, and it turns into the paper button, its words rolling over and a glare crossing it once */
+.a-foot{position:sticky;bottom:0;z-index:4;background:#100F0D;border-top:1px solid #2B2924}
+.s-ctaw{position:relative;display:inline-flex}
+.s-star{position:absolute;left:-20px;top:-20px;width:calc(100% + 40px);height:calc(100% + 40px);pointer-events:none}
+.s-cta{position:relative;display:inline-flex;flex:1 1 auto;align-items:center;justify-content:space-between;gap:28px;box-sizing:border-box;min-width:214px;height:46px;padding:0 14px 0 18px;border:1px solid #2B2924;border-radius:10px;overflow:hidden;background:transparent;color:#B5B0A6;font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;white-space:nowrap;cursor:default;pointer-events:none;transition:background .55s,color .55s,border-color .55s,transform .15s}
+.s-cta > span{position:relative;display:grid;align-items:center}
+.s-cta > span > *{grid-area:1 / 1;transition:opacity .4s,transform .55s cubic-bezier(.3,1.2,.4,1)}
+.s-cta .b{opacity:0;transform:translateY(110%)}
+.s-cta .r{justify-items:end}
+.s-cta > i{position:absolute;left:0;top:0;bottom:0;min-width:28px;background:linear-gradient(90deg,rgba(68,96,240,.03),rgba(68,96,240,.24) calc(100% - 28px),rgba(68,96,240,0));transition:width .25s linear,opacity .5s}
+.s-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 64%);transform:translateX(-110%);opacity:0;pointer-events:none}
+.is-done .s-cta::after{animation:sGlare 1s cubic-bezier(.3,.6,.4,1) 1.15s 1 both}
+@keyframes sGlare{from{transform:translateX(-110%);opacity:1}99%{opacity:1}to{transform:translateX(110%);opacity:0}}
+.is-done .s-cta{background:#F1EEE6;border-color:#F1EEE6;color:#15140F;cursor:pointer;pointer-events:auto;transition-delay:.5s,.5s,.5s,0s}
+.is-done .s-cta .a{opacity:0;transform:translateY(-110%);transition-delay:.5s}
+.is-done .s-cta .b{opacity:1;transform:none;transition-delay:.5s}
+.is-done .s-cta > i{opacity:0}
+.is-done .s-cta:hover{background:#FFFFFF}
+.is-done .s-cta:active{transform:scale(.985)}
+.w-arr{transition:opacity .4s,transform .25s cubic-bezier(.34,1.56,.64,1)!important}
+.is-done .s-cta:hover .w-arr{transform:translateX(3px)}
+.s-again{opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .5s,transform .5s cubic-bezier(.22,1,.36,1),visibility 0s linear .5s,color .15s}
+.is-done .s-again{opacity:1;visibility:visible;transform:none;transition-delay:.95s,.95s,0s,0s}
+
+/* Footer: on a narrow screen the year drops under the mark instead of breaking in two */
+.w-foot{box-sizing:border-box;flex-wrap:wrap;row-gap:2px;padding-top:10px;padding-bottom:10px}
+
+/* Run again from the app (a tab's "Zapisz i szukaj ponownie"): the header carries the navigation and there are no steps */
+.o-nv{display:flex;align-self:stretch;gap:28px;margin:0 auto 0 40px}
+.o-nv a{position:relative;display:flex;align-items:center;min-height:44px;border-radius:6px;font-size:14px;font-weight:600;color:#8C877D;text-decoration:none;transition:color .15s}
+.o-nv a:hover{color:#EFECE5}
+@media (max-width:1100px){
+  .a-work{grid-template-columns:440px minmax(0,1fr);gap:40px 40px}
+  .s-res{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s-res > div:nth-child(3){padding-left:0;border-left:0}
+  .s-res > div:nth-child(n+3){margin-top:14px;padding-top:14px;border-top:1px solid #22201C}
+}
+@media (max-width:940px){
+  /* One column: the field first, the sheet under it */
+  .a-work{grid-template-columns:minmax(0,1fr)}
+  .s-col{order:1}
+  .a-sheet{order:2;position:relative;top:0}
+  .s-stage{max-width:480px}
+  .s-res{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .s-res > div:nth-child(3){padding-left:16px;border-left:1px solid #22201C}
+  .s-res > div:nth-child(n+3){margin-top:0;padding-top:16px;border-top:0}
+  .a-h1{font-size:36px}
+}
+@media (max-width:640px){
+  .w-wrap{padding-left:20px;padding-right:20px}
+  .app .w-top{flex-wrap:wrap}
+  .o-nv{order:3;flex:1 1 100%;gap:26px;margin:0 -20px;padding:0 20px;border-top:1px solid #22201C}
+  .app .a-hero{padding-top:36px!important}
+  /* Two lines whatever the words, so the page under the title never moves when they change */
+  .a-h1{flex-direction:column;align-items:center;gap:.22em;font-size:min(28px,6.9vw)}
+  .a-hero{padding-top:32px!important}
+  .a-lede{margin-top:16px!important;font-size:15px!important}
+  .a-work{margin-top:28px!important;gap:32px 0}
+  .a-steps{display:flex;gap:0 12px}
+  .a-step{flex:0 0 52px}
+  .a-step.on{flex:1 1 auto}
+  .a-step .tt{display:none}
+  .a-step.on .tt{display:inline}
+  .a-sheet{padding:17px 18px 20px}
+  .s-stage{max-width:340px}
+  .s-bar{flex-direction:column;align-items:stretch;gap:6px;min-height:0;margin-top:14px;text-align:center}
+  .s-swap{justify-items:center}
+  .s-leg{justify-content:center}
+  .s-row{grid-template-columns:30px minmax(0,1fr) 44px 46px;row-gap:2px;padding:14px 0 13px}
+  .s-row .n{grid-column:1;grid-row:1}
+  .s-row .lb{grid-column:2;grid-row:1}
+  .s-row .vl{grid-column:2 / 5;grid-row:2}
+  .s-row .ct{grid-column:3;grid-row:1}
+  .s-row .cu{grid-column:4;grid-row:1}
+  .s-row::before{inset:4px -10px}
+  .s-res{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+  .s-res > div{padding:14px 12px 2px 0}
+  .s-res > div + div{padding-left:14px}
+  .s-res > div:nth-child(3){padding-left:0;border-left:0}
+  .s-res > div:nth-child(n+3){margin-top:14px;padding-top:14px;border-top:1px solid #22201C}
+  .s-res dd{font-size:18px}
+  /* The way on, in one row: back as a square, the button takes the rest */
+  .a-foot{margin-top:36px!important}
+  .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+  .f-bk{flex:none;justify-content:center;box-sizing:border-box;width:46px;height:46px;border:1px solid #3A3731;border-radius:10px!important;color:#EFECE5!important}
+  .f-bk .tx,.f-s{display:none!important}
+  .f-r{flex:1 1 auto;flex-wrap:nowrap!important}
+  .f-go{flex:1 1 auto}
+  .s-cta{min-width:0;gap:12px}
+  .w-acc-n{display:none}
+}
+@media (max-width:400px){
+  .a-steps{gap:0 8px}
+  .a-step{flex:0 0 40px;gap:6px}
+}
+@media (max-width:400px){
+  .o-nv{gap:18px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-bl,.w-fade,.w-rc,.w-pop,.s-num,.s-row .n svg,.s-lead-in,.s-status,.s-note,.s-stage canvas,.is-done .s-cta::after{animation:none}
+  .s-shiny{animation:none;background-image:none;color:inherit}
+  .s-star{display:none}
+  .s-ping,.s-lead-out,.w-rout{display:none}
+  .w-rt.live,.s-lead.live,.s-fill,.s-row::before,.s-fold,.s-sumf,.s-res > div,.s-cta,.s-cta > span > *,.s-swap > *,.s-again,.s-sum > *{transition:none}
+  .a-step.on .a-sf{animation:none;transform:scaleX(1)}
+  .w-beacon::before,.w-beacon::after{animation:none;opacity:0}
+  .w-aur i{animation:none}
+}
+</style>
+</helmet>
+<div class="{{rootCls}}" onPointerMove="{{bgMove}}" onPointerLeave="{{bgLeave}}" style="position: relative; display: flex; flex-direction: column; min-height: 100vh; background: #100F0D; color: #EFECE5; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow: clip">
+
+  <sc-if value="{{bgAurora}}" hint-placeholder-val="{{true}}">
+    <div class="w-aur" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  </sc-if>
+  <sc-if value="{{bgDots}}" hint-placeholder-val="{{true}}">
+    <div class="w-dots" aria-hidden="true" ref="{{setDots}}"><span class="w-dots-on"></span></div>
+  </sc-if>
+
+  <header style="position: relative; border-bottom: 1px solid #2B2924">
+    <div class="w-wrap w-top">
+      <a href="{{home}}" class="w-f" aria-label="{{homeAria}}" style="display: flex; align-items: center; gap: 3px; min-height: 44px; border-radius: 6px; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5; text-decoration: none">
+        <span>rp</span>
+        <span style="padding: 0 6px 1px; border-radius: 6px; background: #4460F0; color: #FFFFFF">job</span>
+      </a>
+      <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+        <nav class="o-nv" aria-label="Główne">
+          <a href="Oferty.dc.html" class="w-f">Oferty</a>
+          <a href="Aplikacje.dc.html" class="w-f">Aplikacje</a>
+          <a href="ZakladkaWymagania.dc.html" class="w-f">Wymagania</a>
+          <a href="ZakladkaCV.dc.html" class="w-f">CV</a>
+        </nav>
+      </sc-if>
+      <button type="button" class="w-acc w-f" aria-label="Konto: rafal@example.com" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; cursor: pointer">
+        <span class="w-acc-n w-mono" style="font-size: 12.5px; line-height: 1.4; color: #8C877D">rafal@example.com</span>
+        <span class="w-av" style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; border: 1px solid #3A3731; border-radius: 50%; font-size: 13px; font-weight: 600; color: #EFECE5">R</span>
+      </button>
+    </div>
+  </header>
+
+  <main style="position: relative; flex: 1 0 auto">
+    <div class="w-wrap">
+
+      <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+      <ol class="a-steps" aria-label="Cztery kroki do pierwszych ofert" style="margin-top: 28px">
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">01</span>
+          <span class="tt">Twoje CV</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">02</span>
+          <span class="tt">Analiza</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">03</span>
+          <span class="tt">Wymagania</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step on" aria-current="step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">04</span>
+          <span class="tt">Oferty</span>
+          <span class="w-beacon" aria-hidden="true" style="margin-left: 3px"></span>
+        </li>
+      </ol>
+      </sc-if>
+
+      <section class="a-hero" style="display: flex; flex-direction: column; align-items: center; padding-top: {{heroPad}}; text-align: center">
+        <h1 class="a-h1">
+          <span class="s-lead {{liveCls}}" style="width: {{leadW}}">
+            <sc-if value="{{hasLeadOut}}" hint-placeholder-val="{{false}}"><span class="s-lead-out" aria-hidden="true" style="animation-name: {{leadOutAnim}}">{{leadPrev}}</span></sc-if>
+            <span class="s-lead-in" ref="{{setLead}}" style="animation-name: {{leadAnim}}">{{lead}}</span>
+          </span>
+          <span class="w-bl" style="animation-delay: 110ms">
+            <span class="w-rt {{liveCls}}" style="width: {{pillW}}">
+              <span class="w-sr" aria-live="polite">{{pill}}</span>
+              <span class="w-rout" aria-hidden="true"><sc-for list="{{outChars}}" as="c" hint-placeholder-count="0"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+              <span class="w-rin" aria-hidden="true" ref="{{setIn}}"><sc-for list="{{inChars}}" as="c" hint-placeholder-count="9"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+            </span>
+          </span>
+        </h1>
+        <p class="w-fade a-lede" style="margin: 20px 0 0; max-width: 520px; font-size: 16px; line-height: 1.55; color: #B5B0A6; text-wrap: balance; animation-delay: 380ms">Każda kropka to jedno ogłoszenie. Im bliżej środka, tym lepiej pasuje do Twoich wymagań i CV.</p>
+      </section>
+
+      <div class="a-work w-fade" style="margin-top: 44px; animation-delay: 480ms">
+
+        <section class="a-sheet" aria-label="Twoje wyszukiwanie i co po nim zostaje">
+          <span class="a-fold" aria-hidden="true"></span>
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">SZUKAM</span>
+            <span class="w-mono" style="min-width: 0; font-size: 12px; line-height: 16px; color: #B5B0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Senior · React, TypeScript</span>
+          </div>
+          <span style="display: block; height: 1px; margin-top: 14px; background: #3A3731"></span>
+
+          <div class="s-row {{srcCls}}">
+            <span class="n" aria-hidden="true"></span>
+            <span class="lb">Ogłoszenia</span>
+            <span class="vl" style="min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: {{srcFg}}">No Fluff Jobs, branża IT</span>
+            <span class="ct w-mono" style="font-size: 15px; text-align: right; color: #B5B0A6"><sc-if value="{{srcOn}}" hint-placeholder-val="{{true}}"><span class="s-num">{{srcTxt}}</span></sc-if></span>
+            <span class="cu" aria-hidden="true"></span>
+          </div>
+          <span class="s-rule"><span class="s-fill" style="width: {{srcW}}; background: #3A3731"></span></span>
+
+          <ol style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+              <li>
+                <div class="s-row {{r.cls}}">
+                  <span class="n w-mono"><sc-if value="{{r.done}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="sprawdzone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{r.num}}" hint-placeholder-val="{{true}}">{{r.n}}</sc-if></span>
+                  <span class="lb">{{r.label}}</span>
+                  <span class="vl" style="min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: {{r.fg}}">{{r.value}}</span>
+                  <span class="ct w-mono" style="font-size: 15px; text-align: right; color: #EFECE5"><sc-if value="{{r.counted}}" hint-placeholder-val="{{false}}"><span class="s-num">{{r.count}}</span></sc-if></span>
+                  <span class="cu w-mono" style="font-size: 12px; text-align: right; white-space: nowrap; color: #8C877D"><sc-if value="{{r.counted}}" hint-placeholder-val="{{false}}"><span class="s-num" style="animation-delay: 90ms">{{r.cut}}</span></sc-if></span>
+                </div>
+                <span class="s-rule" aria-hidden="true"><span class="s-fill" style="width: {{r.w}}; opacity: {{r.barOp}}"></span></span>
+              </li>
+            </sc-for>
+          </ol>
+
+          <div class="s-sumf {{sumCls}}"><div>
+          <div class="s-sum" style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 20px 0 0 40px">
+            <span class="tot" style="display: flex; align-items: baseline; gap: 10px">
+              <span style="font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5">{{sumTxt}}</span>
+              <span style="font-size: 15px; font-weight: 600; color: #EFECE5">oferty pasują</span>
+            </span>
+            <span class="fac w-mono" style="font-size: 12px; color: #8C877D">38 firm · 62% zdalnie</span>
+          </div>
+          </div></div>
+          <p class="w-mono s-note" aria-live="polite" style="margin: 14px 0 0; padding-left: 40px; min-height: 18px; font-size: 12px; line-height: 1.5; color: #8C877D; animation-name: {{noteAnim}}">{{sheetNote}}</p>
+        </section>
+
+        <div class="s-col" style="display: flex; flex-direction: column; min-width: 0">
+          <div class="s-stage">
+            <canvas ref="{{setCanvas}}" role="img" aria-label="Pole szukania: z 1 982 ogłoszeń zostają 82 oferty, najlepiej dopasowane w środku" style="animation-name: {{dipAnim}}"></canvas>
+            <span class="s-ping" aria-hidden="true"></span>
+          </div>
+
+          <div class="s-bar">
+            <span class="w-mono s-status" role="status" style="animation-name: {{statusAnim}}"><span class="s-shiny">{{statusTxt}}</span></span>
+            <span class="s-swap">
+              <span class="s-run w-mono">
+                <span>{{pctTxt}}</span>
+                <button type="button" class="a-lnk w-f" onClick="{{skip}}" style="min-height: 44px; padding: 0 2px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer">Pomiń</button>
+              </span>
+              <span class="s-leg w-mono">
+                <span class="s-key"><i style="width: 9px; height: 9px; background: #93A5FF"></i>ocena 8 lub więcej</span>
+                <span class="s-key"><i style="width: 7px; height: 7px; background: #C9D1FF"></i>od 7</span>
+                <span class="s-key"><i style="width: 6px; height: 6px; background: #B5B0A6"></i>pozostałe</span>
+              </span>
+            </span>
+          </div>
+
+          <div class="s-fold">
+            <div>
+              <dl class="s-res">
+                <div><dt>Pasuje</dt><dd>{{r0}} oferty</dd></div>
+                <div><dt>Najlepsza ocena</dt><dd>{{r1}} / 10</dd></div>
+                <div><dt>Ocena 8 lub więcej</dt><dd>{{r2}} ofert</dd></div>
+                <div><dt>Ocena od 7</dt><dd>{{r3}} oferty</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="a-foot" style="margin-top: 56px">
+      <div class="w-wrap f-wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px">
+        <a href="{{backHref}}" class="w-f f-bk" aria-label="Zmień wymagania" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 8px; font-size: 14.5px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span class="tx">Zmień wymagania</span></a>
+        <div class="f-r" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 20px; min-width: 0; margin-left: auto">
+          <button type="button" class="a-lnk w-f f-s s-again" onClick="{{replay}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Szukaj jeszcze raz</button>
+          <span class="s-ctaw f-go">
+            <canvas class="s-star" ref="{{setStar}}" aria-hidden="true"></canvas>
+            <a href="Oferty.dc.html" class="s-cta w-f" aria-disabled="{{busyAttr}}" aria-label="{{ctaAria}}">
+              <i aria-hidden="true" style="width: {{pctW}}"></i>
+              <span><span class="a s-shiny">Szukam ofert</span><span class="b">Zobacz 82 oferty</span></span>
+              <span class="r"><span class="a w-mono" style="font-size: 12.5px; font-weight: 400; color: #B5B0A6">{{pctTxt}}</span><svg class="b w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="position: relative; border-top: 1px solid #2B2924">
+    <div class="w-wrap w-top w-foot">
+      <span style="display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="display: flex; align-items: center; gap: 3px; font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #8C877D">
+          <span>rp</span>
+          <span style="padding: 0 5px 1px; border: 1px solid #3A3731; border-radius: 5px">job</span>
+        </span>
+        <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">Prywatnie, na zaproszenie.</span>
+      </span>
+      <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">© 2026</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stan":{"editor":"enum","default":"auto","options":["auto","w trakcie","gotowe"],"section":"Szukanie"},"tlo":{"editor":"enum","default":"kropki i zorza","options":["kropki i zorza","same kropki","bez tła"],"section":"Tło"},"$preview":{"width":1440,"height":1238}}'>
+// The state the board opens in when its tweak says "auto": '' runs the search; the copy that shows it half-way has 'w trakcie' here
+const HOLD = '';
+// 'start': the first search, step 04 of the first run. 'app': a search run again from the app's tabs (a copy of this file with only this word changed)
+const MODE = 'start';
+const APP = MODE === 'app';
+// The sample search of board 03, run over the app's 1 982 real offers (rpjob.services.search and .matching): what is left after each
+// requirement, and the match scores of the 82 that stay, best first
+const FUNNEL = [1982, 270, 192, 119, 85, 85, 85, 82, 82];
+const SCORES = [10, 9.5, 8.8, 8.5, 8.5, 8.5, 8.3, 8.3, 8.3, 8.3, 8.2, 7.8, 7.8, 7.8, 7.8, 7.8, 7.6, 7.5, 7.5, 7.3, 7.3, 7.3, 7.2, 7.2, 7.2, 7.2, 7, 7, 7, 7, 7, 7, 7, 6.9, 6.9, 6.9, 6.8, 6.8, 6.8, 6.8, 6.8, 6.8, 6.8, 6.7, 6.7, 6.7, 6.7, 6.6, 6.6, 6.5, 6.5, 6.3, 6.3, 6.3, 6.3, 6.1, 6.1, 6, 6, 5.9, 5.9, 5.9, 5.9, 5.9, 5.8, 5.8, 5.8, 5.8, 5.8, 5.7, 5.6, 5.6, 5.5, 5.5, 5.3, 5.3, 5.2, 5.2, 5.2, 5, 5, 5];
+const LINES = [['Technologie', 'React lub TypeScript', 'technologie'], ['Stanowisko', 'Fullstack, Frontend', 'stanowisko'], ['Poziom', 'Senior', 'poziom'], ['Gdzie', 'zdalnie lub Kraków', 'miejsce'],
+  ['Stawka', 'bez limitu', 'stawkę'], ['Umowa', 'dowolna', 'umowę'], ['Język', 'polski, angielski C1', 'język'], ['Nie chcę', 'nic', 'wykluczenia']];
+const N = FUNNEL[0], LEFT = FUNNEL[FUNNEL.length - 1], LAST = LINES.length;
+const STAGGER = 18;
+const NBSP = ' ';
+
+// The run, in ms. These are minimum times, kept even when the real search answers sooner, so that no state flashes by:
+// the page settles, the adverts come in and stay whole for a moment; each requirement gets a beat to become the current line,
+// its turn of the sweep (a shorter look when it drops nothing), and a beat for its count to land; a pause, the scores, a pause, the result.
+const T_IN = 700, IN_MS = 1100, IN_HOLD = 380;
+const PRE = 110, TURN = 1300, POST = 210, GLANCE = 360, POST0 = 150;
+const BEAT = 460, SCORE_MS = 1650, END_BEAT = 380, ZOOM = 3.5, ZOOM_MS = 1500;
+// Star Border on the button: one lap takes this long; its light, from tail to head
+const STAR_MS = 2600, STAR_TAIL = [88, 114, 248], STAR_HEAD = [176, 189, 255];
+// Count Up: how long a number takes to reach its value
+const COUNT_MS = 560;
+const T_FILTER = T_IN + IN_MS + IN_HOLD;
+const STARTS = [], TURNS = [], ENDS = [], CUTS = [];
+let T_LAST = T_FILTER;
+for (let k = 0; k < LAST; k++) {
+  const cut = FUNNEL[k] - FUNNEL[k + 1];
+  CUTS.push(cut); STARTS.push(T_LAST); TURNS.push(T_LAST + PRE); ENDS.push(T_LAST + PRE + (cut ? TURN : GLANCE));
+  T_LAST = ENDS[k] + (cut ? POST : POST0);
+}
+const T_SCORE = T_LAST + BEAT, T_RATED = T_SCORE + SCORE_MS, T_DONE = T_RATED + END_BEAT;
+const OMEGA = Math.PI * 2 / TURN, A0 = -Math.PI / 2;
+
+// The dots: the 82 that stay sit in the middle, best first; around them, ring by ring, those dropped by the later requirements;
+// the outer field is what the first one drops. A sunflower's seed pattern keeps them evenly spread.
+const GOLD = Math.PI * (3 - Math.sqrt(5));
+const DOT_R = new Float32Array(N), DOT_A = new Float32Array(N), DOT_OUT = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  DOT_R[i] = Math.sqrt((i + 0.5) / N);
+  DOT_A[i] = (i * GOLD) % (Math.PI * 2);
+  let step = LAST;
+  for (let k = 0; k < LAST; k++) if (i >= FUNNEL[k + 1]) { step = k; break; }
+  if (step < LAST) {
+    // It goes dark when the sweep, on that requirement's turn, comes round to it
+    const at = A0 + OMEGA * (TURNS[step] - T_FILTER);
+    let d = (DOT_A[i] - at) % (Math.PI * 2); if (d < 0) d += Math.PI * 2;
+    DOT_OUT[i] = TURNS[step] + d / OMEGA;
+  }
+}
+
+function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP); }
+function plural(n, f) { const a = Math.abs(n) % 100, b = a % 10; if (n === 1) return f[0]; if (b >= 2 && b <= 4 && (a < 12 || a > 14)) return f[1]; return f[2]; }
+function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+function ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+/** Count Up: the whole number shown at t on the way from one value to another */
+function count(from, to, t, start, ms) { return Math.round(from + (to - from) * easeOut(clamp((t - start) / (ms || COUNT_MS)))); }
+/** Every number of the page at a moment of the run */
+function numbers(t) {
+  return { src: count(0, N, t, T_IN, IN_MS), rows: LINES.map(function (l, j) { return count(FUNNEL[j], FUNNEL[j + 1], t, ENDS[j]); }),
+    sum: count(0, LEFT, t, T_LAST + 150, 700), res: [count(0, LEFT, t, T_DONE + 600, 800), count(0, 10, t, T_DONE + 700, 800), count(0, 11, t, T_DONE + 800, 800), count(0, 33, t, T_DONE + 900, 800)] };
+}
+function letters(text, anim) {
+  let n = 0;
+  return Array.from(text).map(function (ch) {
+    const gap = ch === ' ' || ch === NBSP;
+    return { ch: gap ? NBSP : ch, anim: anim, d: (gap ? 0 : n++ * STAGGER) + 'ms' };
+  });
+}
+/** What the page says at a moment of the run: the line being checked, how many lines have their count, the title */
+function at(t) {
+  const leftTxt = fmt(LEFT) + ' ' + plural(LEFT, ['ofertę', 'oferty', 'ofert']);
+  if (t >= T_DONE) return { step: 9, counted: LAST, src: true, kind: 'done', lead: 'Dla Ciebie mamy', pill: leftTxt };
+  if (t >= T_SCORE) return { step: 8, counted: LAST, src: true, kind: 'score', lead: 'Oceniamy', pill: leftTxt };
+  if (t < T_FILTER) {
+    const p = (t - T_IN) / IN_MS, n = p < 0.4 ? 640 : p < 0.82 ? 1310 : N;
+    return { step: -1, counted: 0, src: p >= 1, srcOn: t >= T_IN, kind: 'in', lead: 'Przeglądamy', pill: fmt(n) + ' ' + plural(n, ['ogłoszenie', 'ogłoszenia', 'ogłoszeń']) };
+  }
+  let step = 0; while (step < LAST - 1 && t >= STARTS[step + 1]) step++;
+  if (t >= T_LAST) step = 8;
+  let counted = 0; while (counted < LAST && t >= ENDS[counted]) counted++;
+  const n = FUNNEL[counted];
+  // Until the first requirement has its count the title still speaks of adverts
+  if (!counted) return { step: step, counted: 0, src: true, kind: 'in', lead: 'Przeglądamy', pill: fmt(n) + ' ' + plural(n, ['ogłoszenie', 'ogłoszenia', 'ogłoszeń']) };
+  return { step: step, counted: counted, src: true, kind: 'left', lead: plural(n, ['Zostaje', 'Zostają', 'Zostaje']), pill: fmt(n) + ' ' + plural(n, ['oferta', 'oferty', 'ofert']) };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const hold = this.fixed(props), first = at(hold == null ? 0 : hold);
+    this.state = { step: first.step, counted: first.counted, src: first.src, kind: first.kind, lead: first.lead, leadPrev: '', leadSeq: 0,
+      pill: first.pill, pillPrev: '', seq: 0, pct: 0, scored: 0, w: 0, lw: 0, live: false, dip: 0, srcOn: first.srcOn !== false, nums: numbers(hold == null ? 0 : hold) };
+    this.setIn = (el) => { this.inEl = el; };
+    this.setLead = (el) => { this.leadEl = el; };
+    this.setDots = (el) => { this.dotsEl = el; };
+    this.setCanvas = (el) => { this.cv = el; };
+    this.setStar = (el) => { this.star = el; };
+    this.bgMove = (e) => {
+      this.bgAt = [e.clientX, e.clientY];
+      if (this.bgRaf) return;
+      this.bgRaf = requestAnimationFrame(() => {
+        this.bgRaf = 0;
+        const el = this.dotsEl;
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (this.bgAt[0] - box.left) + 'px');
+        el.style.setProperty('--my', (this.bgAt[1] - box.top) + 'px');
+        el.style.setProperty('--on', '1');
+      });
+    };
+    this.bgLeave = () => { if (this.dotsEl) this.dotsEl.style.setProperty('--on', '0'); };
+    this.replay = () => { if (this.state.step < 9) return; this.t0 = performance.now(); this.held = null; this.over = false; this.loop(); };
+    // Straight to the last moments of the run: the scores are in, the result still arrives in its own time
+    this.skip = () => {
+      if (this.held != null || (this.now || 0) >= T_RATED - 200) return;
+      this.t0 = performance.now() - (T_RATED - 200);
+      this.setState((s) => ({ dip: s.dip + 1 }));
+    };
+    this.frame = () => { this.raf = 0; this.tickAt(performance.now() - this.t0); if (!this.over) this.loop(); };
+  }
+  /** A moment the board is held at (its tweak, or the copy's constant), or null when it runs */
+  fixed(props) {
+    const stan = (props && props.stan && props.stan !== 'auto' ? props.stan : HOLD) || '';
+    if (stan === 'w trakcie') return TURNS[2] + TURN * 0.62;
+    if (stan === 'gotowe') return T_DONE + 5000;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return T_DONE + 5000;
+    return null;
+  }
+  componentDidMount() {
+    this.fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fit());
+    if (typeof ResizeObserver !== 'undefined') {
+      this.ro = new ResizeObserver(() => this.fit());
+      if (this.inEl) this.ro.observe(this.inEl);
+      if (this.leadEl) this.ro.observe(this.leadEl);
+      if (this.cv) { this.ro2 = new ResizeObserver(() => this.paint()); this.ro2.observe(this.cv); }
+    }
+    this.t0 = performance.now();
+    this.begin();
+  }
+  componentDidUpdate(prev) {
+    this.fit();
+    if (prev.stan !== this.props.stan) { this.t0 = performance.now(); this.begin(); }
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.fitRaf); cancelAnimationFrame(this.bgRaf);
+    if (this.ro) this.ro.disconnect();
+    if (this.ro2) this.ro2.disconnect();
+  }
+  begin() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    const hold = this.fixed(this.props);
+    this.held = hold;
+    this.over = hold != null;
+    if (hold != null) this.tickAt(hold); else this.loop();
+  }
+  loop() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
+  // The pill and the words before it are as wide as their text; the first width is set at once, later ones spring
+  fit() {
+    const w = this.inEl ? this.inEl.offsetWidth + 1 : 0, lw = this.leadEl ? this.leadEl.offsetWidth + 1 : 0;
+    if ((w && w !== this.state.w) || (lw && lw !== this.state.lw)) this.setState({ w: w || this.state.w, lw: lw || this.state.lw });
+    if (!this.state.live && !this.fitRaf) {
+      this.fitRaf = requestAnimationFrame(() => { this.fitRaf = requestAnimationFrame(() => this.setState({ live: true })); });
+    }
+  }
+  /** One moment of the run: the field is drawn, and the words change when the run reaches a new part */
+  tickAt(t) {
+    this.now = t;
+    this.paint();
+    const a = at(t), st = this.state;
+    const pct = Math.min(100, Math.max(0, Math.round((t - T_IN) / (T_DONE - T_IN) * 100)));
+    const scored = a.step === 8 && a.kind === 'score' ? Math.min(LEFT, Math.round(clamp((t - T_SCORE - 250) / (SCORE_MS - 650)) * LEFT)) : a.step > 8 ? LEFT : 0;
+    const patch = {};
+    if (a.step !== st.step) patch.step = a.step;
+    if (a.counted !== st.counted) patch.counted = a.counted;
+    if (a.src !== st.src) patch.src = a.src;
+    if (a.lead !== st.lead) { patch.lead = a.lead; if (a.kind !== st.kind) { patch.leadPrev = st.lead; patch.leadSeq = st.leadSeq + 1; } }
+    if (a.kind !== st.kind) patch.kind = a.kind;
+    if (a.pill !== st.pill) { patch.pillPrev = st.pill; patch.pill = a.pill; patch.seq = st.seq + 1; }
+    if (pct !== st.pct) patch.pct = pct;
+    if (scored !== st.scored) patch.scored = scored;
+    const srcOn = a.srcOn !== false;
+    if (srcOn !== st.srcOn) patch.srcOn = srcOn;
+    const nums = numbers(t), key = JSON.stringify(nums);
+    if (key !== this.numsKey) { this.numsKey = key; patch.nums = nums; }
+    if (Object.keys(patch).length) this.setState(patch);
+    // Once the last number has counted up nothing changes any more: the drawing stops
+    if (t >= T_DONE + 1900) this.over = true;
+  }
+  /** Star Border round the button, as the component draws it: a trail that fades towards its tail, a soft glow along it,
+      a bloom at the head; a quicker lap as the result comes, and a flash of the whole edge when it is in */
+  paintStar(t) {
+    const cv = this.star;
+    if (!cv) return;
+    const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(box.width), H = Math.round(box.height);
+    if (!W || !H) return;
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const reveal = clamp((t - 250) / 600) * (1 - clamp((t - (T_DONE + 250)) / 450));
+    const flash = t >= T_DONE ? Math.max(0, 1 - (t - T_DONE) / 650) : 0;
+    if (reveal <= 0 && flash <= 0) return;
+    const B = 20, w = W - 2 * B - 1, h = H - 2 * B - 1, r = 9.5, sx = w - 2 * r, sy = h - 2 * r, arc = Math.PI * r / 2, total = 2 * sx + 2 * sy + 4 * arc;
+    const at = function (d) {
+      d = ((d % total) + total) % total;
+      if (d < sx) return [r + d, 0]; d -= sx;
+      if (d < arc) return [w - r + Math.sin(d / r) * r, r - Math.cos(d / r) * r]; d -= arc;
+      if (d < sy) return [w, r + d]; d -= sy;
+      if (d < arc) return [w - r + Math.cos(d / r) * r, h - r + Math.sin(d / r) * r]; d -= arc;
+      if (d < sx) return [w - r - d, h]; d -= sx;
+      if (d < arc) return [r - Math.sin(d / r) * r, h - r + Math.cos(d / r) * r]; d -= arc;
+      if (d < sy) return [0, h - r - d]; d -= sy;
+      return [r - Math.cos(d / r) * r, r - Math.sin(d / r) * r];
+    };
+    const mix = function (a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+    const rgba = function (c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + Math.max(0, Math.min(1, a)) + ')'; };
+    g.translate(B + 0.5, B + 0.5);
+    g.globalCompositeOperation = 'lighter';
+    const GLOW = 0.6, laps = t / STAR_MS + (t > T_RATED ? (t - T_RATED) / STAR_MS * 2.4 : 0);
+    const head = laps * total, len = total * 0.34, PASSES = 16;
+    if (reveal > 0) {
+      // The trail is laid down as whole strokes of growing length, all starting at the head: where more of them overlap it is
+      // brighter, so it fades towards the tail without a single seam
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let k = 0; k < PASSES; k++) {
+        const reachBack = len * (1 - Math.pow(k / PASSES, 1 / 1.7)), u = k / (PASSES - 1);
+        const tone = mix(mix(STAR_TAIL, STAR_HEAD, u), [255, 255, 255], Math.pow(u, 5) * 0.7);
+        g.beginPath();
+        const first = at(head); g.moveTo(first[0], first[1]);
+        for (let d = 2; d < reachBack; d += 2) { const q = at(head - d); g.lineTo(q[0], q[1]); }
+        const last = at(head - reachBack); g.lineTo(last[0], last[1]);
+        g.lineWidth = 2 + 6 * GLOW; g.strokeStyle = rgba(tone, 0.16 * GLOW * reveal / PASSES * 4); g.stroke();
+        g.lineWidth = 1.5; g.strokeStyle = rgba(tone, reveal / PASSES * 1.5); g.stroke();
+      }
+      const hp = at(head), reach = 12 + 40 * GLOW, bloom = g.createRadialGradient(hp[0], hp[1], 0, hp[0], hp[1], reach), power = 0.4 * GLOW * reveal;
+      bloom.addColorStop(0, rgba(STAR_HEAD, power)); bloom.addColorStop(0.2, rgba(STAR_HEAD, power * 0.4)); bloom.addColorStop(0.5, rgba(STAR_HEAD, power * 0.1)); bloom.addColorStop(1, rgba(STAR_HEAD, 0));
+      g.fillStyle = bloom; g.fillRect(hp[0] - reach, hp[1] - reach, reach * 2, reach * 2);
+    }
+    if (flash > 0) {
+      g.lineWidth = 1 + 2 * GLOW; g.strokeStyle = rgba(STAR_HEAD, flash * 0.5);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(0, 0, w, h, r); else g.rect(0, 0, w, h);
+      g.stroke();
+    }
+  }
+  paint() {
+    this.paintStar(this.now || 0);
+    const cv = this.cv;
+    if (!cv) return;
+    const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(box.width), h = Math.round(box.height);
+    if (!w || !h) return;
+    if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    const g = cv.getContext('2d'), t = this.now || 0;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 2, F = R * 0.93, TAU = Math.PI * 2;
+    const zoomT = ease(clamp((t - (T_SCORE - 220)) / ZOOM_MS)), zoom = 1 + (ZOOM - 1) * zoomT;
+    const small = R < 200;
+
+    // The dial: range rings and fine marks on the rim
+    g.lineWidth = 1;
+    for (let i = 1; i <= 3; i++) { g.beginPath(); g.arc(cx, cy, F * i / 3.2, 0, TAU); g.strokeStyle = '#1E1D1A'; g.stroke(); }
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.strokeStyle = '#2B2924'; g.stroke();
+    g.strokeStyle = '#2B2924';
+    g.beginPath();
+    for (let i = 0; i < 72; i++) {
+      const a = i / 72 * TAU, r1 = R - (i % 6 === 0 ? 7 : 3.5);
+      g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    }
+    g.stroke();
+
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R * 0.955, 0, TAU); g.clip();
+
+    // The sweep: a trail and a bright edge. It comes on while the adverts rest, and fades once the last line is done
+    const sweepOn = clamp((t - (T_FILTER - 320)) / 320) * (1 - clamp((t - T_LAST) / 420));
+    if (sweepOn > 0) {
+      const a = A0 + OMEGA * (t - T_FILTER);
+      if (g.createConicGradient) {
+        const cg = g.createConicGradient(a, cx, cy);
+        cg.addColorStop(0, 'rgba(68,96,240,0)'); cg.addColorStop(0.7, 'rgba(68,96,240,0)'); cg.addColorStop(0.9, 'rgba(68,96,240,' + 0.07 * sweepOn + ')'); cg.addColorStop(1, 'rgba(111,134,255,' + 0.3 * sweepOn + ')');
+        g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+      }
+      const lg = g.createLinearGradient(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      lg.addColorStop(0, 'rgba(147,165,255,' + 0.15 * sweepOn + ')'); lg.addColorStop(1, 'rgba(147,165,255,' + 0.95 * sweepOn + ')');
+      g.strokeStyle = lg; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke();
+    }
+
+    // Rings going out from the middle while it searches
+    if (t > T_IN && t < T_LAST + 1900) {
+      for (let j = 0; j < 3; j++) {
+        const born = Math.floor((t - T_IN) / 900 - j) * 900 + T_IN, p = (t - born) / 1800;
+        if (born < T_IN || born > T_LAST - 200 || p < 0 || p > 1) continue;
+        g.beginPath(); g.arc(cx, cy, Math.max(1, R * (1 - Math.pow(1 - p, 2.2))), 0, TAU);
+        g.strokeStyle = 'rgba(111,134,255,' + 0.34 * (1 - p) + ')'; g.lineWidth = 1.5; g.stroke();
+      }
+    }
+
+    // The adverts. Steady ones are drawn in one go; the ones changing right now, one by one
+    const base = small ? 1.05 : 1.45, GROW = IN_MS - 280;
+    g.fillStyle = '#2A2824';
+    g.beginPath();
+    for (let i = LEFT; i < N; i++) {
+      if (t < DOT_OUT[i] + 420) continue;
+      const rr = DOT_R[i] * F * zoom; if (rr > R) continue;
+      const x = cx + Math.cos(DOT_A[i]) * rr, y = cy + Math.sin(DOT_A[i]) * rr;
+      g.moveTo(x + base * 0.8, y); g.arc(x, y, base * 0.8, 0, TAU);
+    }
+    g.fill();
+    g.fillStyle = '#A39E93';
+    g.beginPath();
+    for (let i = LEFT; i < N; i++) {
+      if (t >= DOT_OUT[i] || t < T_IN + DOT_R[i] * GROW + 280) continue;
+      const rr = DOT_R[i] * F * zoom; if (rr > R) continue;
+      const x = cx + Math.cos(DOT_A[i]) * rr, y = cy + Math.sin(DOT_A[i]) * rr;
+      g.moveTo(x + base, y); g.arc(x, y, base, 0, TAU);
+    }
+    g.fill();
+    for (let i = LEFT; i < N; i++) {
+      const out = DOT_OUT[i];
+      if (t >= out + 420) continue;
+      const seen = clamp((t - (T_IN + DOT_R[i] * GROW)) / 280);
+      if (seen <= 0 || (seen >= 1 && t < out)) continue;
+      const rr = DOT_R[i] * F * zoom; if (rr > R) continue;
+      const x = cx + Math.cos(DOT_A[i]) * rr, y = cy + Math.sin(DOT_A[i]) * rr;
+      if (t < out) {
+        // Coming in: it grows as it appears
+        g.globalAlpha = seen; g.fillStyle = '#A39E93';
+        g.beginPath(); g.arc(x, y, base * (0.4 + 0.6 * seen), 0, TAU); g.fill();
+      } else {
+        // Going out: lit by the sweep for an instant, then fading to the dark of the ones long gone
+        const gone = (t - out) / 420, lit = 1 - clamp(gone / 0.45);
+        g.globalAlpha = 1; g.fillStyle = '#2A2824';
+        g.beginPath(); g.arc(x, y, base * 0.8, 0, TAU); g.fill();
+        g.globalAlpha = Math.pow(1 - gone, 1.6);
+        g.fillStyle = lit > 0 ? '#93A5FF' : '#6E6A61';
+        g.beginPath(); g.arc(x, y, base * (0.8 + 0.9 * lit), 0, TAU); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+    // The ones that stay: scored one after another, best first, and sized by the score
+    const gap = (SCORE_MS - 650) / LEFT;
+    for (let i = LEFT - 1; i >= 0; i--) {
+      const seen = clamp((t - (T_IN + DOT_R[i] * GROW)) / 280);
+      if (seen <= 0) continue;
+      const rr = DOT_R[i] * F * zoom;
+      const x = cx + Math.cos(DOT_A[i]) * rr, y = cy + Math.sin(DOT_A[i]) * rr;
+      const s = SCORES[i], rated = clamp((t - (T_SCORE + 250 + i * gap)) / 340);
+      const top = s >= 8, good = s >= 7;
+      const big = (small ? 0.74 : 1) * (top ? 5.2 : good ? 4.1 : 3.2);
+      const r = base * (0.4 + 0.6 * seen) + (big - base) * rated * zoomT + (rated > 0 && rated < 1 ? 1.7 * Math.sin(rated * Math.PI) : 0);
+      g.globalAlpha = seen;
+      if (top && rated > 0) { g.shadowColor = 'rgba(111,134,255,' + 0.9 * rated + ')'; g.shadowBlur = 12 * rated; }
+      g.fillStyle = rated <= 0 ? '#EFECE5' : top ? '#93A5FF' : good ? '#C9D1FF' : '#B5B0A6';
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.shadowBlur = 0;
+    }
+    g.globalAlpha = 1;
+    g.restore();
+
+    // The middle: you
+    if (zoomT < 0.5) { g.beginPath(); g.arc(cx, cy, 3, 0, TAU); g.fillStyle = 'rgba(147,165,255,' + (1 - zoomT * 2) * clamp((t - T_IN + 300) / 300) + ')'; g.fill(); }
+  }
+  renderVals() {
+    const st = this.state;
+    const step = st.step, done = step >= 9, nums = st.nums;
+    const rows = LINES.map(function (l, j) {
+      const s = step > j ? 'done' : step === j ? 'now' : 'todo', counted = j < st.counted, cut = CUTS[j];
+      return { n: '0' + (j + 1), label: l[0], value: l[1], cls: s, done: s === 'done', num: s !== 'done', counted: counted, fg: s === 'todo' ? '#8C877D' : '#EFECE5',
+        count: fmt(nums.rows[j]), cut: cut ? '−' + fmt(cut) : '', w: counted ? Math.max(1.5, Math.round(FUNNEL[j + 1] / FUNNEL[1] * 1000) / 10) + '%' : '0%', barOp: counted ? 1 : 0 };
+    });
+    const odd = st.seq % 2 === 1, still = !st.pillPrev;
+    const tlo = this.props.tlo || 'kropki i zorza';
+    const kind = st.kind;
+    const status = step < 0 ? 'Zbieram ogłoszenia z No Fluff Jobs'
+      : step < LAST ? 'Sprawdzam ' + LINES[step][2] + ': ' + LINES[step][1]
+      : kind === 'left' ? 'Zostają 82 oferty'
+      : kind === 'score' ? 'Liczę dopasowanie do CV: ' + st.scored + ' z ' + LEFT
+      : 'Gotowe w ' + (T_DONE / 1000).toFixed(1).replace('.', ',') + ' s';
+    // The words under the field and under the sheet come in again only when their subject changes, not at every count
+    const statusKey = step < LAST ? step + 1 : kind === 'left' ? 9 : kind === 'score' ? 10 : 11;
+    const noteKey = kind === 'score' ? 1 : kind === 'done' ? 2 : 0;
+    return {
+      rootCls: (done ? 'is-done' : 'is-busy') + (APP ? ' app' : ''),
+      app: APP, start: !APP, home: APP ? 'Oferty.dc.html' : 'Main.dc.html', homeAria: APP ? 'rpjob, lista ofert' : 'rpjob, strona główna', heroPad: APP ? '56px' : '44px',
+      backHref: APP ? 'ZakladkaWymagania.dc.html' : 'Wymagania.dc.html',
+      bgAurora: tlo === 'kropki i zorza', bgDots: tlo !== 'bez tła', setDots: this.setDots, bgMove: this.bgMove, bgLeave: this.bgLeave, setCanvas: this.setCanvas,
+      lead: st.lead, leadPrev: st.leadPrev, hasLeadOut: !!st.leadPrev, leadAnim: st.leadSeq % 2 ? 'wBlurB' : 'wBlur', leadOutAnim: st.leadSeq % 2 ? 'sLeadB' : 'sLeadA',
+      setLead: this.setLead, leadW: st.lw ? st.lw + 'px' : 'auto',
+      pill: st.pill, inChars: letters(st.pill, still ? 'none' : odd ? 'wInB' : 'wInA'), outChars: still ? [] : letters(st.pillPrev, odd ? 'wOutB' : 'wOutA'),
+      setIn: this.setIn, pillW: st.w ? st.w + 'px' : 'auto', liveCls: st.live ? 'live' : '',
+      rows: rows, srcCls: step < 0 && !st.src ? 'now' : st.src ? 'done' : 'todo', srcOn: st.srcOn, srcTxt: fmt(nums.src), srcW: st.src ? '100%' : '0%', srcFg: st.src ? '#B5B0A6' : '#EFECE5',
+      sumCls: step >= 8 ? 'on' : '', sumTxt: fmt(nums.sum), r0: fmt(nums.res[0]), r1: fmt(nums.res[1]), r2: fmt(nums.res[2]), r3: fmt(nums.res[3]),
+      sheetNote: kind === 'done' ? 'Ocena dopasowania do CV: najlepsza 10, mediana 6,8.' : kind === 'score' ? 'Liczę dopasowanie do CV: ' + st.scored + ' z ' + LEFT : 'Każda linia dostaje to, co po niej zostaje.',
+      noteAnim: noteKey % 2 ? 'sTxtB' : 'sTxtA',
+      statusTxt: status, statusAnim: statusKey % 2 ? 'sTxtB' : 'sTxtA',
+      dipAnim: !st.dip ? 'none' : st.dip % 2 ? 'sDipA' : 'sDipB',
+      pctTxt: st.pct + '%', pctW: st.pct + '%', skip: this.skip, replay: this.replay, setStar: this.setStar,
+      busyAttr: done ? 'false' : 'true', ctaAria: done ? 'Zobacz 82 oferty' : 'Szukam ofert, ' + st.pct + '%'
+    };
+  }
+}
+</script>
+</body>
+</html>

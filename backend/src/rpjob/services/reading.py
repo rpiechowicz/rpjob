@@ -1,0 +1,248 @@
+"""The CV's reading as the app shows it, and what follows from it.
+
+The analysis itself is services.cv's (rules, no model). Here it becomes: the page with its finds
+marked, the technologies with their evidence, the profile's facts, what the requirements start from,
+what a newer CV changes, and what the matched offers ask for that the CV lacks.
+
+There is no profile edited by hand: the skills an offer is compared with are the ones read from the
+CV, plus the unsure ones the person confirmed (the analysis's "checks").
+"""
+
+from typing import Any
+
+from rpjob.models import CvDocument, Offer
+from rpjob.services.cv import LEVEL_WORDS, years_text
+from rpjob.taxonomy import SKILLS
+
+#: A language level of the CV as the requirements count it (2 A2 ... 6 C2, 7 native); none given: B2
+LEVEL_NUMBER = {"A1": 2, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6, "ojczysty": 7}
+UNKNOWN_LEVEL = 4
+#: The letters only Polish has: enough of them and the CV is written in Polish
+POLISH_LETTERS = "ąćęłńśźż"
+POLISH_ENOUGH = 10
+
+#: A skill adverts ask for by its general name -> what in a CV shows the person works with it. Only
+#: a hint beside a gap ("W CV masz PostgreSQL. Jeśli to znasz, wystarczy dopisać."), never a match
+CLOSE_TO: dict[str, tuple[str, ...]] = {
+    "REST API": ("Node.js", "NestJS", "FastAPI", "Express", "Django", "Flask", "Spring", "ASP.NET", "Laravel"),
+    "SQL": ("PostgreSQL", "MySQL", "MS SQL", "Oracle", "MariaDB", "SQLite"),
+    "NoSQL": ("MongoDB", "Redis", "Elasticsearch", "DynamoDB", "Cassandra"),
+    "CI/CD": ("GitHub Actions", "GitLab CI", "Jenkins"),
+}
+GAPS_SHOWN = 6
+
+
+def confirmed_of(flow: dict[str, Any] | None) -> set[str]:
+    """The keys of the checks the person switched on."""
+    return {k for k, on in ((flow or {}).get("checks") or {}).items() if on}
+
+
+def skills_of(analysis: dict[str, Any] | None, confirmed: set[str]) -> set[str]:
+    """Lower-cased names of the skills the person has: read from the CV, or confirmed by them."""
+    if not analysis:
+        return set()
+    names = [x["name"] for x in analysis.get("skills", [])] + list(analysis.get("no_dates", []))
+    for check in analysis.get("checks", []):
+        if check["key"] in confirmed:
+            names += check["names"]
+    return {n.lower() for n in names}
+
+
+def _length(months: int) -> str:
+    y, m = divmod(months, 12)
+    return " ".join(x for x in (years_text(y) if y else "", f"{m} mies." if m else "") if x) or "mniej niż miesiąc"
+
+
+def _years(months: int) -> str:
+    return years_text(months // 12) if months >= 12 else f"{months} mies." if months else "–"
+
+
+def _pieces(text: str, marks: list[list[Any]], unsure: set[str]) -> list[dict[str, str]]:
+    """A line as plain text and marked finds: {"t": text, "k": kind, "n": the technology's name}."""
+    out: list[dict[str, str]] = []
+    pos = 0
+    for a, b, kind in sorted(marks):
+        if a < pos or b <= a:
+            continue
+        if a > pos:
+            out.append({"t": text[pos:a]})
+        if kind.startswith("tech:"):
+            name = kind[5:]
+            out.append({"t": text[a:b], "k": "ask" if name in unsure else "tech", "n": name})
+        else:
+            out.append({"t": text[a:b], "k": kind})
+        pos = b
+    if pos < len(text):
+        out.append({"t": text[pos:]})
+    return out
+
+
+def _line(ln: dict[str, Any], unsure: set[str]) -> dict[str, Any]:
+    return {"dot": bool(ln.get("bullet")), "label": bool(ln.get("label")), "p": _pieces(ln["text"], ln.get("marks", []), unsure)}
+
+
+def _head(a: dict[str, Any], unsure: set[str]) -> dict[str, Any]:
+    """The top of the page: the name, then the lines under it (title, city, contact)."""
+    person = a.get("person") or {}
+    name, title = person.get("name") or "", person.get("title") or ""
+    lines = []
+    for ln in a.get("header", []):
+        if ln["text"] == name:
+            continue
+        marks = list(ln.get("marks", []))
+        if ln["text"] == title and a.get("level_from") == "title":
+            pattern = next((pat for level, pat in LEVEL_WORDS if level == a.get("level")), None)
+            m = pattern.search(title) if pattern else None
+            if m:
+                marks.append([m.start(), m.end(), "level"])
+        lines.append(_line({**ln, "marks": marks}, unsure))
+    return {"name": name, "lines": lines[:4]}
+
+
+def view(cv: CvDocument) -> dict[str, Any]:
+    """What the Analysis view and the CV tab show of the CV on file."""
+    a = cv.analysis
+    unsure = {n for check in a.get("checks", []) for n in check["names"]}
+    paper = []
+    for sec in a.get("sections", []):
+        if sec["entries"]:
+            items = [{"role": e["role"], "company": e["company"], "dates": e["dates"], "lines": [_line(ln, unsure) for ln in e["lines"]]}
+                     for e in sec["entries"]]
+        else:
+            items = [{"lines": [_line(ln, unsure) for ln in sec["lines"]]}] if sec["lines"] else []
+        if items:
+            paper.append({"title": sec["title"], "items": items})
+
+    skills = [
+        {
+            "name": x["name"], "months": x["months"], "years": _years(x["months"]), "now": bool(x["current"]),
+            "where": [{"company": w["company"] or w["role"], "dates": w["dates"], "length": _length(w["months"]), "via": w["via"] or ""}
+                      for w in x.get("where", [])],
+            "listed": bool(x.get("listed_in")), "last": "" if x["current"] else x["last"],
+        }
+        for x in a.get("skills", [])
+    ] + [{"name": n, "months": 0, "years": "–", "now": False, "where": [], "listed": True, "last": ""} for n in a.get("no_dates", [])]
+
+    listed = {x["name"] for x in skills}
+    languages = [{"code": x["code"], "name": x["name"], "level": x["level"], "n": LEVEL_NUMBER.get(x["level"], UNKNOWN_LEVEL)}
+                 for x in a.get("languages", [])]
+    known = {x["code"]: x["n"] for x in languages}
+    if "pl" not in known and sum(cv.text.lower().count(ch) for ch in POLISH_LETTERS) >= POLISH_ENOUGH:
+        # A CV written in Polish rarely lists Polish: the requirements start with it all the same
+        known["pl"] = LEVEL_NUMBER["ojczysty"]
+
+    first = a.get("first_job")
+    by_years = None
+    if a.get("positions"):
+        by_years = "Junior" if a["total_years"] < 2 else "Mid" if a["total_years"] < 5 else "Senior"
+    name = cv.filename
+    return {
+        "file": {"name": name, "kind": "DOCX" if name.lower().endswith(".docx") else "PDF", "pages": cv.pages, "bytes": cv.size,
+                 "at": int(cv.updated_at.timestamp() * 1000) if cv.updated_at else 0},
+        #: What the title's pill lands on: "Z CV wychodzi [Senior Fullstack Developer]"
+        "role": (a.get("person") or {}).get("title") or "",
+        "head": _head(a, unsure),
+        "rules": a.get("steps", []),
+        "paper": paper,
+        "skills": skills,
+        "checks": [{"key": c["key"], "names": c["names"], "why": c["why"], "years": c.get("years") or 0} for c in a.get("checks", [])],
+        "profile": {
+            "name": (a.get("person") or {}).get("name") or "",
+            "years": a.get("total_years") or 0,
+            "since_first": a.get("since_first_years") or 0,
+            "since": f"{first[5:7]}.{first[:4]}" if first else "",
+            "positions": a.get("positions") or 0,
+            "level": a.get("level") or "",
+            "level_from": a.get("level_from") or "",
+            #: The level the years alone would give: beside a level taken from a title it says whether the dates agree
+            "level_by_years": by_years or "",
+            "roles": a.get("roles", []),
+            "city": a.get("city") or "",
+            "languages": languages,
+        },
+        "beyond": [x["name"] for x in a.get("competences", [])] + [x["name"] for x in a.get("domains", [])],
+        #: What the requirements start from; `near`: general names the CV does not use but shows work with
+        #: ("SQL" beside PostgreSQL), so they are not offered among the technologies to leave out
+        "facts": {"techs": a.get("focus", []), "roles": a.get("roles", []), "level": a.get("level") or "", "city": a.get("city") or "",
+                  "langs": known, "near": [n for n, members in CLOSE_TO.items() if any(m in listed for m in members)]},
+    }
+
+
+def _fact_changes(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
+    """The profile's facts a newer CV changes (as lines of the diff), and the names of those it leaves."""
+    def langs(a: dict[str, Any]) -> str:
+        return ", ".join(f"{x['name']} {x['level']}".strip() for x in a.get("languages", []))
+
+    facts = [
+        ("Poziom", old.get("level") or "", new.get("level") or "", f"poziom {new.get('level')}" if new.get("level") else ""),
+        ("Doświadczenie", years_text(old.get("total_years") or 0), years_text(new.get("total_years") or 0),
+         f"{years_text(new.get('total_years') or 0)} doświadczenia"),
+        ("Role", " · ".join(old.get("roles", [])), " · ".join(new.get("roles", [])), "role"),
+        ("Miasto", old.get("city") or "", new.get("city") or "", new.get("city") or ""),
+        ("Języki", langs(old), langs(new), "języki"),
+    ]
+    changed = [{"kind": "fact", "name": name, "what": after or "brak", "detail": f"było: {before or 'brak'}"}
+               for name, before, after, _ in facts if before != after]
+    same = [word for _, before, after, word in facts if before == after and word]
+    return changed, same
+
+
+def diff(old: dict[str, Any], new: dict[str, Any], offers: list[Offer]) -> dict[str, Any]:
+    """What a newer CV changes against the one on file: technologies that came, gained their years or
+    went, the facts that moved, and how many of the person's offers name what came."""
+    def dated(a: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        return {x["name"]: x for x in a.get("skills", [])}
+
+    old_dated, new_dated = dated(old), dated(new)
+    old_all = set(old_dated) | set(old.get("no_dates", []))
+    new_all = set(new_dated) | set(new.get("no_dates", []))
+    lines: list[dict[str, str]] = []
+    fresh: dict[str, str] = {}
+    order = [x["name"] for x in new.get("skills", [])] + list(new.get("no_dates", []))
+    added = [n for n in order if n not in old_all]
+    for n in added:
+        x = new_dated.get(n)
+        detail = f"{_years(x['months'])} · {', '.join(x['sources'][:2])}" if x else "bez dat · tylko w Umiejętnościach"
+        lines.append({"kind": "new", "name": n, "what": "nowa technologia", "detail": detail})
+        fresh[n] = "nowa"
+    for n in order:
+        if n in new_dated and n in old_all and n not in old_dated:
+            now = _years(new_dated[n]["months"])
+            lines.append({"kind": "years", "name": n, "what": "teraz z latami", "detail": f"było bez dat · jest {now}"})
+            fresh[n] = "teraz z latami"
+    for n in [x["name"] for x in old.get("skills", [])] + list(old.get("no_dates", [])):
+        if n not in new_all:
+            lines.append({"kind": "gone", "name": n, "what": "nie ma jej już w CV", "detail": "wypada z profilu"})
+    changed, same = _fact_changes(old, new)
+    lines += changed
+
+    note = ""
+    if added and offers:
+        wanted = {n.lower() for n in added}
+        naming = sum(1 for o in offers if wanted & {x.lower() for x in (o.must_skills or []) + (o.nice_skills or [])})
+        if naming:
+            stop = "Przestanie" if len(added) == 1 else "Przestaną"
+            note = (f"{' albo '.join(added[:3])} wymienia {naming} z {len(offers)} Twoich ofert. "
+                    f"{stop} w nich być brakiem, gdy zapiszesz to CV.")
+    return {"lines": lines, "fresh": fresh, "note": note, "same": f"Bez zmian: {', '.join(same)}." if same else ""}
+
+
+def gaps(have: set[str], offers: list[Offer], listed: list[str]) -> dict[str, Any]:
+    """Technologies the person's offers name and the CV lacks, the most frequent first. `listed`: the
+    CV's skills by their names, for the hint about what in it is close to a gap."""
+    named: dict[str, list[int]] = {}
+    for o in offers:
+        must = set(o.must_skills or [])
+        for n in dict.fromkeys((o.must_skills or []) + (o.nice_skills or [])):
+            if n.lower() not in have and n in SKILLS:
+                counts = named.setdefault(n, [0, 0])
+                counts[0] += 1
+                counts[1] += n in must
+    top = sorted(named.items(), key=lambda kv: (-kv[1][0], -kv[1][1], kv[0]))[:GAPS_SHOWN]
+    mine = set(listed)
+
+    def close(name: str) -> str:
+        near = [x for x in CLOSE_TO.get(name, ()) if x in mine][:3]
+        return ", ".join(near[:-1]) + (" i " if len(near) > 1 else "") + near[-1] if near else ""
+
+    return {"offers": len(offers), "items": [{"name": n, "offers": c[0], "required": c[1], "have": close(n)} for n, c in top]}

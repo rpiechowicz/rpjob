@@ -1,0 +1,66 @@
+Anna Nowak
+Senior Frontend / Full Stack Developer
+Vue · Nuxt · TypeScript · NestJS
+Wrocław, Poland
++48 000 000 000
+anna@example.com
+PROFILE
+Senior frontend-focused developer with nearly 7 years of
+commercial experience in Vue, Nuxt and TypeScript.
+KEY STRENGTHS
+Reusable UI — built component libraries and internal npm packages.
+TECHNICAL SKILLS
+
+
+PROFESSIONAL EXPERIENCE
+Full Stack Developer    |    Northwind Labs
+Remote  ·  Mar 2024 – Present
+Develop interfaces in Vue 3, Nuxt 3 and TypeScript from Figma designs.
+Build NestJS services and REST APIs with OpenAPI documentation.
+Frontend Developer (Frontend Lead)    |    Bluefin
+Remote  ·  Jan 2021 – Feb 2024
+Led frontend development of Vue 3 applications.
+Designed a UI library with Vue, Vite, TypeScript and Storybook, tested with Vitest.
+1 / 2
+Work with AWS, Docker and Kubernetes; write tests in Vitest and Jest.
+Frontend
+Vue 3, Nuxt 3, TypeScript, JavaScript,
+Pinia, Vite, Tailwind CSS, SCSS,
+Storybook
+Backend
+Node.js, NestJS, Express,
+REST, GraphQL, OpenAPI,
+PHP, Laravel
+Databases PostgreSQL, MySQL
+Testing Vitest, Jest
+PROFESSIONAL EXPERIENCE
+(CONTINUED)
+Software Engineer    |    Kestrel (alongside Bluefin)
+Wrocław  ·  Mar 2020 – Dec 2020
+Built Nuxt applications with TypeScript and Vuetify, integrated with a PHP / Laravel backend.
+Full Stack Web Developer    |    Old Shop Sp. z o.o.
+Kraków  ·  Jan 2019 – Feb 2020
+Built an in-house CMS for customer support.
+Stack: PHP, Laravel, Angular, Vue, JavaScript, MySQL
+LANGUAGES
+Polish
+Native
+English
+C1
+2 / 2
+PROFESSIONAL EXPERIENCE
+(CONTINUED)
+Software Engineer    |    Kestrel (alongside Bluefin)
+Wrocław  ·  Mar 2020 – Dec 2020
+Built Nuxt applications with TypeScript and Vuetify, integrated with a PHP / Laravel backend.
+Full Stack Web Developer    |    Old Shop Sp. z o.o.
+Kraków  ·  Jan 2019 – Feb 2020
+Built an in-house CMS for customer support.
+Stack: PHP, Laravel, Angular, Vue, JavaScript, MySQL
+LANGUAGES
+Polish
+Native
+English
+C1
+2 / 2
+Stack: Nuxt, TypeScript, Vuetify, Docker, PHP, Laravel

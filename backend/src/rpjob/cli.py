@@ -1,0 +1,118 @@
+"""rpjob's commands: fetch now, details, re-parse, the scheduled worker; and the accounts: add one
+by hand, invite, lockdown."""
+
+import json
+import logging
+from pathlib import Path
+
+import typer
+from sqlalchemy import select
+
+from rpjob.db import get_sessionmaker
+from rpjob.models import User
+from rpjob.services import accounts
+
+app = typer.Typer(no_args_is_help=True, add_completion=False)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+@app.command()
+def fetch(
+    skip_details: bool = typer.Option(False, help="Only the list, no detail pages"),
+    max_details: int | None = typer.Option(None, help="At most this many detail pages"),
+    list_file: Path | None = typer.Option(None, help="Read the NFJ list from a saved /api/posting JSON instead"),
+) -> None:
+    """Fetch the offers now (what the worker does at 7:00 and 15:00)."""
+    from rpjob.services.ingest import run_nfj
+
+    postings = json.loads(list_file.read_text(encoding="utf-8"))["postings"] if list_file else None
+    with get_sessionmaker()() as s:
+        run = run_nfj(s, max_details=max_details, skip_details=skip_details, postings=postings)
+        typer.echo(f"{run.status}: {run.stats}{' ' + run.error if run.error else ''}")
+
+
+@app.command()
+def details(max_details: int | None = typer.Option(None, "--max", help="At most this many")) -> None:
+    """Fetch the detail pages that are missing or stale."""
+    from rpjob.services.ingest import fetch_details
+
+    with get_sessionmaker()() as s:
+        typer.echo(fetch_details(s, max_details=max_details))
+
+
+@app.command()
+def reparse() -> None:
+    """Parse the stored detail JSON again (after changing the rules)."""
+    from rpjob.services.ingest import reparse as do_reparse
+
+    with get_sessionmaker()() as s:
+        typer.echo(f"re-parsed {do_reparse(s)} details")
+
+
+@app.command()
+def worker() -> None:
+    """Run the fetch schedule (FETCH_HOURS)."""
+    from rpjob.worker import run
+
+    run()
+
+
+# --- accounts ---------------------------------------------------------------------------------
+
+
+def _email(raw: str) -> str:
+    email = accounts.normalize_email(raw)
+    if email is None:
+        raise typer.BadParameter(f"not an e-mail address: {raw}")
+    return email
+
+
+@app.command("user-add")
+def user_add(
+    email: str,
+    name: str | None = typer.Option(None, help="How the app greets them"),
+    admin: bool = typer.Option(False, "--admin", help="An admin's account"),
+) -> None:
+    """Make an account by hand (the first one; anyone else gets an invite)."""
+    address = _email(email)
+    with get_sessionmaker()() as s:
+        if accounts.user_by_address(s, address) is not None:
+            raise typer.BadParameter(f"{address} already has an account")
+        user = accounts.add_user(s, address, name=(name or "").strip()[:120] or None, admin=admin)
+        s.commit()
+        typer.echo(f"account #{user.id} {user.email}{' (admin)' if user.is_admin else ''}")
+
+
+@app.command()
+def invite(
+    email: str | None = typer.Option(None, help="Only this address may use it; default: whoever has the link"),
+    note: str | None = typer.Option(None, help="Who it is for"),
+    days: int = typer.Option(accounts.INVITE_DAYS, min=1, max=30, help="How long the link works"),
+) -> None:
+    """A one-time invite link (shown once: only its hash is kept). Send it yourself; it makes one account."""
+    with get_sessionmaker()() as s:
+        admin = s.scalar(select(User).where(User.is_admin).order_by(User.id).limit(1))
+        made, token = accounts.create_invite(
+            s,
+            email=_email(email) if email else None,
+            note=(note or "").strip()[:200] or None,
+            created_by=admin.id if admin else None,
+            days=days,
+        )
+        s.commit()
+        typer.echo(f"invite #{made.id}, valid until {made.expires_at.astimezone():%Y-%m-%d %H:%M}:")
+        typer.echo(accounts.invite_url(token))
+
+
+@app.command()
+def lockdown() -> None:
+    """Everyone out: every session ended, every code and open invite dead.
+
+    To keep people from signing back in, also set AUTH_PAUSED=true and restart the API."""
+    with get_sessionmaker()() as s:
+        sessions, codes, invites = accounts.lockdown(s)
+    typer.echo(f"ended {sessions} sessions, {codes} codes, {invites} invites")
+
+
+if __name__ == "__main__":
+    app()

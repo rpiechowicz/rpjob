@@ -1,0 +1,168 @@
+"""Offer rows -> what the app's list and sheet print: every text ready, nothing left to format.
+
+The keys are short because a result is a few hundred of these in one answer:
+
+    id, t title, c company, sz its size, ag agency (0/1), s score, parts (the score's five parts),
+    mu / ni required and nice-to-have skills as [name, 1 when the CV has it],
+    pay lines [amount, terms, note, short amount, short terms], top (upper bound in zł, 0 = other currency),
+    leave, mode, rd remote days, place, cities, lv seniority, yrs years asked for, la languages,
+    start, exp / left (valid until, days left), eq equipment, d / ago / nw (days since posted, the same in
+    words, 1 when that was in the last day), g requirement groups [name, items, how many more],
+    ta / tx tasks and how many more, be / bx benefits and how many more, u the advert's address
+"""
+
+import math
+import re
+from datetime import UTC, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from rpjob.models import Offer
+from rpjob.services.cv import LANG_NAME
+from rpjob.services.matching import score
+from rpjob.services.search import Criteria
+
+NB = " "
+MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+LANGUAGES = LANG_NAME | {"hu": "węgierski"}
+MODE = {"remote": "zdalnie", "hybrid": "hybrydowo", "office": "w biurze"}
+GROUP = {"experience": "Doświadczenie", "area": "Obszar", "work": "Sposób pracy", "nice": "Atut"}
+#: How many items of each kind the sheet shows; the rest is "+ N więcej w ogłoszeniu"
+CAP = {"experience": 5, "area": 4, "work": 4, "nice": 4}
+TASKS, BENEFITS = 6, 8
+CONTRACT = {"b2b": ("B2B", "netto"), "uop": ("UoP", "brutto")}
+PERIOD = {"hour": "h", "day": "dzień", "month": "mies.", "year": "rok"}
+DAY_S = 86400
+
+
+def fmt(n: float) -> str:
+    """23500 -> "23 500" (the gap does not break)."""
+    return f"{round(n):,}".replace(",", NB)
+
+
+def _plain(x: float) -> str:
+    return (str(int(x)) if x == int(x) else str(x)).replace(".", ",")
+
+
+def _thousands(v: float) -> str:
+    """23500 -> "23,5", for the list's pay column."""
+    return _plain(math.floor(v / 100 + 0.5) / 10)
+
+
+def _range(lo: float | None, hi: float | None, f) -> str:
+    return f"{f(lo)}–{f(hi)}" if lo and hi and lo != hi else f(hi or lo or 0)
+
+
+def day(dt: datetime, tz: ZoneInfo) -> str:
+    local = dt.astimezone(tz)
+    return f"{local.day}{NB}{MONTHS[local.month - 1]}"
+
+
+def size_text(size: str | None) -> str:
+    t = (size or "").strip()
+    if m := re.fullmatch(r"(\d+)\s*-\s*(\d+)", t):
+        return f"{m[1]}–{m[2]} osób"
+    if m := re.fullmatch(r"(\d+)\+", t):
+        return f"ponad {fmt(int(m[1]))} osób"
+    if t.isdigit():
+        return f"{fmt(int(t))} osób"
+    return "duża firma" if re.search("large", t, re.IGNORECASE) else ""
+
+
+def ago_text(days: int) -> str:
+    return "dziś" if days <= 0 else "wczoraj" if days == 1 else f"{days} dni temu"
+
+
+def pay_lines(o: Offer) -> list[dict[str, Any]]:
+    """One line per contract the advert offers. Złoty amounts are the monthly ones we count with; another
+    currency is printed as the advert gives it, with no conversion."""
+    raw = o.pay_raw or {}
+    lines = []
+    for kind in ("b2b", "uop"):
+        r = raw.get(kind)
+        if not r:
+            continue
+        label, tax = CONTRACT[kind]
+        currency = str(r.get("currency") or "PLN").upper()
+        period = str(r.get("period") or "Month").lower()
+        lo, hi = getattr(o, f"{kind}_min"), getattr(o, f"{kind}_max")
+        if currency == "PLN" and (lo or hi):
+            given = _range(r.get("min"), r.get("max"), fmt)
+            note = f"{given} zł / h" if period == "hour" else f"{given} zł / dzień" if period == "day" else ""
+            lines.append({"kind": kind, "main": _range(lo, hi, fmt).replace("–", " – ") + " zł", "sub": f"{tax} miesięcznie · {label}",
+                          "note": note, "short": _range(lo, hi, _thousands) + " tys.", "unit": f"zł {tax} · {label}", "top": hi or lo})
+        else:
+            per = PERIOD.get(period, "mies.")
+            short = _range(r.get("min"), r.get("max"), lambda v: f"{_thousands(v)} tys." if v >= 1000 else fmt(v))
+            lines.append({"kind": kind, "main": _range(r.get("min"), r.get("max"), fmt).replace("–", " – ") + f" {currency}",
+                          "sub": f"{tax} / {per} · {label}", "note": "", "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
+    return lines
+
+
+def _leave(o: Offer, pay: list[dict[str, Any]]) -> str:
+    """Paid leave, said only where it is a question: every employment contract has it, a B2B one may not."""
+    if o.paid_leave is True:
+        return "płatny urlop"
+    if o.paid_leave is False and any(p["kind"] == "b2b" for p in pay):
+        return "bez płatnego urlopu"
+    return ""
+
+
+def offer_view(o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo) -> dict[str, Any]:
+    """Needs o.company and o.sources loaded."""
+    m = score(have, c, o)
+    pay = pay_lines(o)
+    posted = math.floor((now - (o.posted_at or o.first_seen_at)).total_seconds() / DAY_S)
+    left = math.ceil((o.expires_at - now).total_seconds() / DAY_S) if o.expires_at else None
+    languages = [
+        LANGUAGES.get(x.get("code"), x.get("code") or "")
+        + (f" {'ojczysty' if str(x['level']).upper() == 'NATIVE' else x['level']}" if x.get("level") else "")
+        + ("" if x.get("must") else " (atut)")
+        for x in o.languages or []
+    ]
+    # The cities the search asked for come first: they are why the offer is here
+    wanted = set(c.cities)
+    cities = sorted(o.cities or [], key=lambda x: x not in wanted)
+    place = ", ".join(cities[:2]) + (f" +{len(cities) - 2}" if len(cities) > 2 else "")
+    groups = [
+        [GROUP.get(g["kind"], g["kind"]), g["items"][: CAP.get(g["kind"], 4)], max(0, len(g["items"]) - CAP.get(g["kind"], 4))]
+        for g in o.requirement_groups or []
+        if g.get("kind") != "language"
+    ]
+    tasks = list(o.tasks or [])
+    benefits = [b["label"] for b in o.benefits or []]
+    sources = sorted(o.sources, key=lambda x: x.id)
+    url = next((x.url for x in sources if x.active), sources[0].url if sources else "")
+    return {
+        "id": o.id, "t": o.title, "c": o.company.name, "sz": size_text(o.company.size), "ag": int(bool(o.company.is_agency)),
+        "s": m.score, "parts": m.parts,
+        "mu": [[n, int(n.lower() in have)] for n in o.must_skills or []],
+        "ni": [[n, int(n.lower() in have)] for n in o.nice_skills or []],
+        "pay": [[p["main"], p["sub"], p["note"], p["short"], p["unit"]] for p in pay],
+        "top": max(o.b2b_max or o.b2b_min or 0, o.uop_max or o.uop_min or 0),
+        "leave": _leave(o, pay),
+        "mode": MODE.get(o.mode, o.mode), "rd": (o.remote_days or 0) if o.mode == "hybrid" else 0, "place": place, "cities": cities,
+        "lv": ", ".join(o.seniority or []), "yrs": o.experience_years or 0, "la": languages,
+        "start": "" if not o.start else "od zaraz" if o.start == "ASAP" else "od " + _start_day(o.start, tz),
+        "exp": "do " + day(o.expires_at, tz) if o.expires_at else "", "left": left,
+        "eq": o.equipment or "", "d": posted, "ago": ago_text(posted), "nw": int(posted < 1),
+        "g": groups, "ta": tasks[:TASKS], "tx": max(0, len(tasks) - TASKS),
+        "be": benefits[:BENEFITS], "bx": max(0, len(benefits) - BENEFITS), "u": url,
+    }
+
+
+def _start_day(start: str, tz: ZoneInfo) -> str:
+    try:
+        dt = datetime.fromisoformat(start)
+    except ValueError:
+        return start
+    return day(dt if dt.tzinfo else dt.replace(tzinfo=UTC), tz)
+
+
+def application_offer(view: dict[str, Any]) -> dict[str, Any]:
+    """What an application's sheet shows of its advert: a few fields of the offer's view."""
+    pay = view["pay"][0] if view["pay"] else None
+    return {
+        "t": view["t"], "c": view["c"], "sz": view["sz"], "s": view["s"], "mode": view["mode"], "lv": view["lv"], "u": view["u"],
+        "pay": {"full": pay[0], "terms": pay[1], "short": pay[3], "shortTerms": pay[4]} if pay else None,
+    }

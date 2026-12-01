@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Local
+.env
+data/
+*.log
+.DS_Store
+
+# TypeScript build info
+*.tsbuildinfo

@@ -1,0 +1,167 @@
+/* The Offers view, rule for rule from design/boards/Oferty.dc.html (minus what ui/base.css already has).
+   Everything sits under .v-offers (the class the view puts on the page), so these rules cannot reach another view
+   once its chunk is loaded too; :where() keeps each rule's weight exactly what it is on the board. */
+:where(.v-offers){
+  /* The offer, open: the advert as a sheet, with what you have marked in it, the way Analiza marks the CV */
+  /* Another offer: the page of the old one fades down, the new one comes up */
+  .o-doc{overflow-wrap:anywhere;transition:opacity .16s,transform .16s;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+  .o-doc.out{opacity:0;transform:translateY(5px)}
+  .o-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#EFECE5;text-wrap:balance}
+  /* The score: a number only. Cobalt, because it is about you; the same tag marks the open offer's row in the list */
+  .o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 9px;border-radius:8px;background:#4460F0;color:#FFFFFF;font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
+  .o-amt{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#EFECE5;white-space:nowrap}
+  .o-amt.s{font-size:15px;font-weight:600;letter-spacing:0}
+  .o-sec{display:flex;align-items:center;gap:10px;margin-top:24px}
+  .o-sec .tx{font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+  .o-sec .ln{flex:1 1 auto;height:1px;background:#2B2924}
+  .o-sec .mt{font-size:11.5px;color:#B5B0A6;white-space:nowrap}
+  .o-fact{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline;column-gap:12px;padding:6px 0}
+  .o-fact dt{display:flex;align-items:center;gap:10px;font-size:13px;color:#8C877D}
+  .o-fact dt svg{flex:none;transform:translateY(1px)}
+  .o-fact dd{margin:0;font-size:14px;line-height:1.45;font-weight:600}
+  .o-sub{margin:14px 0 0;font-size:12.5px;line-height:1.4;font-weight:600;color:#8C877D}
+  .o-toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  /* A technology: plain when you have it, tinted when it is one you search for, underlined in orange when the CV does not have it */
+  .tk{display:inline-block;padding:1px 7px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:12.5px;line-height:1.6;font-weight:600;white-space:nowrap}
+  .tk.p{background:rgba(68,96,240,.26);color:#D2D9FF}
+  .tk.m{padding:1px 1px;border-radius:0;background-color:transparent;color:#F0A35E;background-image:linear-gradient(90deg,#F0A35E 55%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+  .tk.o{background:transparent;color:#8C877D;padding:1px 1px}
+  .o-ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.55;color:#B5B0A6}
+  .o-ul li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+  .o-ul li::before{content:"";width:4px;height:4px;margin-top:8px;border-radius:50%;background:#57534A}
+  .o-ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:#B5B0A6}
+  .o-ol li{display:grid;grid-template-columns:28px minmax(0,1fr)}
+  .o-more{margin:6px 0 0 14px;font-size:12px;color:#8C877D}
+  .o-why{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin-top:22px;padding:0;border:0;border-top:1px solid #2B2924;background:transparent;color:#B5B0A6;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;transition:color .15s}
+  .o-why:hover{color:#EFECE5}
+  .o-why svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+  .o-why[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .o-part{display:grid;grid-template-columns:112px minmax(0,1fr) 78px;align-items:baseline;column-gap:10px;padding:7px 0 8px}
+  .o-part .bar{grid-column:1 / -1;display:block;height:2px;margin-top:7px;border-radius:1px;background:#22201C;overflow:hidden}
+  .o-part .bar i{display:block;height:100%;border-radius:1px;background:#4460F0;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+  /* The list (Animated List, React Bits): rows spring in one after another, and one highlight glides to the row you open */
+  .o-rows{position:relative;list-style:none;margin:0;padding:0}
+  .o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.2,.4,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .o-grp{display:flex;align-items:center;gap:10px;padding:20px 0 9px}
+  .o-grp.first{padding-top:6px}
+  .o-li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .o-li > div{min-height:0}
+  .o-li.bye{grid-template-rows:0fr;opacity:0}
+  .o-li.bye > div{overflow:hidden}
+  &.snap .o-li,&.snap .o-mark{transition:none}
+  .o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.55s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
+  .o-row .sc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 8px;border:1px solid #2B2924;border-radius:8px;color:var(--c);font-size:16px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
+  .o-row.now .sc{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
+  .o-row .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;transition:color .15s}
+  .o-row.seen .tt{color:#B5B0A6}
+  .o-row.now .tt,.o-row:hover .tt{color:#FFFFFF}
+  .o-row.now .tt{color:#EFECE5}
+  .o-row .me{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8C877D}
+  .o-row .me b{font-weight:500;color:#B5B0A6}
+  .o-row .ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;height:23px;margin-top:9px;overflow:hidden}
+  .o-row .ch .mo{font-size:12px;color:#8C877D}
+  .o-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:112px;padding-top:1px;text-align:right}
+  .o-row .am{font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;white-space:nowrap}
+  .o-row .un{font-size:11.5px;line-height:1.45;color:#8C877D;white-space:nowrap}
+  .o-pill{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;line-height:1.4;font-weight:600;white-space:nowrap;animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
+  .o-pill.new{color:#7CCFA4}
+  .o-pill.new i{display:block;width:6px;height:6px;border-radius:50%;background:#7CCFA4}
+  .o-pill.exp{color:#F0A35E}
+  .o-pill.sav{color:#C9B8FF}
+  &.nomark .o-row.now::before{content:"";position:absolute;inset:6px -14px 5px;border-radius:10px;background:#1B1A17;z-index:-1}
+
+  /* The foot belongs to the open offer: which one it is, the way to its neighbours, and what to do with it */
+  .o-cur{display:grid;min-width:0}
+  .o-cur > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
+  .o-cur .u{opacity:0;visibility:hidden;transform:translateY(6px)}
+  &.has-undo .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  &.has-undo .o-cur .u{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
+  /* Back from the advert: a dialog asks whether the CV went out. It is a sheet, like every document here, over the dimmed page;
+     "Tak" starts the application's sheet, and the foot says so for a few seconds */
+  .o-modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+  &.has-ask .o-modal{opacity:1;visibility:visible;transition-delay:0s,0s}
+  .o-modal-bg{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(8,8,7,.76);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:default}
+  .o-ask{position:relative;box-sizing:border-box;width:100%;max-width:452px;padding:19px 26px 26px;border:1px solid #57534A;border-radius:4px;background:#171613;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);transform:translateY(16px) scale(.975);transition:transform .5s cubic-bezier(.3,1.25,.45,1)}
+  &.has-ask .o-ask{transform:none}
+  .o-ask .a-fold{border-color:#57534A}
+  .o-ask .a-fold::after{background:#57534A}
+  .o-mb{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:46px;padding:0 20px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+  .o-mb:hover{border-color:#8C877D;background:#1F1E1A}
+  .o-mb:active{transform:scale(.98)}
+  .o-mb.p{flex:1 1 auto;border-color:#F1EEE6;background:#F1EEE6;color:#15140F}
+  .o-mb.p:hover{border-color:#FFFFFF;background:#FFFFFF}
+  .o-cur .k{opacity:0;visibility:hidden;transform:translateY(6px)}
+  &.has-thanks .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  &.has-thanks .o-cur .k{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
+  &.has-thanks .o-cur{flex:1 1 auto}
+  .o-pill.snt{color:#93A5FF}
+  /* Fuse: the time left to take a rejection back */
+  .o-fuse{display:block;height:2px;margin-top:4px;border-radius:1px;background:#C98A52;transform-origin:left;animation-duration:6.2s;animation-timing-function:linear;animation-fill-mode:both}
+  .o-bm{transition:fill .2s}
+  .o-back{display:none!important}
+
+  @media (max-width:940px){
+    /* One column. The list is the screen; an offer you open takes its place, and the foot leads back */
+    .a-sheet{display:none;position:relative;top:0}
+    .a-sin{max-height:none;overflow:visible}
+    .a-foot{display:none}
+    &.is-open .a-sheet{display:block;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
+    &.is-open .a-foot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
+    &.is-open .o-list,&.is-open .o-top{display:none!important}
+    &.is-open .a-work{margin-top:24px!important}
+    .o-back{display:inline-flex!important}
+    .o-nav .o-step{display:none}
+    &.fresh .o-mark{display:none}
+    &.fresh .o-row.now .sc{background:transparent;border-color:#2B2924;color:var(--c)}
+  }
+  @media (max-width:640px){
+    .a-h1{flex-direction:column;align-items:center;gap:.22em}
+    .a-hero{padding-top:36px!important}
+    .a-lede{margin-top:16px!important;font-size:15px!important}
+    .a-work{margin-top:28px!important}
+    .a-foot{margin-top:40px!important}
+    .a-sin{padding:17px 18px 22px}
+    .o-fact{grid-template-columns:118px minmax(0,1fr)}
+    .o-row{grid-template-columns:50px minmax(0,1fr);column-gap:12px;padding:15px 0 14px}
+    .o-row .pr{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin-top:9px;padding-top:0;text-align:left}
+    .o-pill{margin-top:0;margin-left:auto}
+    .o-mark{left:-10px;right:-10px}
+    .o-bar{flex-direction:column;align-items:stretch!important}
+    .o-bar .q-seg{display:flex;flex:1 1 auto}
+    .o-bar .q-seg button{flex:1 1 auto;justify-content:center;padding:0 8px}
+    .o-sortl{display:none}
+    .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+    .o-cur{display:none}
+    /* On a phone the dialog rises from the bottom edge, as wide as the screen */
+    .o-modal{align-items:flex-end;padding:0}
+    .o-ask{max-width:none;padding:19px 20px max(20px,env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:10px 10px 0 0;clip-path:none;transform:translateY(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+    .o-ask .a-fold{display:none}
+    .o-mb{flex:1 1 auto}
+    /* The thanks take the whole foot for their few seconds */
+    &.has-thanks .o-cur{display:grid;margin-left:0!important}
+    &.has-thanks .o-nav{flex:1 1 auto!important}
+    &.has-thanks .o-acts,&.has-thanks .o-back{display:none!important}
+    .o-nav{flex:none!important}
+    .o-acts{flex:1 1 auto;flex-wrap:nowrap!important;gap:10px!important}
+    .o-act,.o-act.q{flex:none;width:46px;padding:0;border-color:#3A3731;color:#EFECE5}
+    .o-act .tx,.o-go .lg{display:none}
+    .o-go{flex:1 1 auto;justify-content:space-between;gap:12px!important}
+  }
+  @media (max-width:400px){
+    .q-seg button{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .o-row,.o-doc,.o-pill,.o-fuse,&.is-open .a-sheet,&.is-open .a-foot,.o-act[aria-pressed="true"] .o-bm{animation:none}
+    .o-mark,.o-li,.o-doc,.a-fold2,.o-part .bar i,.o-cur > *{transition:none}
+  }
+}
+@keyframes oDocA{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes oDocB{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes oInA{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes oInB{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes oFuseA{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes oFuseB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes oBm{from{transform:scale(.6)}to{transform:none}}
+@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}

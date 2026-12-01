@@ -1,0 +1,161 @@
+import { getAccount, getOffers, update, visitNow } from "@/account";
+import { hourText, whenText } from "@/ui/format";
+import { searchLine } from "@/views/requirements/data";
+
+/**
+ * The offers view's data: the adverts the saved search left, best match first (the server's, read into the account
+ * when the app opens and after every search), and the marks the person leaves on them (seen, saved, rejected, CV sent).
+ */
+
+/** A skill an advert names, with 1 where the CV has it */
+export type Skill = [name: string, has: number];
+/** One pay line: the amount, its terms, a note (an hourly rate), then the short forms a row of the list prints */
+export type Pay = [main: string, sub: string, note: string, short: string, unit: string];
+/** A group of the advert's requirements: its name, the items shown, how many more the advert has */
+export type Group = [name: string, items: string[], more: number];
+
+export type Offer = {
+  id: number;
+  /** Title */
+  t: string;
+  /** Company, its size, 1 when it is a recruitment agency */
+  c: string;
+  sz: string;
+  ag: number;
+  /** The score (0–10) and its five parts: required, nice to have, level, pay, work mode */
+  s: number;
+  parts: number[];
+  /** Required and nice-to-have skills */
+  mu: Skill[];
+  ni: Skill[];
+  pay: Pay[];
+  /** The top of the pay range in zł; 0 when the advert pays in another currency */
+  top: number;
+  leave: string;
+  mode: string;
+  /** Days a week from home, for hybrid work */
+  rd: number;
+  place: string;
+  cities: string[];
+  lv: string;
+  yrs: number;
+  la: string[];
+  start: string;
+  /** Valid until (text) and the days left */
+  exp: string;
+  left: number;
+  eq: string;
+  /** Days since it was put on the portal, the same as text, and 1 when that was in the last day */
+  d: number;
+  ago: string;
+  nw: number;
+  g: Group[];
+  /** Tasks shown, and how many more the advert has */
+  ta: string[];
+  tx: number;
+  /** Benefits shown, and how many more */
+  be: string[];
+  bx: number;
+  /** The advert's address */
+  u: string;
+};
+
+export { offerById } from "@/account";
+
+/** The offers as they are now, best match first */
+export function offersNow(): Offer[] {
+  return getOffers();
+}
+
+/** When the adverts were last fetched and when they will be next, as the line under the list says it */
+export function fetchLine(): string {
+  const f = getAccount()?.fetch;
+  if (!f || !f.nextAt) return "";
+  return f.lastAt ? `Sprawdzone ${whenText(f.lastAt)}, następne o ${hourText(f.nextAt)}.` : `Następne sprawdzenie o ${hourText(f.nextAt)}.`;
+}
+
+/** A mail when a matching offer comes: the switch under the list */
+export function notifyNow(): boolean {
+  return getAccount()?.notify ?? true;
+}
+export function keepNotify(on: boolean): void {
+  if (getAccount() && notifyNow() !== on) update({ notify: on });
+}
+
+/** What the saved search asked for, as the line above the list says it */
+export function searchLineNow(): string {
+  const search = getAccount()?.search;
+  return search ? searchLine(search) : "";
+}
+/** The technologies the search asked for: tinted wherever an advert names them */
+export function picked(): string[] {
+  return getAccount()?.search?.techs ?? [];
+}
+
+/** New: put on the portal in the last day on a first visit, since the last visit on a return */
+export function isFresh(o: Offer, back: boolean): boolean {
+  return back ? o.d < visitNow().days : !!o.nw;
+}
+
+/** 8.5 → "8,5", to one decimal place */
+export function score(x: number): string {
+  return String(Math.round(x * 10) / 10).replace(".", ",");
+}
+
+export function expiry(left: number): string {
+  return left <= 0 ? "wygasa dziś" : left === 1 ? "wygasa jutro" : `wygasa za ${left} dni`;
+}
+
+/** True when an advert runs out within three days */
+export function endsSoon(o: Offer): boolean {
+  return o.left != null && o.left <= 3;
+}
+
+export type Token = { n: string; cls: string };
+/** A technology: plain when the CV has it, tinted when it was searched for, underlined in orange when the CV lacks it */
+export function tok(name: string, has: boolean): Token {
+  return { n: name, cls: `tk${!has ? " m" : picked().includes(name) ? " p" : ""}` };
+}
+
+/* The marks on the offers. They are the account's: a return finds what was read, saved and rejected before. */
+
+type Flags = Record<number, true>;
+export type Marks = {
+  /** Opened at least once: its row steps back */
+  seen: Flags;
+  saved: Flags;
+  /** Rejected: out of every list */
+  gone: Flags;
+  /** The user said the CV went out */
+  sent: Flags;
+};
+
+const NO_MARKS: Marks = { seen: {}, saved: {}, gone: {}, sent: {} };
+
+/** The marks as the account has them when the view opens */
+export function marksNow(): Marks {
+  return getAccount()?.marks ?? NO_MARKS;
+}
+
+/** The Offers view owns the marks while it is open (they change together with what it shows) and writes every change through here */
+export function saveMarks(next: Marks): void {
+  const { seen, saved, gone, sent } = marksNow();
+  if (next.seen === seen && next.saved === saved && next.gone === gone && next.sent === sent) return;
+  update({ marks: next });
+}
+
+/** The list was opened: the next visit counts what is new from now */
+export function markOpened(): void {
+  update({ seenAt: Date.now() });
+}
+
+export type Tab = "all" | "new" | "saved";
+export type Sort = "match" | "pay" | "new";
+
+/** The offers of a tab, in its order (the data comes best match first) */
+export function listOf(tab: Tab, sort: Sort, back: boolean, m: Marks): Offer[] {
+  const list = getOffers().filter((o) => !m.gone[o.id] && (tab === "all" || (tab === "new" ? isFresh(o, back) : m.saved[o.id])));
+  if (sort === "pay") list.sort((a, b) => b.top - a.top || b.s - a.s);
+  else if (sort === "new") list.sort((a, b) => a.d - b.d || b.s - a.s);
+  return list;
+}

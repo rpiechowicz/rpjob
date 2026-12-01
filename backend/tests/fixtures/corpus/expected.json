@@ -1,0 +1,447 @@
+{
+ "linkedin_en.pdf": {
+  "name": "Jan Kowalski",
+  "city": "Warszawa",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior Software Engineer",
+    "Allegro",
+    59
+   ],
+   [
+    "Software Engineer",
+    "Allegro",
+    27
+   ],
+   [
+    "Junior Java Developer",
+    "Comarch",
+    27
+   ]
+  ],
+  "skills": {
+   "Java": 113,
+   "Spring": 59,
+   "Kubernetes": 59,
+   "Kafka": 59,
+   "Kotlin": 27,
+   "PostgreSQL": 27,
+   "Oracle": 54,
+   "Hibernate": 27,
+   "JUnit": 27
+  },
+  "languages": {
+   "en": "C1",
+   "pl": "ojczysty",
+   "de": "A2"
+  }
+ },
+ "linkedin_pl.pdf": {
+  "name": "Anna Nowak",
+  "city": "Wrocław",
+  "level": "Senior",
+  "positions": [
+   [
+    "QA Automation Engineer",
+    "Luxoft",
+    59
+   ],
+   [
+    "Tester oprogramowania",
+    "Nokia",
+    39
+   ]
+  ],
+  "skills": {
+   "Cypress": 59,
+   "TypeScript": 59,
+   "Postman": 59,
+   "JMeter": 59,
+   "CI/CD": 59,
+   "Selenium": 39,
+   "Java": 39
+  },
+  "languages": {
+   "en": "C1",
+   "pl": "ojczysty"
+  }
+ },
+ "europass_pl.docx": {
+  "name": "Piotr Wiśniewski",
+  "city": "Kraków",
+  "level": "Senior",
+  "positions": [
+   [
+    "Administrator sieci",
+    "Orange Polska",
+    105
+   ],
+   [
+    "Technik IT",
+    "Computerland",
+    32
+   ]
+  ],
+  "skills": {
+   "Cisco": 137,
+   "MikroTik": 105,
+   "OSPF": 105,
+   "BGP": 105,
+   "Windows Server": 105,
+   "Active Directory": 105,
+   "VMware": 105,
+   "Zabbix": 105,
+   "PowerShell": 32
+  },
+  "languages": {
+   "en": "B2",
+   "de": "A2"
+  }
+ },
+ "classic_pl.pdf": {
+  "name": "Tomasz Zieliński",
+  "city": "Rzeszów",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior .NET Developer",
+    "Asseco Poland",
+    93
+   ],
+   [
+    ".NET Developer",
+    "Sii Polska",
+    30
+   ],
+   [
+    "Programista C#",
+    "Infover",
+    36
+   ]
+  ],
+  "skills": {
+   "C#": 155,
+   ".NET": 123,
+   "Azure": 93,
+   "MS SQL": 129,
+   "Angular": 30,
+   "RabbitMQ": 93
+  },
+  "languages": {
+   "en": "C1",
+   "de": "A2"
+  }
+ },
+ "twocol_en.pdf": {
+  "name": "Maria Lewandowska",
+  "city": "Gdańsk",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior Data Engineer",
+    "Spotify",
+    66
+   ],
+   [
+    "Data Engineer",
+    "Nordea",
+    40
+   ],
+   [
+    "Junior BI Developer",
+    "Kainos",
+    17
+   ]
+  ],
+  "skills": {
+   "Python": 106,
+   "Apache Spark": 66,
+   "Airflow": 66,
+   "AWS": 66,
+   "dbt": 66,
+   "Snowflake": 66,
+   "SQL": 57,
+   "Oracle": 40,
+   "Power BI": 40,
+   "Tableau": 17
+  },
+  "languages": {
+   "en": "C1",
+   "pl": "ojczysty"
+  }
+ },
+ "dates_mix.docx": {
+  "name": "Krzysztof Wójcik",
+  "city": "Łódź",
+  "level": "Senior",
+  "positions": [
+   [
+    "Embedded Software Engineer",
+    "Bosch",
+    87
+   ],
+   [
+    "Firmware Developer",
+    "Nokia",
+    18
+   ],
+   [
+    "C++ Developer",
+    "Comarch",
+    48
+   ],
+   [
+    "Programista",
+    "Sygnity",
+    34
+   ],
+   [
+    "Stażysta",
+    "ABB",
+    3
+   ]
+  ],
+  "skills": {
+   "C++": 177,
+   "STM32": 87,
+   "FreeRTOS": 87,
+   "Yocto": 87,
+   "Qt": 48
+  },
+  "languages": {
+   "en": "B2"
+  }
+ },
+ "nohead_en.pdf": {
+  "name": "Ola Kaczmarek",
+  "city": "Poznań",
+  "level": "Senior",
+  "positions": [
+   [
+    "Frontend Developer",
+    "Allegro Pay",
+    59
+   ],
+   [
+    "Junior Frontend Developer",
+    "Netguru",
+    24
+   ]
+  ],
+  "skills": {
+   "React": 83,
+   "TypeScript": 59,
+   "Next.js": 59,
+   "React Native": 24
+  },
+  "languages": {
+   "en": "C1"
+  }
+ },
+ "textbox_pl.docx": {
+  "name": "Michał Dąbrowski",
+  "city": "Warszawa",
+  "level": "Senior",
+  "positions": [
+   [
+    "Security Analyst",
+    "PKO Bank Polski",
+    78
+   ],
+   [
+    "Administrator systemów",
+    "Atos",
+    40
+   ]
+  ],
+  "skills": {
+   "Splunk": 78,
+   "SIEM": 78,
+   "Burp Suite": 78,
+   "Windows Server": 40,
+   "Python": 40
+  },
+  "languages": {
+   "en": "C1"
+  }
+ },
+ "sap_pl.docx": {
+  "name": "Agnieszka Kamińska",
+  "city": "Katowice",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior SAP FI/CO Consultant",
+    "Deloitte",
+    102
+   ],
+   [
+    "Konsultant SAP FI",
+    "Capgemini",
+    39
+   ]
+  ],
+  "skills": {
+   "SAP": 141,
+   "ABAP": 141
+  },
+  "languages": {
+   "en": "C1",
+   "de": "B1"
+  }
+ },
+ "h1_company_first.pdf": {
+  "name": "Lukas Brown",
+  "city": null,
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior Backend Engineer",
+    "Acme Corp",
+    40
+   ],
+   [
+    "Backend Developer",
+    "Initech",
+    38
+   ]
+  ],
+  "skills": {
+   "Go": 40,
+   "gRPC": 40,
+   "GCP": 40,
+   "Redis": 40,
+   "PHP": 38,
+   "Symfony": 38,
+   "MySQL": 38
+  },
+  "languages": {}
+ },
+ "h2_bullets_pl.pdf": {
+  "name": "Marek Lis",
+  "city": "Lublin",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior Java Developer",
+    "Asseco Data Systems",
+    83
+   ],
+   [
+    "Programista Java",
+    "Sygnity",
+    48
+   ]
+  ],
+  "skills": {
+   "Java": 131,
+   "Spring": 83,
+   "Kafka": 83,
+   "PostgreSQL": 83,
+   "Oracle": 48
+  },
+  "languages": {
+   "en": "B2"
+  }
+ },
+ "h3_table_cols.docx": {
+  "name": "Ewa Nowicka",
+  "city": "Gdynia",
+  "level": "Senior",
+  "positions": [
+   [
+    "Android Developer",
+    "Tidio",
+    67
+   ],
+   [
+    "Junior Android Developer",
+    "Spartez",
+    22
+   ]
+  ],
+  "skills": {
+   "Kotlin": 89,
+   "Firebase": 67
+  },
+  "languages": {
+   "en": "C1"
+  }
+ },
+ "h4_right_dates.pdf": {
+  "name": "Joanna Krawczyk",
+  "city": "Kraków",
+  "level": "Lead",
+  "positions": [
+   [
+    "Lead Product Designer",
+    "Brainly",
+    51
+   ],
+   [
+    "UX Designer",
+    "Software House XYZ",
+    43
+   ]
+  ],
+  "skills": {
+   "Figma": 94
+  },
+  "languages": {
+   "en": "C1",
+   "pl": "ojczysty"
+  }
+ },
+ "h5_to_present.pdf": {
+  "name": "Daniel Smith",
+  "city": "Warszawa",
+  "level": "Senior",
+  "positions": [
+   [
+    "Senior DevOps Engineer",
+    "ING Tech Poland",
+    102
+   ],
+   [
+    "System Administrator",
+    "Netia",
+    39
+   ]
+  ],
+  "skills": {
+   "Terraform": 102,
+   "Ansible": 102,
+   "AWS": 102,
+   "Prometheus": 102,
+   "Linux": 141
+  },
+  "languages": {}
+ },
+ "h6_form_fields.docx": {
+  "name": "Kamil Wróbel",
+  "city": "Szczecin",
+  "level": "Senior",
+  "positions": [
+   [
+    "Analityk danych",
+    "PKO BP",
+    93
+   ],
+   [
+    "Młodszy analityk",
+    "Orange",
+    30
+   ]
+  ],
+  "skills": {
+   "Power BI": 93,
+   "SQL": 123,
+   "Python": 93,
+   "pandas": 93
+  },
+  "languages": {
+   "en": "B2"
+  }
+ }
+}

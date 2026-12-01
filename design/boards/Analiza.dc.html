@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>rpjob · Analiza CV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#100F0D;color-scheme:dark}
+a{color:#B5B0A6}a:hover{color:#EFECE5}
+::selection{background:#4460F0;color:#FFFFFF}
+.w-f:focus-visible{outline:2px solid #93A5FF;outline-offset:3px}
+.w-mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.w-wrap{box-sizing:border-box;width:100%;max-width:1264px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+/* Background, header and footer: the same as on Welcome */
+.w-aur{position:absolute;left:0;right:0;top:0;height:600px;overflow:hidden;pointer-events:none;opacity:.7;-webkit-mask-image:linear-gradient(to bottom,#000 8%,transparent 100%);mask-image:linear-gradient(to bottom,#000 8%,transparent 100%)}
+.w-aur i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+.w-aur .a1{width:920px;height:430px;left:4%;top:-240px;background:radial-gradient(closest-side,rgba(68,96,240,.6),transparent);animation:wA1 19s ease-in-out infinite alternate}
+.w-aur .a2{width:800px;height:410px;left:36%;top:-260px;background:radial-gradient(closest-side,rgba(142,123,255,.42),transparent);animation:wA2 23s ease-in-out infinite alternate}
+.w-aur .a3{width:720px;height:370px;right:0;top:-220px;background:radial-gradient(closest-side,rgba(169,184,255,.28),transparent);animation:wA3 21s ease-in-out infinite alternate}
+@keyframes wA1{to{transform:translate(170px,44px) scale(1.15)}}
+@keyframes wA2{to{transform:translate(-150px,60px) scale(.9)}}
+@keyframes wA3{to{transform:translate(-210px,30px) scale(1.1)}}
+.w-dots{position:absolute;left:0;right:0;top:0;height:940px;pointer-events:none;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;background-position:center top;-webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 64% 60% at 50% 36%,#000 25%,transparent 100%)}
+.w-dots-on{position:absolute;inset:0;opacity:var(--on,0);transition:opacity .5s;background:radial-gradient(circle 150px at var(--mx,-999px) var(--my,-999px),#6F86FF 0%,rgba(68,96,240,.6) 45%,rgba(68,96,240,0) 100%);-webkit-mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);mask-image:radial-gradient(circle at center,#000 1px,transparent 1.6px);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:center top;mask-position:center top}
+.w-top{display:flex;align-items:center;justify-content:space-between;column-gap:20px;min-height:64px}
+.w-acc-n{transition:color .15s}
+.w-av{transition:border-color .15s}
+.w-acc:hover .w-acc-n{color:#B5B0A6!important}
+.w-acc:hover .w-av{border-color:#8C877D!important}
+
+/* The title's pill (Rotating Text), as on Welcome: here it runs through roles while the CV is read and lands on the one the CV gives */
+.a-h1{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.2em .36em;font-size:44px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
+.w-bl{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wBlur{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+.w-rt{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;box-sizing:content-box;overflow:hidden;white-space:pre;padding:.1em .28em;border-radius:.16em;background:#4460F0;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 34px rgba(68,96,240,.38)}
+.w-rt.live{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.w-rt.live{transition-timing-function:linear(0,.231 10%,.55 20%,.771 30%,.894 40%,.955 50%,.982 60%,.994 70%,.998 80%,1)}
+.w-rin{display:flex;flex-shrink:0;white-space:pre}
+.w-rout{position:absolute;left:.28em;top:.1em;display:flex;white-space:pre;pointer-events:none}
+.w-rc{display:inline-block;animation-duration:.5s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
+.w-rc{animation-timing-function:linear(0,.243 10%,.618 20%,.879 30%,1.003 40%,1.037 50%,1.032 60%,1.018 70%,1.006 80%,1.001 90%,1)}
+@keyframes wInA{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wInB{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes wOutA{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+@keyframes wOutB{from{transform:none;opacity:1}to{transform:translateY(-120%);opacity:0}}
+
+.w-fade{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes wUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.w-beacon{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:#93A5FF}
+.w-beacon::before,.w-beacon::after{content:"";position:absolute;inset:0;border-radius:50%;background:#93A5FF;animation:wPing 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.w-beacon::after{animation-delay:1.3s}
+@keyframes wPing{from{transform:scale(1);opacity:.55}to{transform:scale(3.6);opacity:0}}
+.w-pop{animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes wPop{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* Steps, short form: where you are in the four */
+.a-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;list-style:none;margin:0;padding:0}
+.a-step{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding-top:6px;font-size:14px;font-weight:600;color:#8C877D}
+.a-step.done,.a-step.on{color:#EFECE5}
+.a-sr2{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
+.a-sf{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0)}
+.a-step.done .a-sf{transform:scaleX(1)}
+.a-step.on .a-sf{animation:wDraw 1.1s cubic-bezier(.22,1,.36,1) .45s both}
+
+/* The CV sheet, open: the same sheet as on Welcome, with what the rules found marked in its text */
+.a-work{display:grid;grid-template-columns:500px minmax(0,1fr);gap:40px 56px;align-items:start}
+.a-sheet{position:sticky;top:24px;box-sizing:border-box;border:1px solid #3A3731;border-radius:4px;background:#100F0D;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+.a-sin{box-sizing:border-box;max-height:calc(100vh - 50px);overflow-x:hidden;overflow-y:auto;padding:19px 26px 30px;scrollbar-width:thin;scrollbar-color:#3A3731 transparent}
+.a-fold{position:absolute;top:-1px;right:-1px;box-sizing:border-box;width:27px;height:27px;border-left:1px solid #3A3731;border-bottom:1px solid #3A3731;border-bottom-left-radius:4px}
+.a-fold::after{content:"";position:absolute;left:-1px;top:-1px;width:38px;height:1px;background:#3A3731;transform-origin:0 0;transform:rotate(45deg)}
+.a-bar{transition:width .12s linear,opacity .6s .4s}
+.a-cv{position:relative;font-size:12.5px;line-height:1.65;color:#B5B0A6}
+.a-beam{position:absolute;left:-26px;right:-26px;height:72px;pointer-events:none;background:linear-gradient(180deg,rgba(68,96,240,0),rgba(68,96,240,.14));border-bottom:1px solid #93A5FF;transition:top .1s linear,opacity .5s}
+.a-sech .ln{transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.a-sech .tx{transition:color .5s}
+.a-sech.on .ln{transform:scaleX(1)}
+.a-sech.on .tx{color:#EFECE5}
+.mk{border-radius:3px;padding:0 3px;margin:0 -3px;transition:background-color .45s,color .45s,box-shadow .3s,opacity .3s}
+.mk.t{background-color:rgba(68,96,240,.26);color:#D2D9FF}
+.mk.t.p{background-color:#4460F0;color:#FFFFFF}
+.mk.hl{box-shadow:0 0 0 1px #93A5FF}
+.mk.dim{opacity:.4}
+.mk.dt{border-radius:0;color:#EFECE5;box-shadow:inset 0 -1px 0 rgba(239,236,229,.8)}
+.mk.dt.hl,.mk.l.hl,.mk.q.hl{border-radius:3px}
+.mk.l{color:#EFECE5;background-image:linear-gradient(90deg,rgba(239,236,229,.85) 55%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+.mk.q{color:#F0A35E;background-image:linear-gradient(90deg,#F0A35E 55%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+
+/* Reading: the rules, one after another */
+.a-rule{display:grid;grid-template-columns:26px 176px minmax(0,1fr) 44px;align-items:baseline;column-gap:12px;padding:13px 0;border-top:1px solid #22201C}
+.a-cur{display:inline-block;width:1px;height:1em;margin-left:2px;vertical-align:-2px;background:#93A5FF;animation:aBlink .9s steps(1) infinite}
+@keyframes aBlink{50%{opacity:0}}
+.a-fold2{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
+.a-fold2.shut{grid-template-rows:0fr}
+.a-fold2>div{overflow:hidden;min-height:0}
+.a-lnk{transition:color .15s}
+.a-lnk:hover{color:#EFECE5!important}
+
+/* Shiny Text (React Bits): the heading shines while the CV is being read */
+.w-shiny{background-image:linear-gradient(105deg,#B5B0A6 0%,#B5B0A6 38%,#FFFFFF 50%,#B5B0A6 62%,#B5B0A6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 2s linear infinite}
+@keyframes wShine{from{background-position:160% 0}to{background-position:-60% 0}}
+
+/* Results: plain sections under hairlines */
+.a-res{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+.a-fact{display:grid;grid-template-columns:158px auto minmax(0,1fr);align-items:center;column-gap:12px;min-height:50px;border-top:1px solid #22201C}
+.a-row{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:10px;min-height:46px}
+.a-open{display:grid;grid-template-columns:minmax(0,1fr) 150px 58px 26px;align-items:center;column-gap:10px;width:100%;min-height:46px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.a-item{border-top:1px solid #22201C;transition:opacity .2s}
+.a-tg{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:22px;height:22px;padding:0;border:1px solid #57534A;border-radius:6px;background:transparent;color:transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.a-tg::after{content:"";position:absolute;inset:-11px -4px}
+.a-tg{position:relative}
+.a-tg:hover{border-color:#9A958A}
+.a-tg.on{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
+.a-tg.on:hover{background:#5571F5;border-color:#5571F5}
+.a-tg:active{transform:scale(.92)}
+.a-tg.off{opacity:.35;cursor:not-allowed}
+.a-nm{transition:color .15s}
+.a-open:hover .a-nm{color:#FFFFFF!important}
+.a-chev{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.a-open[aria-expanded="true"] .a-chev{transform:rotate(180deg)}
+.a-fill{transform-origin:left;animation:wDraw .9s cubic-bezier(.22,1,.36,1) both;transition:background .25s}
+.a-sw{position:relative;flex:none;width:38px;height:22px;border-radius:11px;background:#2B2924;transition:background .2s}
+.a-sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#B5B0A6;transition:transform .25s cubic-bezier(.3,1.4,.6,1),background .2s}
+.a-swb[aria-checked="true"] .a-sw{background:#4460F0}
+.a-swb[aria-checked="true"] .a-sw i{transform:translateX(16px);background:#FFFFFF}
+.a-more{transition:color .15s}
+.a-more:hover{color:#EFECE5!important}
+
+/* The way on: stays at the foot of the window */
+.a-foot{position:sticky;bottom:0;z-index:4;background:#100F0D;border-top:1px solid #2B2924}
+.w-b1{transition:background .15s,transform .15s}
+.w-b1:hover{background:#FFFFFF!important}
+.w-b1:active{transform:scale(.985)}
+.w-arr{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.w-b1:hover .w-arr{transform:translateX(3px)}
+
+/* The app's tab. Once the first search was made this board is the tab "CV": the header carries the navigation,
+   the CV on file is shown as read, and a newer one can take its place */
+.o-nv{display:flex;align-self:stretch;gap:28px;margin:0 auto 0 40px}
+.o-nv a{position:relative;display:flex;align-items:center;min-height:44px;border-radius:6px;font-size:14px;font-weight:600;color:#8C877D;text-decoration:none;transition:color .15s}
+.o-nv a:hover{color:#EFECE5}
+.o-nv a[aria-current="page"]{color:#EFECE5}
+.o-nv a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#EFECE5;transform-origin:left;animation:wDraw 1.1s cubic-bezier(.22,1,.36,1) .3s both}
+.s-lead{position:relative;display:inline-flex;justify-content:flex-end;white-space:nowrap}
+.s-lead.live{transition:width .55s cubic-bezier(.3,.9,.3,1)}
+.s-lead-in{display:inline-block;animation:wBlur .7s cubic-bezier(.2,.7,.2,1) both}
+.s-lead-out{position:absolute;right:0;top:0;animation:sLeadA .4s cubic-bezier(.4,0,.7,.2) both}
+@keyframes sLeadA{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+@keyframes sLeadB{to{opacity:0;filter:blur(8px);transform:translateY(12px)}}
+@keyframes wBlurB{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+/* Three texts in one place, for the CV on file (r), a new one on its way (u) and a new one read (n): the place keeps the size of the biggest */
+.c-st{display:grid;min-width:0}
+.c-st > *{grid-area:1 / 1;min-width:0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
+.c-st > .w-b1,.c-st > .o-act{transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s,background .15s,border-color .15s}
+.ph-rest .c-st > .r,.ph-busy .c-st > .u,.ph-new .c-st > .n{opacity:1;visibility:visible;transform:none;transition-delay:.14s,.14s,0s,0s,0s}
+/* While a new CV is on its way, what was read from the old one steps back; the old page too */
+.c-res{transition:opacity .45s}
+.c-res.dim{opacity:.3;pointer-events:none}
+.a-cv{transition:opacity .45s;animation-duration:.6s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+.a-cv.up{opacity:.4}
+@keyframes aSwapA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes aSwapB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* What the new CV says that the old one did not */
+.mk.t.n{background-color:rgba(124,207,164,.2);color:#C9F0DC}
+.c-diff{display:grid;grid-template-columns:22px 150px minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:13px 0;border-top:1px solid #22201C}
+.app .a-row{grid-template-columns:minmax(0,1fr)}
+.o-act{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:46px;padding:0 18px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+.o-act:hover{border-color:#8C877D;background:#191815}
+.o-act:active{transform:scale(.985)}
+.c-busy{cursor:default}
+.c-busy:hover{border-color:#3A3731;background:transparent}
+.o-sq{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:46px;height:46px;padding:0;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.o-sq:hover{border-color:#8C877D;background:#191815}
+.o-sq:active{transform:scale(.94)}
+.c-un{display:none}
+/* A proposal: what the matched offers name and the CV lacks, most often first */
+.c-gap{display:grid;grid-template-columns:150px minmax(0,1fr) 74px 200px;align-items:center;column-gap:12px;row-gap:2px;padding:12px 0;border-top:1px solid #22201C}
+.c-gap .hint{grid-column:1 / -1}
+
+/* Footer: on a narrow screen the year drops under the mark instead of breaking in two */
+.w-foot{box-sizing:border-box;flex-wrap:wrap;row-gap:2px;padding-top:10px;padding-bottom:10px}
+
+@media (max-width:1100px){
+  .a-work{grid-template-columns:440px minmax(0,1fr);gap:40px 40px}
+}
+@media (max-width:940px){
+  .a-work{grid-template-columns:minmax(0,1fr)}
+  .a-sheet{position:relative;top:0}
+  /* The CV becomes a window you scroll in: its last lines fade to say there is more */
+  .a-sin{max-height:440px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
+  .a-h1{font-size:36px}
+}
+@media (max-width:640px){
+  .w-wrap{padding-left:20px;padding-right:20px}
+  .a-h1{font-size:min(28px,6.9vw)}
+  .a-hero{padding-top:32px!important}
+  .a-work{margin-top:32px!important}
+  .a-sin{max-height:320px}
+  .a-steps{display:flex;gap:0 12px}
+  .a-step{flex:0 0 52px}
+  .a-step.on{flex:1 1 auto}
+  .a-step .tt{display:none}
+  .a-step.on .tt{display:inline}
+  .a-rule{grid-template-columns:26px minmax(0,1fr) auto}
+  .a-rule .tm{grid-column:3;grid-row:1}
+  .a-rule .dt2{grid-column:2 / 4;grid-row:2}
+  /* The way on, in one row: back as a square, the button takes the rest */
+  .a-foot{margin-top:40px!important}
+  .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+  .f-bk{flex:none;justify-content:center;box-sizing:border-box;width:46px;height:46px;border:1px solid #3A3731;border-radius:10px!important;color:#EFECE5!important}
+  .f-bk .tx,.f-s{display:none}
+  .f-r{flex:1 1 auto;flex-wrap:nowrap!important}
+  .f-go{flex:1 1 auto;justify-content:space-between;gap:12px!important;white-space:nowrap}
+  .a-fact{grid-template-columns:138px minmax(0,1fr);row-gap:0;padding:8px 0}
+  .a-fact .src{grid-column:1 / 3;text-align:left!important;padding-left:29px}
+  .a-open{grid-template-columns:minmax(0,1fr) 54px 26px}
+  .a-open .bar{display:none!important}
+  .w-acc-n{display:none}
+}
+@media (max-width:400px){
+  .a-steps{gap:0 8px}
+  .a-step{flex:0 0 40px;gap:6px}
+}
+@media (max-width:640px){
+  .app .a-h1{flex-direction:column;align-items:center;gap:.22em}
+  .app .a-hero{padding-top:36px!important}
+  .app .a-lede{margin-top:16px!important;font-size:15px!important}
+  /* The same rhythm as every other view on a phone: 16 px under the title, a 15 px lede, 28 px above the sheet, the sheet padded 17/18 px */
+  .a-hero p{margin-top:16px!important;font-size:15px!important}
+  .a-work{margin-top:28px!important}
+  .a-sin{padding:17px 18px 22px}
+  /* The navigation takes a row of its own under the mark */
+  .app .w-top{flex-wrap:wrap}
+  .o-nv{order:3;flex:1 1 100%;gap:26px;margin:0 -20px;padding:0 20px;border-top:1px solid #22201C}
+  .c-diff{grid-template-columns:22px minmax(0,1fr);row-gap:1px}
+  .c-diff .wh,.c-diff .dt2{grid-column:2}
+  .c-diff .dt2{text-align:left!important}
+  /* The foot in one row: the button takes it all; with a new CV read, a square on the left keeps the old one */
+  .app .c-stl{display:none}
+  .app .c-str{flex:1 1 auto;margin-left:0!important}
+  .app.ph-new .c-un{display:inline-flex}
+  .c-gap{grid-template-columns:minmax(0,1fr) auto}
+  .c-gap .bar{display:none!important}
+  .c-gap .how{grid-column:1 / -1;text-align:left!important}
+}
+@media (max-width:400px){
+  .o-nv{gap:18px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-bl,.w-fade,.w-rc,.w-pop,.a-res,.a-fill{animation:none}
+  .w-shiny{animation:none;background-image:none;color:inherit}
+  .w-rout{display:none}
+  .w-rt.live{transition:none}
+  .a-step.on .a-sf{animation:none;transform:scaleX(1)}
+  .w-beacon::before,.w-beacon::after{animation:none;opacity:0}
+  .w-aur i{animation:none}
+  .a-beam{display:none}
+  .s-lead-in,.o-nv a::after,.a-cv{animation:none!important}
+  .s-lead-out{display:none}
+  .s-lead.live,.c-st > *,.c-res,.a-cv{transition:none}
+}
+</style>
+</helmet>
+<div class="{{rootCls}}" onPointerMove="{{bgMove}}" onPointerLeave="{{bgLeave}}" style="position: relative; display: flex; flex-direction: column; min-height: 100vh; background: #100F0D; color: #EFECE5; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow: clip">
+
+  <sc-if value="{{bgAurora}}" hint-placeholder-val="{{true}}">
+    <div class="w-aur" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  </sc-if>
+  <sc-if value="{{bgDots}}" hint-placeholder-val="{{true}}">
+    <div class="w-dots" aria-hidden="true" ref="{{setDots}}"><span class="w-dots-on"></span></div>
+  </sc-if>
+
+  <header style="position: relative; border-bottom: 1px solid #2B2924">
+    <div class="w-wrap w-top">
+      <a href="{{home}}" class="w-f" aria-label="{{homeAria}}" style="display: flex; align-items: center; gap: 3px; min-height: 44px; border-radius: 6px; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #EFECE5; text-decoration: none">
+        <span>rp</span>
+        <span style="padding: 0 6px 1px; border-radius: 6px; background: #4460F0; color: #FFFFFF">job</span>
+      </a>
+      <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+        <nav class="o-nv" aria-label="Główne">
+          <a href="Oferty.dc.html" class="w-f">Oferty</a>
+          <a href="Aplikacje.dc.html" class="w-f">Aplikacje</a>
+          <a href="ZakladkaWymagania.dc.html" class="w-f">Wymagania</a>
+          <a href="ZakladkaCV.dc.html" class="w-f" aria-current="page">CV</a>
+        </nav>
+      </sc-if>
+      <button type="button" class="w-acc w-f" aria-label="Konto: rafal@example.com" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; cursor: pointer">
+        <span class="w-acc-n w-mono" style="font-size: 12.5px; line-height: 1.4; color: #8C877D">rafal@example.com</span>
+        <span class="w-av" style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 34px; height: 34px; border: 1px solid #3A3731; border-radius: 50%; font-size: 13px; font-weight: 600; color: #EFECE5">R</span>
+      </button>
+    </div>
+  </header>
+
+  <main style="position: relative; flex: 1 0 auto">
+    <div class="w-wrap">
+
+      <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+      <ol class="a-steps" aria-label="Cztery kroki do pierwszych ofert" style="margin-top: 28px">
+        <li class="a-step done">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">01</span>
+          <span class="tt">Twoje CV</span>
+          <svg role="img" aria-label="gotowe" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+        <li class="a-step on" aria-current="step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">02</span>
+          <span class="tt">Analiza</span>
+          <span class="w-beacon" aria-hidden="true" style="margin-left: 3px"></span>
+        </li>
+        <li class="a-step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">03</span>
+          <span class="tt">Wymagania</span>
+        </li>
+        <li class="a-step">
+          <span class="a-sr2" aria-hidden="true"><span class="a-sf"></span></span>
+          <span class="w-mono" style="font-size: 12.5px; font-weight: 400">04</span>
+          <span class="tt">Oferty</span>
+        </li>
+      </ol>
+      </sc-if>
+
+      <section class="a-hero" style="display: flex; flex-direction: column; align-items: center; padding-top: {{heroPad}}; text-align: center">
+        <h1 class="a-h1">
+          <sc-if value="{{start}}" hint-placeholder-val="{{true}}"><span class="w-bl">Z CV wychodzi</span></sc-if>
+          <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+            <span class="s-lead {{pillCls}}" style="width: {{leadW}}">
+              <sc-if value="{{hasLeadOut}}" hint-placeholder-val="{{false}}"><span class="s-lead-out" aria-hidden="true" style="animation-name: {{leadOutAnim}}">{{leadPrev}}</span></sc-if>
+              <span class="s-lead-in" ref="{{setLead}}" style="animation-name: {{leadAnim}}">{{lead}}</span>
+            </span>
+          </sc-if>
+          <span class="w-bl" style="animation-delay: 110ms">
+            <span class="w-rt {{pillCls}}" style="width: {{pillW}}">
+              <span class="w-sr">{{role}}</span>
+              <span class="w-rout" aria-hidden="true"><sc-for list="{{outChars}}" as="c" hint-placeholder-count="0"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+              <span class="w-rin" aria-hidden="true" ref="{{setIn}}"><sc-for list="{{inChars}}" as="c" hint-placeholder-count="26"><span class="w-rc" style="animation-name: {{c.anim}}; animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></span>
+            </span>
+          </span>
+        </h1>
+        <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+        <p class="w-fade" style="margin: 20px 0 0; max-width: 560px; font-size: 16px; line-height: 1.55; color: #B5B0A6; text-wrap: balance; animation-delay: 380ms">Czytamy je regułami, bez AI. Każdy wynik ma swoje miejsce w CV, a wszystko poprawisz, zanim pójdziesz dalej.</p>
+        </sc-if>
+        <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+          <p class="w-fade a-lede c-st" style="margin: 20px 0 0; max-width: 560px; font-size: 16px; line-height: 1.55; color: #B5B0A6; animation-delay: 380ms">
+            <span class="r"><span style="display: block; text-wrap: balance">Z tym CV porównujemy każdą ofertę: stąd oceny i braki.</span><span style="display: block; text-wrap: balance">Czytamy je regułami, bez AI, i pokazujemy, skąd co wiemy.</span></span>
+            <span class="u"><span style="display: block; text-wrap: balance">Czytamy nowe CV tymi samymi regułami.</span><span style="display: block; text-wrap: balance">Poprzednie zostaje, dopóki nie zapiszesz nowego.</span></span>
+            <span class="n"><span style="display: block; text-wrap: balance">Porównaliśmy je z poprzednim, różnice są niżej.</span><span style="display: block; text-wrap: balance">Oceny ofert przeliczymy dopiero, gdy je zapiszesz.</span></span>
+          </p>
+        </sc-if>
+      </section>
+
+      <div class="a-work w-fade" style="margin-top: 44px; animation-delay: 480ms">
+
+        <aside class="a-sheet" aria-label="Twoje CV">
+          <span class="a-fold" aria-hidden="true"></span>
+          <div class="a-sin">
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <span class="w-mono" style="font-size: 11.5px; line-height: 12px; letter-spacing: 0.06em; color: #8C877D">CV</span>
+            <span class="w-mono" style="min-width: 0; font-size: 12px; line-height: 16px; color: #B5B0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{fileTxt}}</span>
+          </div>
+          <span style="position: relative; display: block; height: 1px; margin-top: 14px; background: #3A3731"><span class="a-bar" style="position: absolute; left: 0; top: -0.5px; height: 2px; width: {{pctW}}; border-radius: 1px; background: #F1EEE6; opacity: {{barOp}}"></span></span>
+          <ul aria-label="Co jest zaznaczone" style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 1.5; color: #8C877D">
+            <li><span class="mk t" style="margin: 0">technologie</span></li>
+            <li><span class="mk dt" style="margin: 0; border-radius: 0; padding: 0">daty</span></li>
+            <li><span class="mk l" style="margin: 0; border-radius: 0; padding: 0">języki i miasto</span></li>
+            <li><span class="mk q" style="margin: 0; border-radius: 0; padding: 0">do potwierdzenia</span></li>
+            <sc-if value="{{isNew}}" hint-placeholder-val="{{false}}"><li class="w-pop"><span class="mk t n" style="margin: 0">nowe w tym CV</span></li></sc-if>
+          </ul>
+
+          <div class="a-cv {{cvCls}}" style="margin-top: 18px; animation-name: {{cvAnim}}">
+            <sc-if value="{{scanning}}" hint-placeholder-val="{{false}}"><span class="a-beam" aria-hidden="true" style="top: {{beamTop}}"></span></sc-if>
+
+            <div style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: #EFECE5">Rafał P.</span>
+              <span style="font-size: 13.5px; font-weight: 600; color: #B5B0A6"><span class="{{titleCls}}">Senior</span> Fullstack Developer</span>
+              <span style="color: #8C877D"><span class="{{cityCls}}">Kraków</span>, Polska · GitHub · LinkedIn</span>
+            </div>
+
+            <sc-for list="{{paper}}" as="sec" hint-placeholder-count="4">
+              <div class="a-sech {{sec.cls}}" style="display: flex; align-items: center; gap: 10px; margin-top: 18px">
+                <span class="tx w-mono" style="font-size: 11px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: #8C877D">{{sec.title}}</span>
+                <span class="ln" aria-hidden="true" style="flex: 1 1 auto; height: 1px; background: #2B2924"></span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+                <sc-for list="{{sec.items}}" as="it" hint-placeholder-count="2">
+                  <div style="display: flex; flex-direction: column">
+                    <sc-if value="{{it.head}}" hint-placeholder-val="{{true}}">
+                      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+                        <span style="min-width: 0; font-size: 13px; font-weight: 600; color: #EFECE5"><span class="{{it.roleCls}}">{{it.role}}</span></span>
+                        <span class="w-mono" style="flex: none; font-size: 11.5px; white-space: nowrap"><span class="{{it.dateCls}}">{{it.dates}}</span></span>
+                      </div>
+                      <span style="color: #8C877D">{{it.company}}</span>
+                    </sc-if>
+                    <sc-for list="{{it.lines}}" as="ln" hint-placeholder-count="2">
+                      <div style="display: flex; gap: 7px">
+                        <sc-if value="{{ln.dot}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="flex: none; color: #57534A">•</span></sc-if>
+                        <span style="min-width: 0"><sc-for list="{{ln.toks}}" as="k" hint-placeholder-count="3"><span class="{{k.cls}}">{{k.t}}</span></sc-for></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          </div>
+        </aside>
+
+        <div style="display: flex; flex-direction: column; min-width: 0">
+
+          <section aria-label="Odczyt CV">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 44px">
+              <sc-if value="{{headBusy}}" hint-placeholder-val="{{false}}">
+                <h2 style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><span class="w-shiny">{{busyTxt}}</span></h2>
+                <span class="w-mono" role="status" style="font-size: 12.5px; color: #B5B0A6">{{pctTxt}}</span>
+              </sc-if>
+              <sc-if value="{{headDone}}" hint-placeholder-val="{{true}}">
+                <h2 class="w-pop" style="margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 6 9 17l-5-5"/></svg><span style="min-width: 0; overflow-wrap: anywhere">{{doneTxt}}</span></h2>
+                <span style="display: flex; align-items: center; gap: 4px">
+                  <button type="button" class="a-lnk w-f" aria-expanded="{{rulesOpen}}" onClick="{{toggleRules}}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">{{rulesBtn}}</button>
+                  <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+                  <button type="button" class="a-lnk w-f" onClick="{{replay}}" style="display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Powtórz</button>
+                  </sc-if>
+                </span>
+              </sc-if>
+            </div>
+            <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+              <p class="w-mono c-st" style="margin: 0; padding: 0 0 14px 23px; font-size: 12px; line-height: 1.5; color: #8C877D">
+                <span class="r">{{subRest}}</span>
+                <span class="u">{{subBusy}}</span>
+                <span class="n">{{subNew}}</span>
+              </p>
+            </sc-if>
+            <div class="a-fold2 {{rulesCls}}">
+              <div>
+                <ol style="list-style: none; margin: 0; padding: 0 0 8px">
+                  <sc-for list="{{rules}}" as="r" hint-placeholder-count="6">
+                    <li class="a-rule">
+                      <span class="w-mono" style="display: flex; align-items: center; height: 20px; font-size: 12.5px; color: {{r.nFg}}">
+                        <sc-if value="{{r.isDone}}" hint-placeholder-val="{{true}}"><svg class="w-pop" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></sc-if>
+                        <sc-if value="{{r.isNow}}" hint-placeholder-val="{{false}}"><span class="w-beacon" style="margin-left: 3px"></span></sc-if>
+                        <sc-if value="{{r.isTodo}}" hint-placeholder-val="{{false}}"><span>{{r.n}}</span></sc-if>
+                      </span>
+                      <span style="font-size: 15px; font-weight: 600; color: {{r.fg}}">{{r.label}}</span>
+                      <span class="dt2 w-mono" style="min-width: 0; font-size: 12.5px; line-height: 1.5; color: #B5B0A6">{{r.detail}}<sc-if value="{{r.isNow}}" hint-placeholder-val="{{false}}"><span class="a-cur" aria-hidden="true"></span></sc-if></span>
+                      <span class="tm w-mono" style="font-size: 12px; text-align: right; white-space: nowrap; color: #8C877D">{{r.time}}</span>
+                    </li>
+                  </sc-for>
+                </ol>
+              </div>
+            </div>
+          </section>
+
+          <sc-if value="{{showRes}}" hint-placeholder-val="{{true}}">
+          <div class="c-res {{resCls}}">
+
+            <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+              <div class="a-fold2 {{diffCls}}">
+                <div>
+                  <section aria-labelledby="a-h-diff" style="border-top: 1px solid #2B2924; padding: 22px 0 36px">
+                    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding-bottom: 14px">
+                      <h2 id="a-h-diff" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Co się zmieniło</h2>
+                      <span class="w-mono" style="font-size: 12.5px; color: #8C877D">względem CV z {{since}}</span>
+                    </div>
+                    <ul style="list-style: none; margin: 0; padding: 0; border-bottom: 1px solid #22201C">
+                      <sc-for list="{{diff}}" as="x" hint-placeholder-count="4">
+                        <li class="c-diff" onMouseEnter="{{x.over}}" onMouseLeave="{{x.out}}">
+                          <span class="w-mono" aria-hidden="true" style="font-size: 14px; color: {{x.fg}}">{{x.sign}}</span>
+                          <span style="font-size: 15px; font-weight: 600; color: #EFECE5">{{x.n}}</span>
+                          <span class="wh" style="min-width: 0; font-size: 14px; color: #B5B0A6">{{x.what}}</span>
+                          <span class="dt2 w-mono" style="font-size: 12px; text-align: right; color: #8C877D">{{x.det}}</span>
+                        </li>
+                      </sc-for>
+                    </ul>
+                    <p style="margin: 14px 0 0; max-width: 560px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">{{diffNote}}</p>
+                    <p class="w-mono" style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #8C877D">{{diffSame}}</p>
+                  </section>
+                </div>
+              </div>
+            </sc-if>
+
+            <section class="a-res" aria-labelledby="a-h-prof" style="border-top: 1px solid #2B2924; padding-top: 22px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px">
+                <h2 id="a-h-prof" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Profil z CV</h2>
+                <span class="w-mono" style="font-size: 12.5px; color: #8C877D">Rafał P.</span>
+              </div>
+              <dl style="margin: 0">
+                <div class="a-fact" onMouseEnter="{{hDates}}" onMouseLeave="{{hOut}}">
+                  <dt style="display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: #8C877D"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Doświadczenie</dt>
+                  <dd style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">{{yearsTxt}}</dd>
+                  <dd class="src w-mono" style="margin: 0; min-width: 0; text-align: right; font-size: 12px; color: #8C877D">od 09.2017 · 3 stanowiska</dd>
+                </div>
+                <div class="a-fact" onMouseEnter="{{hLevel}}" onMouseLeave="{{hOut}}">
+                  <dt style="display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: #8C877D"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16V11"/><path d="M12 16V7"/><path d="M17 16V4"/></svg>Poziom</dt>
+                  <dd style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Senior</dd>
+                  <dd class="src w-mono" style="margin: 0; min-width: 0; text-align: right; font-size: 12px; color: #8C877D">z tytułu CV · <span style="color: #7CCFA4">zgodne z datami</span></dd>
+                </div>
+                <div class="a-fact" onMouseEnter="{{hRoles}}" onMouseLeave="{{hOut}}">
+                  <dt style="display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: #8C877D"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Role</dt>
+                  <dd style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Fullstack · Frontend</dd>
+                  <dd class="src w-mono" style="margin: 0; min-width: 0; text-align: right; font-size: 12px; color: #8C877D">{{roleSrc}}</dd>
+                </div>
+                <div class="a-fact" onMouseEnter="{{hCity}}" onMouseLeave="{{hOut}}">
+                  <dt style="display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: #8C877D"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Miasto</dt>
+                  <dd style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Kraków</dd>
+                  <dd class="src w-mono" style="margin: 0; min-width: 0; text-align: right; font-size: 12px; color: #8C877D">z nagłówka CV</dd>
+                </div>
+                <div class="a-fact" onMouseEnter="{{hLang}}" onMouseLeave="{{hOut}}">
+                  <dt style="display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: #8C877D"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z"/></svg>Angielski</dt>
+                  <dd style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">C1</dd>
+                  <dd class="src w-mono" style="margin: 0; min-width: 0; text-align: right; font-size: 12px; color: #8C877D">polski ojczysty</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="a-res" aria-labelledby="a-h-tech" style="margin-top: 36px; border-top: 1px solid #2B2924; padding-top: 22px; animation-delay: 90ms">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px">
+                <h2 id="a-h-tech" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Technologie</h2>
+                <span class="w-mono" style="font-size: 12.5px; color: #8C877D">{{techStat}}</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-top: 6px; padding-bottom: 14px">
+                <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #B5B0A6">Zaznacz do 6, w których chcesz pracować. Od nich zacznie się wyszukiwanie.</p>
+                <span class="w-mono" aria-live="polite" style="font-size: 12.5px; color: #93A5FF">{{pickTxt}}</span>
+                </sc-if>
+                <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+                  <p style="margin: 0; max-width: 440px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Lata liczymy z dat przy stanowiskach. Z tą listą porównujemy wymagania każdej oferty.</p>
+                  <a href="ZakladkaWymagania.dc.html" class="a-lnk w-f" style="display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap">Zmień, w czym szukasz</a>
+                </sc-if>
+              </div>
+
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{skills}}" as="s" hint-placeholder-count="8">
+                  <li class="a-item" onMouseEnter="{{s.over}}" onMouseLeave="{{s.out}}">
+                    <div class="a-row">
+                      <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+                      <button type="button" class="a-tg w-f {{s.tgCls}}" aria-pressed="{{s.on}}" aria-label="{{s.tgAria}}" title="{{s.tgTitle}}" onClick="{{s.tog}}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+                      </sc-if>
+                      <button type="button" class="a-open w-f" aria-expanded="{{s.open}}" onClick="{{s.toggle}}">
+                        <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; min-width: 0">
+                          <span class="a-nm" style="font-size: 15px; font-weight: 600; color: {{s.fg}}">{{s.n}}</span>
+                          <sc-if value="{{s.past}}" hint-placeholder-val="{{false}}"><span class="w-mono" style="font-size: 11.5px; color: #8C877D">{{s.last}}</span></sc-if>
+                          <sc-if value="{{s.undated}}" hint-placeholder-val="{{false}}"><span class="w-mono" style="font-size: 11.5px; color: #8C877D">bez dat</span></sc-if>
+                          <sc-if value="{{s.seek}}" hint-placeholder-val="{{false}}"><span class="w-mono" style="font-size: 11.5px; color: #93A5FF">szukasz</span></sc-if>
+                          <sc-if value="{{s.fresh}}" hint-placeholder-val="{{false}}"><span class="w-mono" style="font-size: 11.5px; color: #7CCFA4">{{s.freshTxt}}</span></sc-if>
+                        </span>
+                        <span class="bar" aria-hidden="true" style="display: block; height: 4px; border-radius: 2px; background: #22201C; overflow: hidden"><span class="a-fill" style="display: block; height: 100%; width: {{s.w}}; border-radius: 2px; background: {{s.barBg}}; animation-delay: {{s.d}}"></span></span>
+                        <span style="font-size: 13.5px; font-weight: 600; text-align: right; white-space: nowrap; color: #B5B0A6">{{s.y}}</span>
+                        <svg class="a-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="justify-self: end"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                    </div>
+                    <div class="a-fold2 {{s.detCls}}">
+                      <div>
+                        <div style="display: flex; flex-direction: column; gap: 6px; padding: {{s.pad}}">
+                          <sc-for list="{{s.where}}" as="w" hint-placeholder-count="1">
+                            <div class="w-mono" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 12px; line-height: 1.5; color: #B5B0A6">
+                              <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 13px; font-weight: 600; color: #EFECE5">{{w.co}}</span>
+                              <span>{{w.dates}}</span>
+                              <span>{{w.len}}</span>
+                              <span style="color: {{w.howFg}}">{{w.how}}</span>
+                            </div>
+                          </sc-for>
+                          <span style="font-size: 12.5px; line-height: 1.5; color: #8C877D">{{s.note}}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                </sc-for>
+              </ul>
+              <button type="button" class="a-more w-f" aria-expanded="{{allOpen}}" onClick="{{toggleAll}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">{{allTxt}}</button>
+            </section>
+
+            <sc-if value="{{showGaps}}" hint-placeholder-val="{{false}}">
+              <section class="a-res" aria-labelledby="a-h-gap" style="margin-top: 36px; border-top: 1px solid #2B2924; padding-top: 22px; animation-delay: 140ms">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px">
+                  <h2 id="a-h-gap" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Czego najczęściej brakuje</h2>
+                  <span class="w-mono" style="font-size: 12.5px; color: #8C877D">w 82 Twoich ofertach</span>
+                </div>
+                <p style="margin: 6px 0 0; max-width: 560px; padding-bottom: 14px; font-size: 14px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Technologie, które oferty wymieniają, a Twoje CV nie. Jeśli którąś znasz, dopisz ją w CV: przestanie być brakiem we wszystkich tych ofertach naraz.</p>
+                <ul style="list-style: none; margin: 0; padding: 0; border-bottom: 1px solid #22201C">
+                  <sc-for list="{{gaps}}" as="g" hint-placeholder-count="6">
+                    <li class="c-gap">
+                      <span style="font-size: 15px; font-weight: 600; color: #EFECE5">{{g.n}}</span>
+                      <span class="bar" aria-hidden="true" style="display: block; height: 4px; border-radius: 2px; background: #22201C; overflow: hidden"><span class="a-fill" style="display: block; height: 100%; width: {{g.w}}; border-radius: 2px; background: #C98A52; animation-delay: {{g.d}}"></span></span>
+                      <span style="font-size: 13.5px; font-weight: 600; text-align: right; white-space: nowrap; color: #EFECE5">{{g.c}}</span>
+                      <span class="how w-mono" style="font-size: 12px; text-align: right; white-space: nowrap; color: #8C877D">{{g.how}}</span>
+                      <sc-if value="{{g.near}}" hint-placeholder-val="{{false}}"><span class="hint" style="font-size: 13px; line-height: 1.5; color: #B5B0A6">W CV masz <span style="font-weight: 600; color: #EFECE5">{{g.have}}</span>. Jeśli to znasz, wystarczy dopisać.</span></sc-if>
+                    </li>
+                  </sc-for>
+                </ul>
+                <p class="w-mono" style="margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #8C877D">Liczone z ofert, które przeszły Twoje wymagania. Zmienia się z każdym szukaniem.</p>
+              </section>
+            </sc-if>
+
+            <section class="a-res" aria-labelledby="a-h-chk" style="margin-top: 36px; border-top: 1px solid #2B2924; padding-top: 22px; animation-delay: 180ms">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px">
+                <h2 id="a-h-chk" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Do potwierdzenia</h2>
+                <span class="w-mono" style="font-size: 12.5px; color: #8C877D">1 pozycja</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #22201C" onMouseEnter="{{vueOver}}" onMouseLeave="{{vueOut}}">
+                <div style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0">
+                  <span style="font-size: 15px; font-weight: 600; color: #EFECE5">Vue.js</span>
+                  <span style="font-size: 13.5px; line-height: 1.5; color: #B5B0A6; text-wrap: pretty">Wspomniane raz, z dopiskiem „trochę”. Nie trafi do profilu, dopóki go nie włączysz.</span>
+                  <sc-if value="{{vueSaved}}" hint-placeholder-val="{{false}}"><span class="w-mono w-pop" style="font-size: 12px; line-height: 1.5; color: #7CCFA4">Zapisane. Oceny ofert liczą już Vue.js.</span></sc-if>
+                </div>
+                <button type="button" role="switch" class="a-swb w-f" aria-checked="{{vueOn}}" onClick="{{vueTog}}" style="flex: none; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer"><span>{{vueTxt}}</span><span class="a-sw" aria-hidden="true"><i></i></span></button>
+              </div>
+            </section>
+
+            <section class="a-res" aria-labelledby="a-h-more" style="margin-top: 36px; border-top: 1px solid #2B2924; padding-top: 22px; animation-delay: 260ms">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px">
+                <h2 id="a-h-more" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Poza technologiami</h2>
+                <span class="w-mono" style="font-size: 12.5px; color: #8C877D">nie wpływa na dopasowanie</span>
+              </div>
+              <ul style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14.5px; line-height: 1.5; color: #B5B0A6">
+                <li>Mentoring i szkolenia</li>
+                <li>Code review</li>
+                <li>Rekrutacje techniczne</li>
+                <li>Scrum / Agile</li>
+                <li>SaaS / platformy B2B</li>
+              </ul>
+            </section>
+
+            <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+              <section class="a-res" aria-labelledby="a-h-miss" style="margin-top: 36px; border-top: 1px solid #2B2924; padding-top: 22px; animation-delay: 340ms">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px">
+                  <h2 id="a-h-miss" style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: #EFECE5">Czegoś tu brakuje?</h2>
+                  <span class="w-mono" style="font-size: 12.5px; color: #8C877D">bez ręcznych poprawek</span>
+                </div>
+                <p style="margin: 12px 0 0; max-width: 560px; font-size: 14.5px; line-height: 1.55; color: #B5B0A6; text-wrap: pretty">Dopisz to w CV i wgraj je jeszcze raz. Czytamy tylko to, co przeczyta rekruter: czego nie ma w CV, tego nie ma też dla niego.</p>
+              </section>
+            </sc-if>
+
+          </div>
+          </sc-if>
+        </div>
+      </div>
+
+    </div>
+
+    <sc-if value="{{start}}" hint-placeholder-val="{{true}}">
+    <div class="a-foot" style="margin-top: 56px">
+      <div class="w-wrap f-wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px">
+        <a href="Main.dc.html" class="w-f f-bk" aria-label="Wgraj inne CV" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 8px; font-size: 14.5px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span class="tx">Wgraj inne CV</span></a>
+        <div class="f-r" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 24px; min-width: 0; margin-left: auto">
+          <span class="f-s" style="font-size: 13.5px; line-height: 1.5; color: #8C877D">Szukasz w: <span style="color: #EFECE5; font-weight: 600">{{pickNames}}</span></span>
+          <a href="Wymagania.dc.html" class="w-b1 w-f f-go" style="display: inline-flex; align-items: center; gap: 28px; box-sizing: border-box; height: 46px; padding: 0 14px 0 18px; border-radius: 10px; background: #F1EEE6; color: #15140F; font-size: 15px; font-weight: 600; text-decoration: none">Dalej: czego szukasz<svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{app}}" hint-placeholder-val="{{false}}">
+    <div class="a-foot c-afoot" style="margin-top: 56px">
+      <div class="w-wrap f-wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px">
+        <button type="button" class="o-sq c-un w-f" aria-label="Zostań przy poprzednim CV" onClick="{{keep}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <div class="c-st c-stl" aria-live="polite" style="flex: 1 1 300px; align-items: center">
+          <span class="r" style="display: flex; flex-direction: column; gap: 1px">
+            <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D">Masz nowszą wersję CV?</span>
+            <span style="font-size: 14px; line-height: 1.4; font-weight: 600; color: #EFECE5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Wgraj ją, a pokażemy, co się zmieniło</span>
+          </span>
+          <span class="u" style="display: flex; flex-direction: column; gap: 1px">
+            <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D">Nowy plik</span>
+            <span style="font-size: 14px; line-height: 1.4; font-weight: 600; color: #EFECE5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{file2}}</span>
+          </span>
+          <span class="n" style="display: flex; align-items: center; gap: 18px">
+            <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #93A5FF">Nowe CV, jeszcze nie zapisane</span>
+              <span style="font-size: 14px; line-height: 1.4; font-weight: 600; color: #EFECE5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{file2}}</span>
+            </span>
+            <button type="button" class="a-lnk w-f" onClick="{{keep}}" style="flex: none; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: #B5B0A6; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer">Zostań przy poprzednim</button>
+          </span>
+        </div>
+        <div class="c-st c-str" style="justify-items: stretch; align-items: center; margin-left: auto">
+          <button type="button" class="r o-act w-f" onClick="{{upload}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>Wgraj nowe CV</button>
+          <span class="u o-act c-busy" role="status"><span class="w-shiny">{{busyBtn}}</span></span>
+          <a href="SzukaniePonowne.dc.html" class="n w-b1 w-f f-go" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; box-sizing: border-box; height: 46px; padding: 0 14px 0 18px; border-radius: 10px; background: #F1EEE6; color: #15140F; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap"><span>Zapisz i przelicz oferty</span><svg class="w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+
+  <footer style="position: relative; border-top: 1px solid #2B2924">
+    <div class="w-wrap w-top w-foot">
+      <span style="display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="display: flex; align-items: center; gap: 3px; font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #8C877D">
+          <span>rp</span>
+          <span style="padding: 0 5px 1px; border: 1px solid #3A3731; border-radius: 5px">job</span>
+        </span>
+        <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">Prywatnie, na zaproszenie.</span>
+      </span>
+      <span class="w-mono" style="font-size: 12px; line-height: 1.5; color: #8C877D; white-space: nowrap">© 2026</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stan":{"editor":"enum","default":"auto","options":["auto","czytanie","wynik"],"section":"Analiza"},"tlo":{"editor":"enum","default":"kropki i zorza","options":["kropki i zorza","same kropki","bez tła"],"section":"Tło"},"$preview":{"width":1440,"height":1769}}'>
+// 'start': step 02 of the first run. 'app': the tab "CV" of the app, once the first search was made (a copy of this file with only this word changed)
+const MODE = 'start';
+// How the tab's copies on the canvas open: 'rest' the CV on file, 'read' a new one being read (held half-way), 'new' a new one read and waiting to be saved
+const START_PHASE = 'rest';
+const APP = MODE === 'app';
+// The file on record, the newer one the tab's sample puts in its place, and the least time its upload is shown
+const FILE = { name: 'CV_Rafal_2026.pdf', since: '8 listopada', pages: '2 strony' };
+const FILE2 = { name: 'CV_Rafal_2026_v2.pdf', pages: '2 strony' };
+const UP_MS = 1500;
+// A proposal shown on a board of its own: technologies the 82 matched offers name and the CV lacks. Counted from the real offers:
+// name, offers that name it, of them as a requirement, what in the CV is close to it
+const SHOW_GAPS = false;
+const GAPS = [['REST API', 35, 34, 'Node.js, NestJS i FastAPI'], ['Java', 31, 28, ''], ['Kubernetes', 21, 15, ''], ['SQL', 19, 15, 'PostgreSQL'], ['Spring', 18, 16, ''], ['Angular', 16, 12, '']];
+// What the saved search asks for: tinted in the CV and marked on the list
+const SEARCHED = { React: true, TypeScript: true };
+// The sample CV of the project's tests, as the analyser reads it (rpjob.services.cv.analyze)
+const FINAL = 'Senior Fullstack Developer';
+const CYCLE = ['Frontend Developer', 'DevOps Engineer', 'Data Engineer', 'QA Engineer', 'Backend Developer', 'Cloud Architect', 'Mobile Developer', 'Security Analyst'];
+const STAGGER = 18;
+const RULES = [
+  { label: 'Czytam plik', detail: '2 strony, 833 znaki tekstu', ms: 700 },
+  { label: 'Dzielę na sekcje', detail: 'Doświadczenie, Umiejętności, Języki, Edukacja', ms: 800 },
+  { label: 'Szukam technologii', detail: '21 nazw ze słownika, z aliasami (np. „TS” to TypeScript)', ms: 1100 },
+  { label: 'Liczę lata z dat', detail: '3 stanowiska od 09.2017, lata dla każdej technologii', ms: 900 },
+  { label: 'Ustalam poziom', detail: '9 lat i „Senior” w tytule: poziom Senior', ms: 600 },
+  { label: 'Języki i miasto', detail: 'angielski C1, polski ojczysty · Kraków', ms: 600 }
+];
+const TOTAL = RULES.reduce(function (a, r) { return a + r.ms; }, 0);
+const START = 900;
+// The page: {technology}, [language], <date>, ?to confirm?
+const PAPER = [
+  { title: 'Doświadczenie', items: [
+    { role: 'Senior Fullstack Developer', company: 'Acme Software', dates: '03.2022 – obecnie', dot: true, lines: [
+      'Rozwój platformy SaaS w {React} i {TypeScript}, backend w {Node.js} ({NestJS}) i {PostgreSQL}.',
+      'Wdrożenia na {AWS} (Lambda, S3), {Docker}, {CI/CD} w GitHub Actions.',
+      'Mentoring trzech osób, code review, prowadzenie rekrutacji technicznych.'] },
+    { role: 'Fullstack Developer', company: 'Brightlab', dates: '06.2019 – 02.2022', dot: true, lines: [
+      'Aplikacje w {React} i {Redux}, API w {Python} ({FastAPI}).',
+      'Testy w {Jest} i {Playwright}, praca w zespole Scrum.'] },
+    { role: 'Frontend Developer', company: 'Webmakers', dates: '09.2017 – 05.2019', dot: true, lines: [
+      'Strony i sklepy w {JavaScript}, {HTML} i {CSS}, trochę ?Vue.js?.'] }] },
+  { title: 'Umiejętności', items: [{ lines: ['{TypeScript}, {React}, {Next.js}, {Node.js}, {JavaScript}, {Python}, {PostgreSQL}, {Docker}, {AWS}, {Git}, {Linux}, {Tailwind}'] }] },
+  { title: 'Języki', items: [{ lines: ['[angielski C1], [polski ojczysty]'] }] },
+  { title: 'Edukacja', items: [{ lines: ['Informatyka, inżynier · AGH Kraków <2013 – 2017>'] }] }
+];
+const JOBS = {
+  A: ['Acme Software', '03.2022 – obecnie', '4 lata 9 mies.'],
+  B: ['Brightlab', '06.2019 – 02.2022', '2 lata 9 mies.'],
+  W: ['Webmakers', '09.2017 – 05.2019', '1 rok 9 mies.']
+};
+// name, months, years as text, used now, where (job + how), listed in Umiejętności, last year
+const SKILLS = [
+  ['React', 90, '7 lat', true, [['A', ''], ['B', '']], true, ''],
+  ['TypeScript', 57, '4 lata', true, [['A', '']], true, ''],
+  ['Node.js', 57, '4 lata', true, [['A', '']], true, ''],
+  ['NestJS', 57, '4 lata', true, [['A', '']], false, ''],
+  ['PostgreSQL', 57, '4 lata', true, [['A', '']], true, ''],
+  ['AWS', 57, '4 lata', true, [['A', '']], true, ''],
+  ['Docker', 57, '4 lata', true, [['A', '']], true, ''],
+  ['CI/CD', 57, '4 lata', true, [['A', '']], false, ''],
+  ['JavaScript', 111, '9 lat', true, [['A', 'React'], ['B', 'React'], ['W', '']], true, ''],
+  ['HTML', 111, '9 lat', true, [['A', 'React'], ['B', 'React'], ['W', '']], false, ''],
+  ['CSS', 111, '9 lat', true, [['A', 'React'], ['B', 'React'], ['W', '']], false, ''],
+  ['Redux', 33, '2 lata', false, [['B', '']], false, '2022'],
+  ['Python', 33, '2 lata', false, [['B', '']], true, '2022'],
+  ['FastAPI', 33, '2 lata', false, [['B', '']], false, '2022'],
+  ['Jest', 33, '2 lata', false, [['B', '']], false, '2022'],
+  ['Playwright', 33, '2 lata', false, [['B', '']], false, '2022'],
+  ['Next.js', 0, '–', false, [], true, ''],
+  ['Git', 0, '–', false, [], true, ''],
+  ['Linux', 0, '–', false, [], true, ''],
+  ['Tailwind', 0, '–', false, [], true, '']
+];
+const MAX_MONTHS = 111;
+// The newer CV of the tab's sample: one more line at the current job, two more names and one fewer among the skills
+const RULES2 = RULES.map(function (r, i) {
+  return Object.assign({}, r, i === 0 ? { detail: '2 strony, 891 znaków tekstu' } : i === 2 ? { detail: '22 nazwy ze słownika, z aliasami (np. „TS” to TypeScript)' } : {});
+});
+const PAPER2 = PAPER.map(function (sec) {
+  if (sec.title === 'Umiejętności') return { title: sec.title, items: [{ lines: ['{TypeScript}, {React}, {Next.js}, {Node.js}, {GraphQL}, {JavaScript}, {Python}, {PostgreSQL}, {Docker}, {Kubernetes}, {AWS}, {Git}, {Linux}'] }] };
+  if (sec.title !== 'Doświadczenie') return sec;
+  return { title: sec.title, items: sec.items.map(function (it, i) {
+    return i ? it : Object.assign({}, it, { lines: [it.lines[0], 'Migracja frontu do {Next.js}, API w {GraphQL}.'].concat(it.lines.slice(1)) });
+  }) };
+});
+const SKILLS2 = SKILLS.slice(0, 2).concat([
+  ['Next.js', 57, '4 lata', true, [['A', '']], true, ''],
+  ['GraphQL', 57, '4 lata', true, [['A', '']], true, '']
+], SKILLS.slice(2).filter(function (s) { return s[0] !== 'Next.js' && s[0] !== 'Tailwind'; }), [['Kubernetes', 0, '–', false, [], true, '']]);
+// New in that CV (marked green in its text and on the list), and the one that only gained its years
+const FRESH = { GraphQL: 'nowa', Kubernetes: 'nowa', 'Next.js': 'teraz z latami' };
+const DIFF = [
+  ['+', 'GraphQL', 'nowa technologia', '4 lata · Acme Software', '#7CCFA4'],
+  ['+', 'Kubernetes', 'nowa technologia', 'bez dat · tylko w Umiejętnościach', '#7CCFA4'],
+  ['↑', 'Next.js', 'teraz z latami', 'było bez dat · jest 4 lata', '#C9B8FF'],
+  ['−', 'Tailwind', 'nie ma jej już w CV', 'wypada z profilu', '#F0A35E']
+];
+const SHOWN = 8;
+const MAX_FOCUS = 6;
+
+function letters(text, anim) {
+  let n = 0;
+  return Array.from(text).map(function (ch) {
+    return { ch: ch, anim: anim, d: (ch === ' ' ? 0 : n++ * STAGGER) + 'ms' };
+  });
+}
+// A line of the page as pieces: plain text and the marked finds
+function pieces(line) {
+  const out = [];
+  const re = /\{([^}]+)\}|\[([^\]]+)\]|<([^>]+)>|\?([^?]+)\?/g;
+  let last = 0, m;
+  while ((m = re.exec(line))) {
+    if (m.index > last) out.push({ t: line.slice(last, m.index), kind: '' });
+    out.push(m[1] ? { t: m[1], kind: 'tech' } : m[2] ? { t: m[2], kind: 'lang' } : m[3] ? { t: m[3], kind: 'date' } : { t: m[4], kind: 'ask' });
+    last = re.lastIndex;
+  }
+  if (last < line.length) out.push({ t: line.slice(last), kind: '' });
+  return out;
+}
+function ease(t) { return 1 - Math.pow(1 - t, 3); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, done: false, doneAt: 0, now: 0, role: APP ? FINAL : CYCLE[0], prev: '', seq: 0, w: 0, live: false, picks: { React: true, TypeScript: true }, open: null, all: false, vue: false, hover: null, rules: false,
+      phase: START_PHASE, up: 0, ran: false, swap: 0, lead: APP && START_PHASE !== 'rest' ? 'Z nowego CV wychodzi' : 'Z CV wychodzi', leadPrev: '', leadSeq: 0, lw: 0 };
+    this.setLead = (el) => { this.leadEl = el; };
+    // The tab: a newer CV takes the place of the one on file. Its upload is shown for a set least time, then it is read like the first one was
+    this.upload = () => {
+      if (this.state.phase !== 'rest') return;
+      clearInterval(this.upClock);
+      const t0 = Date.now();
+      this.setState({ phase: 'up', up: 0, rules: false, all: false, open: null, hover: null });
+      this.toTop();
+      this.upClock = setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / UP_MS);
+        if (k < 1) { this.setState({ up: Math.round(ease(k) * 100) }); return; }
+        clearInterval(this.upClock);
+        this.setState((s) => ({ phase: 'read', up: 100, ran: true, swap: s.swap + 1 }));
+        this.run(350);
+      }, 45);
+    };
+    this.keep = () => {
+      clearInterval(this.clock); clearInterval(this.spin); clearInterval(this.upClock);
+      this.setState((s) => ({ phase: 'rest', rules: false, all: false, open: null, hover: null, swap: s.swap + 1, done: true }));
+      this.toTop();
+    };
+    this.wide = 0;
+    this.setIn = (el) => { this.inEl = el; };
+    this.setDots = (el) => { this.dotsEl = el; };
+    this.replay = () => this.run();
+    this.toggleRules = () => this.setState({ rules: !this.state.rules });
+    this.toggleAll = () => this.setState({ all: !this.state.all });
+    this.vueTog = () => this.setState({ vue: !this.state.vue });
+    this.vueOver = () => this.setState({ hover: 'Vue.js' });
+    this.vueOut = () => this.setState({ hover: null });
+    this.hDates = () => this.setState({ hover: '@dates' });
+    this.hLevel = () => this.setState({ hover: '@level' });
+    this.hRoles = () => this.setState({ hover: '@roles' });
+    this.hCity = () => this.setState({ hover: '@city' });
+    this.hLang = () => this.setState({ hover: '@lang' });
+    this.bgMove = (e) => {
+      this.bgAt = [e.clientX, e.clientY];
+      if (this.bgRaf) return;
+      this.bgRaf = requestAnimationFrame(() => {
+        this.bgRaf = 0;
+        const el = this.dotsEl;
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (this.bgAt[0] - box.left) + 'px');
+        el.style.setProperty('--my', (this.bgAt[1] - box.top) + 'px');
+        el.style.setProperty('--on', '1');
+      });
+    };
+    this.bgLeave = () => { if (this.dotsEl) this.dotsEl.style.setProperty('--on', '0'); };
+  }
+  componentDidMount() {
+    this.fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fit());
+    if (typeof ResizeObserver !== 'undefined' && this.inEl) {
+      this.ro = new ResizeObserver(() => this.fit());
+      this.ro.observe(this.inEl);
+      if (this.leadEl) this.ro.observe(this.leadEl);
+    }
+    // The tab opens on what is already known; only a new CV sets the reading going
+    if (!APP) this.run();
+  }
+  componentDidUpdate() {
+    this.fit();
+    if (this.nowLead && this.nowLead !== this.state.lead) this.setState((s) => ({ leadPrev: s.lead, lead: this.nowLead, leadSeq: s.leadSeq + 1 }));
+  }
+  toTop() {
+    if (typeof window === 'undefined') return;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  }
+  componentWillUnmount() {
+    clearInterval(this.clock); clearInterval(this.spin); clearInterval(this.upClock);
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.bgRaf);
+    if (this.ro) this.ro.disconnect();
+  }
+  fit() {
+    if (!this.inEl) return;
+    const w = this.inEl.offsetWidth + 1, lw = this.leadEl ? this.leadEl.offsetWidth + 1 : 0;
+    if (w !== this.state.w || (lw && lw !== this.state.lw)) this.setState({ w: w, lw: lw || this.state.lw });
+    if (!this.state.live && !this.raf) {
+      this.raf = requestAnimationFrame(() => { this.raf = requestAnimationFrame(() => this.setState({ live: true })); });
+    }
+  }
+  say(role) { this.setState((s) => (s.role === role ? null : { prev: s.role, role: role, seq: s.seq + 1 })); }
+  // The showing of the reading: a clock over the six rules; meanwhile the pill tries roles, then lands on the CV's own
+  run(wait) {
+    clearInterval(this.clock); clearInterval(this.spin);
+    this.wide = 0;
+    const start = Date.now() + (wait == null ? START : wait);
+    let k = 0;
+    this.setState({ t: 0, done: false, doneAt: 0, now: 0, rules: false });
+    this.say(CYCLE[0]);
+    this.spin = setInterval(() => { k += 1; this.say(CYCLE[k % CYCLE.length]); }, 660);
+    this.clock = setInterval(() => {
+      const now = Date.now();
+      const t = Math.max(0, now - start);
+      if (!this.state.done && t >= TOTAL) {
+        clearInterval(this.spin);
+        this.say(FINAL);
+        this.setState(Object.assign({ t: TOTAL, done: true, doneAt: now, now: now }, APP ? { phase: 'new' } : {}));
+      } else if (!this.state.done) this.setState({ t: t });
+      else {
+        this.setState({ now: now });
+        if (now - this.state.doneAt > 1200) clearInterval(this.clock);
+      }
+    }, 45);
+  }
+  renderVals() {
+    const self = this, st = this.state;
+    const stan = this.props.stan;
+    // The tab's phases: the CV on file, a new one being sent, being read, read. From 'read' on the new CV is the one on the sheet
+    const phase = APP ? st.phase : '', two = phase === 'read' || phase === 'new';
+    const frozen = APP ? phase === 'read' && START_PHASE === 'read' : stan === 'czytanie';
+    const instant = APP ? phase === 'rest' || phase === 'up' || (phase === 'new' && !st.ran) : stan === 'wynik';
+    const fresh = phase === 'new';
+    const RL = two ? RULES2 : RULES, PP = two ? PAPER2 : PAPER, SK = fresh ? SKILLS2 : SKILLS, picks = APP ? SEARCHED : st.picks;
+    this.nowLead = APP ? (two ? 'Z nowego CV wychodzi' : 'Z CV wychodzi') : '';
+    const t = frozen ? 2780 : instant ? TOTAL : st.t;
+    const done = instant || (!frozen && st.done);
+    const since = instant || APP ? 99999 : done ? st.now - st.doneAt : 0;
+    let acc = 0, step = RULES.length, into = 0;
+    for (let i = 0; i < RULES.length; i++) {
+      if (t < acc + RULES[i].ms) { step = i; into = t - acc; break; }
+      acc += RULES[i].ms;
+    }
+    const secOn = done || step >= 1, techOn = done || step >= 2, dateOn = done || step >= 3, langOn = done || step >= 5, levelOn = done || step >= 4;
+    const pct = Math.round(Math.min(1, t / TOTAL) * 100);
+    const hover = st.hover;
+
+    const role = instant ? FINAL : frozen ? CYCLE[3] : st.role;
+    const odd = st.seq % 2 === 1;
+    const still = instant || frozen || !st.prev;
+    // While roles change the pill keeps the widest it has shown, so the line does not jump; the last one fits exactly
+    if (!done) this.wide = Math.max(this.wide, st.w); else this.wide = 0;
+    const pillW = st.w ? Math.max(st.w, this.wide) + 'px' : 'auto';
+
+    const markCls = function (p) {
+      if (p.kind === 'tech') {
+        const picked = !!picks[p.t];
+        return 'mk' + (techOn ? ' t' + (picked ? ' p' : '') + (fresh && FRESH[p.t] === 'nowa' ? ' n' : '') : '') + (hover ? (hover === p.t ? ' hl' : ' dim') : '');
+      }
+      if (p.kind === 'ask') return 'mk' + (techOn ? (st.vue ? ' t' : ' q') : '') + (hover ? (hover === p.t ? ' hl' : ' dim') : '');
+      if (p.kind === 'lang') return 'mk' + (langOn ? ' l' : '') + (hover === '@lang' ? ' hl' : '');
+      if (p.kind === 'date') return 'mk' + (dateOn ? ' dt' : '');
+      return '';
+    };
+    const paper = PP.map(function (sec) {
+      return { title: sec.title, cls: secOn ? 'on' : '', items: sec.items.map(function (it) {
+        return { head: !!it.role, role: it.role || '', company: it.company || '', dates: it.dates || '', dateCls: 'mk' + (dateOn ? ' dt' : '') + (hover === '@dates' ? ' hl' : ''), roleCls: hover === '@roles' ? 'mk hl' : 'mk',
+          lines: it.lines.map(function (l) { return { dot: !!it.dot, toks: pieces(l).map(function (p) { return { t: p.t, cls: markCls(p) }; }) }; }) };
+      }) };
+    });
+
+    const rules = RL.map(function (r, i) {
+      const isDone = done || i < step, isNow = !done && i === step;
+      return { n: '0' + (i + 1), label: r.label, isDone: isDone, isNow: isNow, isTodo: !isDone && !isNow,
+        detail: isNow ? r.detail.slice(0, Math.floor(into / 13)) : isDone ? r.detail : '',
+        fg: isDone || isNow ? '#EFECE5' : '#8C877D', nFg: '#8C877D',
+        time: isDone ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : '' };
+    });
+
+    const count = Object.keys(st.picks).length;
+    const full = count >= MAX_FOCUS;
+    const list = st.all ? SK : SK.slice(0, SHOWN);
+    const skills = list.map(function (s, i) {
+      const n = s[0], on = !!picks[n], off = !APP && !on && full, open = st.open === n, dated = s[1] > 0;
+      const where = s[4].map(function (w) {
+        const job = JOBS[w[0]];
+        return { co: job[0], dates: job[1], len: job[2], how: w[1] ? 'przez ' + w[1] : 'wprost', howFg: w[1] ? '#8C877D' : '#7CCFA4' };
+      });
+      const listed = s[5] ? 'Jest też w sekcji Umiejętności' : 'Nie ma w sekcji Umiejętności';
+      return {
+        n: n, on: on, open: open, past: dated && !s[3], last: 'do ' + s[6], undated: !dated, y: s[2],
+        seek: APP && on, fresh: fresh && !!FRESH[n], freshTxt: FRESH[n] || '', pad: APP ? '0 0 14px' : '0 0 14px 40px',
+        fg: on ? '#FFFFFF' : '#EFECE5',
+        tgCls: (on ? 'on' : '') + (off ? ' off' : ''),
+        tgAria: on ? 'Nie szukam w ' + n : 'Szukam pracy w ' + n,
+        tgTitle: off ? 'Masz już ' + MAX_FOCUS + ': odznacz którąś, żeby wybrać tę' : '',
+        w: dated ? Math.max(4, Math.round(s[1] / MAX_MONTHS * 100)) + '%' : '0%',
+        barBg: on ? '#4460F0' : '#57534A',
+        d: Math.min(i, 12) * 40 + 'ms',
+        detCls: open ? '' : 'shut',
+        where: where,
+        note: dated ? listed + (s[3] ? ' · używasz teraz' : ' · ostatnio w ' + s[6]) : 'Bez dat: jest w sekcji Umiejętności, ale przy żadnym stanowisku. Trafi do profilu bez lat.',
+        tog: function () {
+          const m = Object.assign({}, self.state.picks);
+          if (m[n]) delete m[n]; else if (Object.keys(m).length < MAX_FOCUS) m[n] = true;
+          self.setState({ picks: m });
+        },
+        toggle: function () { self.setState({ open: self.state.open === n ? null : n }); },
+        over: function () { if (self.state.hover !== n) self.setState({ hover: n }); },
+        out: function () { self.setState({ hover: null }); }
+      };
+    });
+    const years = Math.max(1, Math.round(9 * ease(Math.min(1, since / 800))));
+    const tlo = this.props.tlo || 'kropki i zorza';
+    const sending = phase === 'up', busy = sending || !done, dated = SK.filter(function (s) { return s[1] > 0; }).length, found = SK.length + 1;
+    if (busy) this.lastBusy = sending ? 'Wgrywam… ' + st.up + '%' : 'Czytam CV… ' + pct + '%';
+    return {
+      rootCls: APP ? 'app ' + (busy ? 'ph-busy' : phase === 'new' ? 'ph-new' : 'ph-rest') : '',
+      app: APP, start: !APP, isNew: fresh, home: APP ? 'Oferty.dc.html' : 'Main.dc.html', homeAria: APP ? 'rpjob, lista ofert' : 'rpjob, strona główna', heroPad: APP ? '56px' : '44px',
+      lead: st.lead, leadPrev: st.leadPrev, hasLeadOut: !!st.leadPrev, leadAnim: st.leadSeq % 2 ? 'wBlurB' : 'wBlur', leadOutAnim: st.leadSeq % 2 ? 'sLeadB' : 'sLeadA',
+      setLead: this.setLead, leadW: st.lw ? st.lw + 'px' : 'auto',
+      fileTxt: sending ? FILE2.name + ' · wgrywam' : (two ? FILE2.name + ' · ' + FILE2.pages : FILE.name + ' · ' + FILE.pages),
+      file1: FILE.name, file2: FILE2.name, since: FILE.since,
+      cvCls: sending ? 'up' : '', cvAnim: !st.swap ? 'none' : st.swap % 2 ? 'aSwapA' : 'aSwapB',
+      headBusy: busy, headDone: !busy, busyTxt: APP ? (sending ? 'Wgrywam nowe CV' : 'Czytam nowe CV') : 'Czytam CV',
+      doneTxt: APP ? (two ? FILE2.name : FILE.name) : 'Przeczytane w 4,7 s',
+      subRest: 'W aplikacji od ' + FILE.since + ' · ' + FILE.pages + ' · przeczytane w 4,7 s', subBusy: FILE2.name + ' · ' + FILE2.pages, subNew: FILE2.pages + ' · przeczytane w 4,7 s',
+      showRes: APP || done, resCls: APP && busy ? 'dim' : '', diffCls: phase === 'new' ? '' : 'shut',
+      diff: DIFF.map(function (x) { return { sign: x[0], n: x[1], what: x[2], det: x[3], fg: x[4], over: function () { if (self.state.hover !== x[1]) self.setState({ hover: x[1] }); }, out: function () { self.setState({ hover: null }); } }; }),
+      diffNote: 'GraphQL albo Kubernetes wymienia 24 z 82 Twoich ofert. Przestaną w nich być brakiem, gdy zapiszesz to CV.',
+      diffSame: 'Bez zmian: poziom Senior, 9 lat doświadczenia, role, Kraków, języki.',
+      roleSrc: APP ? 'z tytułów stanowisk' : 'trafią do wyszukiwania',
+      techStat: found + ' ' + (found % 10 >= 2 && found % 10 <= 4 ? 'znalezione' : 'znalezionych') + ' · ' + dated + ' z latami · ' + (SK.length - dated) + ' bez dat',
+      showGaps: APP && SHOW_GAPS && phase === 'rest',
+      gaps: GAPS.map(function (g, i) {
+        const nice = g[1] - g[2];
+        return { n: g[0], c: g[1] + ' ofert', w: Math.round(g[1] / 82 * 100) + '%', d: i * 60 + 'ms', near: !!g[3], have: g[3],
+          how: 'wymagana w ' + g[2] + (nice ? ' · atut w ' + nice : '') };
+      }),
+      vueSaved: APP && st.vue, upload: this.upload, keep: this.keep, busyBtn: this.lastBusy || '',
+      bgAurora: tlo === 'kropki i zorza', bgDots: tlo !== 'bez tła', setDots: this.setDots, bgMove: this.bgMove, bgLeave: this.bgLeave,
+      role: role,
+      inChars: letters(role, still ? 'none' : odd ? 'wInB' : 'wInA'),
+      outChars: still ? [] : letters(st.prev, odd ? 'wOutB' : 'wOutA'),
+      setIn: this.setIn, pillW: pillW, pillCls: st.live ? 'live' : '',
+      scanning: !done, reading: !done, done: done,
+      pctTxt: (sending ? st.up : pct) + '%', pctW: (sending ? st.up : pct) + '%', barOp: busy ? '1' : '0', beamTop: 'calc(' + pct + '% - 72px)',
+      titleCls: 'mk' + (levelOn ? ' dt' : '') + (hover === '@level' ? ' hl' : ''), cityCls: 'mk' + (langOn ? ' l' : '') + (hover === '@city' ? ' hl' : ''),
+      hDates: this.hDates, hLevel: this.hLevel, hRoles: this.hRoles, hCity: this.hCity, hLang: this.hLang, hOut: this.vueOut,
+      paper: paper, rules: rules,
+      rulesOpen: st.rules, rulesCls: !done || st.rules ? '' : 'shut', rulesBtn: st.rules ? 'Ukryj reguły' : 'Pokaż 6 reguł',
+      toggleRules: this.toggleRules, replay: this.replay,
+      yearsTxt: years + (years === 1 ? ' rok' : years < 5 ? ' lata' : ' lat'),
+      skills: skills,
+      pickTxt: count + ' z ' + MAX_FOCUS,
+      pickNames: count ? SKILLS.filter(function (s) { return st.picks[s[0]]; }).map(function (s) { return s[0]; }).join(', ') : 'jeszcze nic',
+      allOpen: st.all, allTxt: st.all ? 'Pokaż mniej' : 'Pokaż wszystkie (' + SK.length + ')', toggleAll: this.toggleAll,
+      vueOn: st.vue, vueTxt: st.vue ? 'W profilu · 1 rok' : 'Dodaj · 1 rok', vueTog: this.vueTog, vueOver: this.vueOver, vueOut: this.vueOut
+    };
+  }
+}
+</script>
+</body>
+</html>
