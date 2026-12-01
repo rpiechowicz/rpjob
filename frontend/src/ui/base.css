@@ -313,3 +313,31 @@ html{scrollbar-color:#3A3731 transparent}
   .page.app .a-foot .f-wrap{position:relative}
   .page.app .a-foot .f-wrap::before{content:"";position:absolute;left:var(--pl);right:32px;top:0;height:1px;background:#2B2924}
 }
+
+/* The head over a list (offers, applications): the tabs, one underline gliding under the one picked (ui/Tabs.tsx) */
+.o-head .o-bar{display:flex;align-items:stretch;justify-content:space-between;gap:16px;border-bottom:1px solid #2B2924}
+.o-tabs{position:relative;display:flex;gap:26px;min-width:0}
+.o-tabs button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0;border:0;border-radius:4px;background:transparent;color:#8C877D;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s}
+.o-tabs button:hover{color:#EFECE5}
+.o-tabs button .k{padding:0 6px;border-radius:5px;background:transparent;font-size:12px;font-weight:400;color:#8C877D;transition:color .2s,background .25s}
+.o-tabs button[aria-pressed="true"]{color:#FFFFFF}
+.o-tabs button[aria-pressed="true"] .k{background:rgba(68,96,240,.26);color:#D2D9FF}
+/* One underline for all the tabs: it glides to the one picked, and stretches a little on the way */
+.o-tabs .ind{position:absolute;left:0;bottom:-1px;height:2px;border-radius:1px;background:#6F86FF;pointer-events:none}
+.o-tabs .ind.live{transition:transform .42s cubic-bezier(.3,1.25,.4,1),width .32s cubic-bezier(.22,1,.36,1)}
+@media (max-width:640px){
+  .o-head .o-bar{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:0 12px}
+  .o-tabs{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .o-tabs .ind.live{transition:none}
+}
+/* Quiet ways on, at the right of a list's head: an icon, a word on wider screens */
+.o-tools{display:flex;align-items:center;gap:6px;align-self:center}
+.o-tool{display:inline-flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;padding:0 10px;border:1px solid #2B2924;border-radius:9px;color:#B5B0A6;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.o-tool svg{flex:none;color:#93A5FF}
+.o-tool:hover{border-color:#57534A;background:#1B1A17;color:#FFFFFF}
+@media (max-width:640px){
+  .o-tools{margin:0 0 8px auto}
+  .o-tool.ic > span{display:none}
+}

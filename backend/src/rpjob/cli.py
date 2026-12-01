@@ -37,14 +37,25 @@ def fetch(
 
 
 @app.command()
-def details(max_details: int | None = typer.Option(None, "--max", help="At most this many")) -> None:
+def details(
+    max_details: int | None = typer.Option(None, "--max", help="At most this many in one round"),
+    source: str | None = typer.Option(None, help="Only this portal; every one when left out"),
+    until_done: bool = typer.Option(False, help="Round after round (each as big as a run takes) until none is left to read"),
+) -> None:
     """Fetch the detail pages that are missing or stale."""
     from rpjob.services.ingest import fetch_details
     from rpjob.sources import SOURCES
 
+    if source is not None and source not in SOURCES:
+        raise typer.BadParameter(f"no such portal; there are: {', '.join(SOURCES)}")
     with get_sessionmaker()() as s:
-        for key in SOURCES:
-            typer.echo(f"{key}: {fetch_details(s, max_details=max_details, source=key)}")
+        for key in [source] if source else list(SOURCES):
+            while True:
+                got = fetch_details(s, max_details=max_details, source=key)
+                typer.echo(f"{key}: {got}")
+                # A round that read nothing ends it: none is left, or every page failed
+                if not until_done or not got["details"]:
+                    break
 
 
 @app.command()

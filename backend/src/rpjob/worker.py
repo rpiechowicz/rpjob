@@ -15,6 +15,7 @@ from rpjob.api.system import last_fetch_hour
 from rpjob.config import get_settings
 from rpjob.db import get_sessionmaker
 from rpjob.services.ingest import close_cut_off_runs, due_sources, run_all
+from rpjob.services.notify import notify_new
 
 log = logging.getLogger(__name__)
 
@@ -26,8 +27,15 @@ _one_fetch = threading.Lock()
 
 def _fetch(only: list[str] | None) -> None:
     with get_sessionmaker()() as s:
-        for run in run_all(s, only):
+        runs = run_all(s, only)
+        for run in runs:
             log.info("fetch %s %s: %s", run.source, run.status, run.stats)
+        # Whoever wants it hears what the fetch brought; a mail that fails stops nothing
+        if any(run.status == "ok" for run in runs):
+            try:
+                log.info("notify: %d mails about new offers", notify_new(s))
+            except Exception:
+                log.exception("notify failed")
 
 
 def fetch_job(only: list[str] | None = None) -> None:

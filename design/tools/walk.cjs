@@ -229,7 +229,9 @@ function makeCvs() {
   ok(at() === "/aplikacje", "on to the applications", at());
   ok((await text("h1")).includes("W toku masz 1 aplikację"), "one application under way", await text("h1"));
   ok((await text(".a-sheet")).includes(picked), "its sheet is the offer the CV went to", (await text(".a-sheet")).slice(0, 120));
-  ok(/1 od \d+ \p{L}+ · 1 w toku/u.test(await text(".list-head")), "the list counts from today", (await text(".list-head")).slice(0, 80));
+  // The tabs count the one under way; the export names since when (in its hint)
+  const exportHint = (await p.locator(".list-head .o-tool[download]").getAttribute("title")) || "";
+  ok(/W toku\s*1/.test(await text(".list-head")) && /1 od \d+ \p{L}+/u.test(exportHint), "the list counts from today", `${(await text(".list-head")).slice(0, 60)} | ${exportHint}`);
   await shot("w8-applications");
 
   // 12. A stage reached stays after a reload: it is the server's

@@ -75,6 +75,8 @@ class Search(TimestampMixin, Base):
     searched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     #: When the list of offers was last opened: what came since is "new" on the next visit
     last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: When the last mail about new offers went (services.notify): the next one tells what came since
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class UserOffer(TimestampMixin, Base):

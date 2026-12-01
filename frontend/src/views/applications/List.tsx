@@ -1,6 +1,8 @@
-import { apiUrl } from "@/server";
 import { Fragment } from "react";
 import { Link } from "react-router";
+
+import { apiUrl } from "@/server";
+import { Tabs } from "@/ui/Tabs";
 
 import { dayLong, num, plural } from "@/ui/format";
 import { Arrow, PATHS } from "@/ui/Shell";
@@ -49,38 +51,26 @@ function Rows({ apps, list, tab, sel, listSeq, mark, rowsRef, rowRef, onPick, on
   let last = "";
   return (
     <>
-      <div className="list-head">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, minHeight: 44 }}>
-        <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
-          <span className="w-mono" style={{ flex: "none", fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>WYSŁANE CV</span>
-          <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {`${apps.length} od ${dayLong(firstDay)} · ${openN} w toku`}
-          </span>
-        </span>
-        <span style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 20 }}>
-          {apps.length ? (
-            <a href={apiUrl("/applications/export.csv")} download className="w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", color: "#B5B0A6" }}>
-              Eksport CSV
+      {/* The same head as over the offers (the owner, 2026-12-01: the old segments were the last of the first design): the
+          tabs with the gliding line, and at the right the export and the way back to the offers */}
+      <div className="list-head o-head">
+        <div className="o-bar">
+          <Tabs label="Które aplikacje pokazać" tab={tab} onTab={onTab} items={tabs} />
+          <div className="o-tools">
+            <a href={apiUrl("/applications/export.csv")} download className="o-tool ic w-f" title={`Wszystkie aplikacje jako arkusz: ${apps.length} od ${dayLong(firstDay)}`}>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" />
+              </svg>
+              <span>CSV</span>
             </a>
-          ) : null}
-          <Link to={PATHS.offers} className="w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
-            Szukaj kolejnych
-          </Link>
-        </span>
-      </div>
-      <div className="o-bar" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", padding: "12px 0 14px", borderTop: "1px solid #2B2924" }}>
-        <div className="q-seg" role="group" aria-label="Które aplikacje pokazać">
-          {tabs.map(([id, name, n]) => (
-            <button key={id} type="button" className="w-f" aria-pressed={tab === id} onClick={() => onTab(id)}>
-              <span>{name}</span>
-              <span className="k w-mono">{n}</span>
-            </button>
-          ))}
+            <Link to={PATHS.offers} className="o-tool w-f">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3" />
+              </svg>
+              Szukaj kolejnych
+            </Link>
+          </div>
         </div>
-        <span className="w-mono o-sortl" style={{ fontSize: 12, color: "#8C877D" }}>
-          {tab === "closed" ? "ostatnio zamknięte na górze" : "najpierw to, co pilne"}
-        </span>
-      </div>
       </div>
 
       <ol className="o-rows" ref={rowsRef}>

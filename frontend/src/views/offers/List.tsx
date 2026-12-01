@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { Tabs } from "@/ui/Tabs";
 
 import { plural } from "@/ui/format";
 
@@ -191,7 +193,7 @@ export function List(p: Props) {
           title (Wants.tsx). */}
       <div className="list-head o-head">
         <div className="o-bar">
-          <Tabs tab={p.tab} onTab={p.onTab} counts={TABS.map(([id]) => listOf(id, p.sort, back, marks).length)} />
+          <Tabs label="Które oferty pokazać" tab={p.tab} onTab={p.onTab} items={TABS.map(([id, name]) => [id, name, listOf(id, p.sort, back, marks).length])} />
           <Order sort={p.sort} onSort={p.onSort} />
         </div>
       </div>
@@ -222,35 +224,6 @@ export function List(p: Props) {
         </button>
       </div>
     </section>
-  );
-}
-
-/** Which offers to show. One underline glides from the tab you were on to the one you pick (the owner: "zmień animację przełączania") */
-function Tabs({ tab, onTab, counts }: { tab: Tab; onTab: (t: Tab) => void; counts: number[] }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [line, setLine] = useState<{ x: number; w: number; on: boolean }>({ x: 0, w: 0, on: false });
-  const at = TABS.findIndex(([id]) => id === tab);
-  const measure = () => {
-    const el = box.current?.querySelectorAll("button")[at];
-    if (!el) return;
-    setLine((l) => (l.x === el.offsetLeft && l.w === el.offsetWidth ? l : { x: el.offsetLeft, w: el.offsetWidth, on: l.w > 0 }));
-  };
-  // After every render: a count that changes its width moves the line too
-  useLayoutEffect(measure);
-  useEffect(() => {
-    void document.fonts?.ready.then(measure);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <div className="o-tabs" role="group" aria-label="Które oferty pokazać" ref={box}>
-      {TABS.map(([id, name], i) => (
-        <button key={id} type="button" className="w-f" aria-pressed={tab === id} onClick={() => onTab(id)}>
-          <span>{name}</span>
-          <span className="k w-mono">{counts[i]}</span>
-        </button>
-      ))}
-      <span className={`ind${line.on ? " live" : ""}`} aria-hidden="true" style={{ transform: `translateX(${line.x}px)`, width: line.w }} />
-    </div>
   );
 }
 

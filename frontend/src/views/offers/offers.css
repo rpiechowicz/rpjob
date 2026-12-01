@@ -180,16 +180,6 @@
 @media (prefers-reduced-motion:reduce){
   .o-wantp{transition:none}
 }
-.o-bar{display:flex;align-items:stretch;justify-content:space-between;gap:16px;border-bottom:1px solid #2B2924}
-.o-tabs{position:relative;display:flex;gap:26px;min-width:0}
-.o-tabs button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0;border:0;border-radius:4px;background:transparent;color:#8C877D;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .2s}
-.o-tabs button:hover{color:#EFECE5}
-.o-tabs button .k{padding:0 6px;border-radius:5px;background:transparent;font-size:12px;font-weight:400;color:#8C877D;transition:color .2s,background .25s}
-.o-tabs button[aria-pressed="true"]{color:#FFFFFF}
-.o-tabs button[aria-pressed="true"] .k{background:rgba(68,96,240,.26);color:#D2D9FF}
-/* One underline for all the tabs: it glides to the one picked, and stretches a little on the way */
-.o-tabs .ind{position:absolute;left:0;bottom:-1px;height:2px;border-radius:1px;background:#6F86FF;pointer-events:none}
-.o-tabs .ind.live{transition:transform .42s cubic-bezier(.3,1.25,.4,1),width .32s cubic-bezier(.22,1,.36,1)}
 .o-sort{position:relative;align-self:center}
 .o-sortb{display:inline-flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;padding:0 9px 0 11px;border:1px solid #2B2924;border-radius:9px;background:transparent;color:#8C877D;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s}
 .o-sortb b{font-weight:600;color:#EFECE5}
@@ -204,13 +194,11 @@
 .o-sortm button[aria-checked="true"]{color:#FFFFFF}
 .o-sortm button[aria-checked="true"] svg{opacity:1}
 @media (max-width:640px){
-  .o-head .o-bar{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:0 12px}
-  .o-tabs{gap:16px}
   .o-sort{margin:0 0 8px auto}
   .o-sortb > span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .o-tabs .ind.live,.o-sortm,.o-sortb svg{transition:none}
+  .o-sortm,.o-sortb svg{transition:none}
 }
 .page.app.fit .o-head + .o-rows .o-grp.first{padding-top:14px}
 .o-about{position:relative;max-height:6.4em;margin-top:10px;overflow:hidden;font-size:13px;line-height:1.6;color:#B5B0A6;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
@@ -301,4 +289,15 @@
 }
 @media (prefers-reduced-motion:reduce){
   .v-offers .o-row .st{animation:none}
+}
+
+/* One column: the requirements open in the page's flow, under the button, and push the list down instead of covering its tabs */
+@media (max-width:940px){
+  .o-want{align-self:stretch;display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:12px auto 0}
+  .o-wantp,.o-want.open .o-wantp{position:static;width:100%;margin-top:0;transform:none;box-shadow:none;transition:none;display:none}
+  .o-want.open .o-wantp{display:block;margin-top:10px;opacity:1;visibility:visible;animation:oWantIn .22s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes oWantIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .o-want.open .o-wantp{animation:none}
 }
