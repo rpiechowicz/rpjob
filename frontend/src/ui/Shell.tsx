@@ -37,7 +37,7 @@ type PageProps = {
 };
 
 /**
- * The page every view sits in: the background (dots that turn cobalt near the pointer, a quiet aurora), the header, the footer.
+ * The page every view sits in: the background (dots that turn cobalt near the pointer, a quiet aurora) and the header.
  * A view renders its <main> content as children; anything that must cover the page (a dialog) can be a child too.
  */
 export function Page({ mode, className, fit = mode === "app", children }: PageProps) {
@@ -98,19 +98,6 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
       </header>
 
       {children}
-
-      <footer style={{ position: "relative", borderTop: "1px solid #2B2924" }}>
-        <div className="w-wrap w-top w-foot">
-          <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <span aria-hidden="true" className="logo logo-quiet">
-              <span>rp</span>
-              <span className="logo-job">job</span>
-            </span>
-            <span className="w-mono foot-note">Prywatnie, na zaproszenie.</span>
-          </span>
-          <span className="w-mono foot-note">© 2026</span>
-        </div>
-      </footer>
     </div>
   );
 }

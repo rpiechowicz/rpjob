@@ -4,6 +4,9 @@ The boards in `design/boards/*.dc.html` are the spec. The owner accepted them on
 same markup structure, same texts (Polish, with diacritics), same sizes, colours, states and, above all, the same motion.
 Do not redesign, simplify, "improve" or leave states out.
 
+One thing the boards draw that the app does not have: the page footer (the mark, "Prywatnie, na zaproszenie.", the year).
+The owner took it out of the app; do not bring it back from a board.
+
 ## How a board is written
 One file = `<helmet><style>` (CSS), a template (`{{holes}}`, `<sc-if value>`, `<sc-for list as>`, `onClick="{{fn}}"`, `ref="{{fn}}"`)
 and a logic class (`class Component extends DCLogic`, React-like: `state`, `setState`, `componentDidMount/Update`, `renderVals()` returns the holes).

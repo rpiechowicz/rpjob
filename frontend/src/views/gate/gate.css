@@ -12,8 +12,8 @@
 @keyframes wDrop{from{transform:translateY(-50px)}to{transform:none}}
 @keyframes wGrad{from{background-position:0% 50%}to{background-position:300% 50%}}
 
-/* The footer of the shared page has no margin and no entrance of its own; on this board it has both */
-.page.gate > footer{margin-top:72px;animation:wUp .7s cubic-bezier(.22,1,.36,1) 1100ms both}
+/* The page has no footer: what the board kept between the notes and it stays below them */
+.page.gate > main{padding-bottom:72px}
 
 /* The sheet: every state keeps one skeleton: caption, title, one line of detail, a rule, the action at the foot */
 .w-stage{display:grid;grid-template-columns:minmax(0,280px) 272px minmax(0,280px);grid-template-areas:"nl sw nr";justify-content:center;align-items:start;column-gap:40px;row-gap:28px}
@@ -75,7 +75,7 @@
   .w-hero{padding-top:44px!important}
   .w-lede{margin-top:20px!important;font-size:16.5px!important}
   .w-stage{margin-top:36px!important}
-  .page.gate > footer{margin-top:56px}
+  .page.gate > main{padding-bottom:56px}
 }
 @media (max-width:560px){
   .w-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"sw" "nl" "nr"}
@@ -89,7 +89,6 @@
   .w-sw .w-shiny{color:#B5B0A6}
   .w-star{display:none}
   .w-grad{animation:none}
-  .page.gate > footer{animation:none}
 }
 
 /* The pass: the sheet as a form. A solid outline that wakes when you are in a field; one step leaves as the next comes */
