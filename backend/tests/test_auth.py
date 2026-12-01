@@ -4,6 +4,7 @@ The app's rows are read through the `db` session, which keeps what it has loaded
 changed a row, ask for its columns again (or `db.refresh(row)`) rather than trusting the object.
 """
 
+import asyncio
 import logging
 import re
 import threading
@@ -20,6 +21,7 @@ from sqlalchemy import func, select, update
 from starlette.requests import Request
 from typer.testing import CliRunner
 
+from rpjob.api import cv
 from rpjob.api.auth import PUBLIC_PATHS, client_of, current_user
 from rpjob.config import Settings, get_settings
 from rpjob.db import get_sessionmaker
@@ -133,6 +135,48 @@ def test_writes_only_from_the_apps_own_pages(as_user):
     assert client.get("/api/auth/me").status_code == 200
     # The other address the app is opened at locally (cors_origins) is its own page too
     assert client.post("/api/auth/logout", headers={"Origin": "http://127.0.0.1:5173"}).status_code == 204
+
+
+def _post_cv(size: int, *, declared: bool) -> tuple[int, int]:
+    """A file of this size posted to /api/cv by nobody signed in, handed over piece by piece as a
+    server does: the answer's status, and how many bytes the API took before it answered."""
+    body = (b'--b\r\nContent-Disposition: form-data; name="file"; filename="cv.pdf"\r\nContent-Type: application/pdf\r\n\r\n'
+            + b"x" * size + b"\r\n--b--\r\n")
+    pieces = [body[at:at + 65536] for at in range(0, len(body), 65536)]
+    headers = [(b"origin", ORIGIN["Origin"].encode()), (b"content-type", b"multipart/form-data; boundary=b")]
+    if declared:
+        headers.append((b"content-length", str(len(body)).encode()))
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+             "path": "/api/cv", "raw_path": b"/api/cv", "root_path": "", "query_string": b"", "headers": headers,
+             "client": ("127.0.0.1", 50000), "server": ("127.0.0.1", 8000)}
+    taken, sent = 0, []
+
+    async def receive() -> dict:
+        nonlocal taken
+        if not pieces:
+            return {"type": "http.disconnect"}
+        piece = pieces.pop(0)
+        taken += len(piece)
+        return {"type": "http.request", "body": piece, "more_body": bool(pieces)}
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+
+    asyncio.run(app(scope, receive, send))
+    return next(message["status"] for message in sent if message["type"] == "http.response.start"), taken
+
+
+def test_a_request_longer_than_a_cv_is_refused_before_it_is_read():
+    # No database: the refusal comes before anything asks who is there. Without it the whole
+    # upload was taken (and put on the disk) before the route could say 401 or 413
+    huge = 4 * cv.MAX_BYTES
+    assert _post_cv(huge, declared=True) == (413, 0)
+    status, taken = _post_cv(huge, declared=False)  # no length given (chunked): counted as it comes
+    assert status == 413 and taken <= cv.MAX_BODY + 65536
+    # A CV of the full size, in its form wrapping, still reaches the route (which wants a session)
+    for declared in (True, False):
+        status, taken = _post_cv(cv.MAX_BYTES, declared=declared)
+        assert status == 401 and cv.MAX_BYTES < taken <= cv.MAX_BODY
 
 
 def test_every_answer_carries_the_safety_headers(client):

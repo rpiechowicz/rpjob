@@ -7,8 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from rpjob import __version__
-from rpjob.api import api_router, dev
-from rpjob.api.auth import OriginCheck, SecurityHeaders
+from rpjob.api import api_router, cv, dev
+from rpjob.api.auth import BodyLimit, OriginCheck, SecurityHeaders
 from rpjob.config import get_settings
 from rpjob.services.accounts import server_secret
 
@@ -40,6 +40,9 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
+    # A CV is the longest thing the app takes: nothing longer is read, signed in or not. Innermost,
+    # so its refusal goes out with the same headers as any other answer
+    app.add_middleware(BodyLimit, max_bytes=cv.MAX_BODY, detail=cv.TOO_BIG)
     # The offers of a search are a long answer of repeating text
     app.add_middleware(GZipMiddleware, minimum_size=2000)
     app.add_middleware(
