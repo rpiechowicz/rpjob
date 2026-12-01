@@ -422,3 +422,17 @@ html{scrollbar-color:#3A3731 transparent}
 /* ...and it is not drawn at all: the mark and the account show only in the app (the owner, 2026-12-01: "usuń to jeszcze,
    pokazuj dopiero przy ofertach") */
 .rail.bare{display:none}
+/* The gate and Welcome fit the window too (the owner, 2026-12-01: "wszędzie dopracuj 100vh"). Under 1360 px there is no room
+   for the steps at the side, and they do not go under the sheet either, where nobody sees them; a low window sets the title
+   smaller and the spaces tighter */
+@media (min-width:941px) and (max-width:1359px){
+  .page.w-welcome .w-steps{display:none}
+  .page.w-welcome > main{padding-bottom:24px}
+}
+@media (min-width:941px) and (max-height:800px){
+  .page.gate > main,.page.w-welcome > main{padding-bottom:20px}
+  .page.gate .w-hero,.page.w-welcome .w-hero{padding-top:22px!important}
+  .page.gate .w-h1,.page.w-welcome .w-h1{font-size:52px}
+  .page.gate .w-lede,.page.w-welcome .w-lede{margin-top:16px!important}
+  .page.gate .w-stage,.page.w-welcome .w-stage{margin-top:24px!important}
+}

@@ -153,3 +153,10 @@
   .searching .s-ping{display:none}
   .searching .s-fill,.searching .s-row::before,.searching .s-fold,.searching .s-sumf,.searching .s-res > div,.searching .s-cta,.searching .s-cta > span > *,.searching .s-swap > *,.searching .s-again,.searching .s-sum > *{transition:none}
 }
+/* The whole run fits the window (the owner, 2026-12-01: "tu to samo, wszędzie dopracuj 100vh"): the field takes the height the
+   column has left and keeps its circle, the sheet scrolls inside if it must */
+@media (min-width:941px) and (min-height:680px){
+  .page.fit.searching .a-work > .s-col{overflow:hidden}
+  .page.fit.searching .s-stage{flex:1 1 0;min-height:0;width:auto;max-width:100%;height:auto;align-self:center}
+  .page.fit.searching .s-bar,.page.fit.searching .s-fold{flex:none}
+}

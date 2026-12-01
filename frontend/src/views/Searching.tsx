@@ -166,7 +166,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
   const pct = `${m.pct}%`;
 
   return (
-    <Page mode={mode} fit={false} className={`searching ${done ? "is-done" : "is-busy"}`}>
+    <Page mode={mode} fit className={`searching ${done ? "is-done" : "is-busy"}`}>
       <main>
         <div className="w-wrap">
           {app ? null : <StepsBar at={4} />}
