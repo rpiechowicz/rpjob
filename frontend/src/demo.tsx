@@ -42,7 +42,8 @@ async function openSample(fresh: boolean): Promise<void> {
   SAVED_BEFORE.forEach((i) => {
     if (old[i]) marks.saved[old[i].id] = true;
   });
-  const applications = sampleApplications();
+  // The sample's CVs went to the best matches of the search: adverts the server has, whichever they are
+  const applications = sampleApplications(getOffers());
   // An advert a CV went to was opened, and says so on its row
   applications.forEach((a) => {
     marks.seen[Number(a.id)] = true;

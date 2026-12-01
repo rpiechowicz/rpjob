@@ -1,6 +1,5 @@
 import "@/ui/base.css";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
@@ -19,10 +18,6 @@ const Offers = lazy(() => import("@/views/Offers"));
 const Applications = lazy(() => import("@/views/Applications"));
 // The sample account, for looking at the app without walking the first run. Not in a production build
 const Demo = import.meta.env.DEV ? lazy(() => import("@/demo")) : null;
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
-});
 
 /** What a place needs before it opens: someone signed in, their CV, their saved search, or a search that has run */
 type Need = "account" | "cv" | "search" | "ready";
@@ -48,30 +43,28 @@ const root = createRoot(document.getElementById("root")!);
 // No StrictMode: its double mounting in development leaves motion components (React Bits) half-initialised.
 // Production mounts once anyway.
 const app = (
-  <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
-      <Suspense fallback={null}>
-        <Routes>
-          {/* The door: sign in with a code from the mail, or open an invitation */}
-          <Route path={PATHS.gate} element={<Gate entry="login" />} />
-          <Route path="/zaproszenie/:token" element={<Gate entry="invite" />} />
-          {/* The first run: CV, analysis, requirements, the search */}
-          <Route path={PATHS.welcome} element={<Guard need="account"><Welcome /></Guard>} />
-          <Route path={PATHS.analysis} element={<Guard need="cv"><Analysis mode="start" /></Guard>} />
-          <Route path={PATHS.requirements} element={<Guard need="cv"><Requirements mode="start" /></Guard>} />
-          <Route path={PATHS.search} element={<Guard need="search"><Searching mode="start" /></Guard>} />
-          {/* The app: the offers are its home; the tabs are the same views in their other mode */}
-          <Route path={PATHS.offers} element={<Guard need="ready"><Offers /></Guard>} />
-          <Route path={PATHS.applications} element={<Guard need="ready"><Applications /></Guard>} />
-          <Route path={PATHS.myRequirements} element={<Guard need="ready"><Requirements mode="app" /></Guard>} />
-          <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
-          <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
-          {Demo ? <Route path="/demo" element={<Demo />} /> : null}
-          <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
-  </QueryClientProvider>
+  <BrowserRouter>
+    <Suspense fallback={null}>
+      <Routes>
+        {/* The door: sign in with a code from the mail, or open an invitation */}
+        <Route path={PATHS.gate} element={<Gate entry="login" />} />
+        <Route path="/zaproszenie/:token" element={<Gate entry="invite" />} />
+        {/* The first run: CV, analysis, requirements, the search */}
+        <Route path={PATHS.welcome} element={<Guard need="account"><Welcome /></Guard>} />
+        <Route path={PATHS.analysis} element={<Guard need="cv"><Analysis mode="start" /></Guard>} />
+        <Route path={PATHS.requirements} element={<Guard need="cv"><Requirements mode="start" /></Guard>} />
+        <Route path={PATHS.search} element={<Guard need="search"><Searching mode="start" /></Guard>} />
+        {/* The app: the offers are its home; the tabs are the same views in their other mode */}
+        <Route path={PATHS.offers} element={<Guard need="ready"><Offers /></Guard>} />
+        <Route path={PATHS.applications} element={<Guard need="ready"><Applications /></Guard>} />
+        <Route path={PATHS.myRequirements} element={<Guard need="ready"><Requirements mode="app" /></Guard>} />
+        <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
+        <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
+        {Demo ? <Route path="/demo" element={<Demo />} /> : null}
+        <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
+      </Routes>
+    </Suspense>
+  </BrowserRouter>
 );
 
 /**

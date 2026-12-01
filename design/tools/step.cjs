@@ -1,9 +1,8 @@
 // After nine "next" presses the open row must be inside the list column's window. usage: node step.cjs <port> <route> [presses]
 // The sample account is opened first (/demo), as the app's places need one.
-const path = require("path");
-const { chromium } = require(path.join(process.env.LOCALAPPDATA, "npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core", "index.js"));
+const { chromium, chrome } = require("./env.cjs");
 (async () => {
-  const b = await chromium.launch({ executablePath: path.join(process.env.LOCALAPPDATA, "ms-playwright/chromium-1248/chrome-win64/chrome.exe") });
+  const b = await chromium.launch({ executablePath: chrome });
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const base = "http://localhost:" + process.argv[2];
   await p.goto(base + "/demo"); await p.waitForURL((u) => u.pathname !== "/demo", { timeout: 30000 }); await p.waitForTimeout(600);

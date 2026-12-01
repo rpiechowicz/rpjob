@@ -6,14 +6,11 @@
 const path = require("path");
 const fs = require("fs");
 const { execFileSync } = require("child_process");
-const PW = path.join(process.env.LOCALAPPDATA, "npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core");
-const CH = path.join(process.env.LOCALAPPDATA, "ms-playwright/chromium-1248/chrome-win64/chrome.exe");
-const { chromium } = require(path.join(PW, "index.js"));
+const { chromium, chrome, BACKEND, venv } = require("./env.cjs");
 
 const [port, out, apiPort = "8010"] = process.argv.slice(2);
 const base = "http://localhost:" + port;
 const api = "http://127.0.0.1:" + apiPort + "/api";
-const BACKEND = path.join(__dirname, "../../backend");
 const CODE = "424242";
 let failed = 0;
 const ok = (cond, what, got) => {
@@ -21,7 +18,7 @@ const ok = (cond, what, got) => {
   console.log((cond ? "PASS  " : "FAIL  ") + what + (cond || got === undefined ? "" : "   → got: " + JSON.stringify(got)));
 };
 const flat = (s) => (s || "").replace(/[ \s]+/g, " ").trim();
-const rpjob = (...args) => execFileSync(path.join(BACKEND, ".venv/Scripts/rpjob.exe"), args, { cwd: BACKEND, encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8", NO_COLOR: "1" } });
+const rpjob = (...args) => execFileSync(venv("rpjob"), args, { cwd: BACKEND, encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8", NO_COLOR: "1" } });
 const dev = (route, body) => fetch(api + "/dev/" + route, { method: "POST", headers: { "Content-Type": "application/json", Origin: base }, body: JSON.stringify(body) });
 
 // The CVs the person uploads: the boards' sample as a Word file, and a newer one that has learnt GraphQL
@@ -38,7 +35,7 @@ function makeCvs() {
     "        doc.add_paragraph(line)",
     "    doc.save(str(Path(sys.argv[1]) / name))",
   ].join("\n");
-  execFileSync(path.join(BACKEND, ".venv/Scripts/python.exe"), ["-c", py, path.resolve(out)], { cwd: BACKEND });
+  execFileSync(venv("python"), ["-c", py, path.resolve(out)], { cwd: BACKEND });
 }
 
 (async () => {
@@ -54,7 +51,7 @@ function makeCvs() {
   await dev("unlimit", {});
   rpjob("user-add", mail);
 
-  const b = await chromium.launch({ executablePath: CH });
+  const b = await chromium.launch({ executablePath: chrome });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   // Nothing leaves the machine: the adverts' addresses are not opened
   await ctx.route(/nofluffjobs\.com/, (r) => r.abort());

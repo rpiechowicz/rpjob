@@ -34,7 +34,8 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
   anything (`load()` in `main.tsx`), so every view opens at once and no view has a state of waiting. A change goes through
   `update(patch)`: seen here right away, sent to the server behind it, one write after another (`settled()` waits for them).
   A view reaches the account only through its own `data.ts`.
-- Nothing is the boards' sample any more, except the applications of the sample account (`sampleApplications`, for /demo).
+- Nothing is the boards' sample any more, except what happened in the applications of the sample account
+  (`sampleApplications`, for /demo): the adverts they went to are the best matches the server has.
   The small dictionaries (roles, levels, cities, languages) are the app's own, as on the board; the technology names come
   from the server, the ones adverts name most often first.
 - `src/main.tsx` guards the routes: nobody signed in → the gate; no CV → Welcome; requirements not searched yet → the step
@@ -56,12 +57,13 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
   invitation). It needs the API running with `DEV_LOGIN_CODE=424242` and `DEV_TOOLS=true` (the repo's `.env`); it makes
   its own accounts at example.com and takes them away again. Run it after touching `account.ts`, a `data.ts`, the routes
   or the API. `design/tools/shoot.cjs` and `step.cjs` open the sample account first.
-- The backend: `cd backend && .venv/Scripts/python -m pytest tests -q` (needs the Postgres of `docker compose up -d db`).
+- The backend: `cd backend && .venv/Scripts/python -m pytest tests -q` (`.venv/bin/python` outside Windows; needs the Postgres of `docker compose up -d db`).
 - Types: `cd frontend && npx tsc -b --noEmit` (other views are being built at the same time: only errors in your files are yours).
 - The running view: `cd frontend && npx vite --port <your port> --strictPort` and open your route.
-- Screenshots (no Chrome on this machine; use the bundled Chromium through playwright-core):
-  `PW="$LOCALAPPDATA/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core"`, `CH="$LOCALAPPDATA/ms-playwright/chromium-1248/chrome-win64/chrome.exe"`,
-  then a small node script: `const { chromium } = require(PW + "/index.js"); const b = await chromium.launch({ executablePath: CH });` …
-- The board itself, for side-by-side comparison: `node design/boards/render.cjs "$PW" "$CH" design/boards/<Board>.dc.html <out dir> t_fold t_phone`
+- Screenshots: the tools in `design/tools` find Playwright and a browser themselves (`env.cjs`: an installed `playwright`,
+  else the copy on the owner's Windows machine; `PLAYWRIGHT_DIR` and `CHROME_PATH` name others). A script of your own:
+  `const { chromium, chrome } = require("./design/tools/env.cjs"); const b = await chromium.launch({ executablePath: chrome });` …
+- The board itself, for side-by-side comparison (`$PW` = the folder of playwright-core, `$CH` = the browser's program):
+  `node design/boards/render.cjs "$PW" "$CH" design/boards/<Board>.dc.html <out dir> t_fold t_phone`
   (`t_fold` = 1440×900 screenshot, `t_phone` = 390-wide strip, `t_tall` = tall desktop; read the PNGs with the Read tool).
 - Compare at 1440 and at 390 wide, in every state the board has, and walk the interactions. Fix differences before reporting.
