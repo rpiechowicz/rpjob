@@ -215,11 +215,10 @@ html{scrollbar-color:#3A3731 transparent}
     .page.app .w-wrap{padding-left:86px}
   }
   /* The title sits in the header's middle, between the mark and the account; what the view said under it is gone */
-  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:150px;right:150px;top:-72px;height:72px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:center;pointer-events:none}
+  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:150px;right:150px;top:-54px;height:54px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:center;pointer-events:none}
   .page.app > main > .w-wrap > .a-hero > p{display:none!important}
-  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;font-size:30px;line-height:1.15;letter-spacing:-0.035em;white-space:nowrap}
-  .page.app > main > .w-wrap > .a-work{margin-top:6px!important}
-  .page.app .w-top{min-height:72px}
+  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;font-size:19px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;white-space:nowrap}
+  .page.app > main > .w-wrap > .a-work{margin-top:14px!important}
 }
 @media (max-width:940px){
   /* One column: the rail lies down under the header as a row of tabs, each with its name */
@@ -277,4 +276,25 @@ html{scrollbar-color:#3A3731 transparent}
 /* The glow keeps to the header: the work area now starts right under it, and its opaque parts would show as boxes in the light */
 @media (min-width:941px){
   .page.app .w-aur{height:300px;opacity:.6}
+}
+
+/* The header as a bar (the owner, 2026-12-01, of the title set large in a bare strip: "to mi dalej nie siedzi, zrób to lepiej,
+   ładniej, masz dowolność"). It is made of what the rail is made of: one floating bar as wide as the work area, the mark at its
+   left end, the account at its right, and between them the view's title at the size of a toolbar's, its count in the pill. */
+@media (min-width:941px){
+  .page.app > header{padding-top:14px}
+  .page.app .w-top{position:relative;min-height:54px}
+  .page.app .w-top::before{content:"";position:absolute;inset:0 32px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.03)}
+  .page.app .w-top > *{position:relative}
+  .page.app .w-top .logo{margin-left:18px;font-size:18px}
+  .page.app .w-top .account{margin-right:10px}
+  .page.app .w-top .account .w-av{width:32px;height:32px;background:#1F1E1A}
+  /* The title's words step back, its pill carries the number */
+  .page.app > main > .w-wrap > .a-hero .a-h1{color:#B5B0A6}
+  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rt{padding:.16em .5em;border-radius:.45em;font-weight:700;letter-spacing:-0.01em}
+  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rout{left:.5em;top:.16em}
+  .page.app .w-aur{height:240px;opacity:.75}
+  @media (max-width:1400px){
+    .page.app .w-top::before{left:86px}
+  }
 }
