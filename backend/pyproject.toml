@@ -4,26 +4,26 @@ version = "0.1.0"
 description = "Private IT job aggregator: fetches offers twice a day, normalizes them and matches them to a profile"
 requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.14",
-    "apscheduler>=3.10,<4",
-    "beautifulsoup4>=4.12",
+    "alembic>=1.20",
+    "apscheduler>=3.11,<4",
+    "beautifulsoup4>=4.15",
     "defusedxml>=0.7",
-    "fastapi>=0.115",
-    "httpx>=0.28",
-    "psycopg[binary]>=3.2",
-    "pydantic>=2.9",
-    "pydantic-settings>=2.6",
-    "pypdf>=5.0",
-    "python-docx>=1.1",
-    "python-multipart>=0.0.12",
-    "sqlalchemy>=2.0.36",
-    "typer>=0.15",
+    "fastapi>=0.165",
+    "httpx>=0.29",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "pypdf>=7.2",
+    "python-docx>=1.2",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1",
+    "typer>=0.29",
     "tzdata",
-    "uvicorn[standard]>=0.32",
+    "uvicorn[standard]>=0.55",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "fpdf2>=2.8"]
+dev = ["pytest>=9.2", "ruff>=0.17", "fpdf2>=2.9"]
 
 [project.scripts]
 rpjob = "rpjob.cli:app"
