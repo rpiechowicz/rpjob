@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { arrivedFromGate, sinceLoad, useTurn } from "@/ui/continuity";
 import { NBSP } from "@/ui/format";
-import { Page } from "@/ui/Shell";
+import { Page, StepsRail } from "@/ui/Shell";
 import { Pill } from "@/ui/Title";
 
 import { type Note, NOTES, ROLE_MS, ROLES } from "./welcome/data";
@@ -93,6 +93,7 @@ export default function Welcome() {
             <MarginNote note={NOTES.right} side="w-nr" />
           </div>
           <Steps cvIn={up.phase === "done"} />
+          <StepsRail at={up.phase === "done" ? 2 : 1} />
         </div>
       </main>
     </Page>

@@ -11,7 +11,7 @@ import { Title } from "@/ui/Title";
 import { sentOn, startApplication } from "./applications/data";
 import { day } from "./applications/model";
 import { AskDialog } from "./offers/AskDialog";
-import { isFresh, keepNotify, listOf, markOpened, type Marks, marksNow, notifyNow, type Offer, offerById, offersNow, saveMarks, type Sort, type Tab } from "./offers/data";
+import { isUnread, keepNotify, listOf, markOpened, type Marks, marksNow, notifyNow, type Offer, offerById, offersNow, saveMarks, type Sort, type Tab } from "./offers/data";
 import { Foot } from "./offers/Foot";
 import { List, Order, PAGE } from "./offers/List";
 import { Sheet } from "./offers/Sheet";
@@ -61,11 +61,12 @@ type State = Marks & {
 /** What the list holds when the view opens. A return opens on what came since the last visit */
 function begin(back: boolean): State {
   const marks = marksNow();
-  const tab: Tab = back && offersNow().some((o) => isFresh(o, true)) ? "new" : "all";
+  const tab: Tab = back && offersNow().some((o) => !marks.gone[o.id] && isUnread(o, true, marks)) ? "new" : "all";
   const first = listOf(tab, "match", back, marks)[0] as Offer | undefined;
   return {
     ...marks,
     seen: first ? { ...marks.seen, [first.id]: true } : marks.seen,
+    held: first && !marks.seen[first.id] ? { [first.id]: true } : {},
     tab,
     sort: "match",
     open: false,
@@ -245,7 +246,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
   /** Another offer on the sheet: the old page leaves, then the new one comes */
   const show = (id: number, patch?: Partial<State>) => {
     clearTimeout(t.current.swap);
-    set((s) => ({ sel: id, out: true, seen: s.seen[id] ? s.seen : { ...s.seen, [id]: true }, ...patch }));
+    set((s) => ({ sel: id, out: true, ...(s.seen[id] ? null : { seen: { ...s.seen, [id]: true }, held: { ...s.held, [id]: true } }), ...patch }));
     t.current.swap = window.setTimeout(() => {
       set((s) => ({ shown: id, out: false, swap: s.swap + 1 }));
       if (sinEl.current) sinEl.current.scrollTop = 0;
@@ -282,7 +283,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
   };
 
   /** Another tab or order: the list starts again from its first page, and its rows spring in anew */
-  const setList = (patch: Partial<State>) => set((s) => ({ page: PAGE, from: 0, listSeq: s.listSeq + 1, ...patch }));
+  const setList = (patch: Partial<State>) => set((s) => ({ page: PAGE, from: 0, listSeq: s.listSeq + 1, ...(patch.tab && patch.tab !== s.tab ? { held: {} } : null), ...patch }));
 
   // Rejecting: the row folds away, the next offer opens, and for a few seconds the foot lets you take it back.
   // In the tab of the rejected ones the same button brings one back: its row folds away from there

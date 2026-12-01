@@ -176,6 +176,8 @@ export type Marks = {
   gone: Flags;
   /** The user said the CV went out */
   sent: Flags;
+  /** Opened in the tab of the new ones since it was last picked: these stay in it until the tab changes */
+  held?: Flags;
 };
 
 const NO_MARKS: Marks = { seen: {}, saved: {}, gone: {}, sent: {} };
@@ -200,11 +202,17 @@ export function markOpened(): void {
 export type Tab = "all" | "new" | "saved" | "gone";
 export type Sort = "match" | "pay" | "new";
 
+/** New and not opened yet (the owner, 2026-12-01: "jak nowe widziałem, to czemu ich nie przerzucisz do normalnych ofert"). The one
+ * opened a moment ago keeps its row until the tab changes, so the list does not jump under the hand */
+export function isUnread(o: Offer, back: boolean, m: Marks): boolean {
+  return isFresh(o, back) && (!m.seen[o.id] || !!m.held?.[o.id]);
+}
+
 /** The offers of a tab, in its order (the data comes best match first) */
 export function listOf(tab: Tab, sort: Sort, back: boolean, m: Marks): Offer[] {
   // The rejected ones are in no list but their own (the owner, 2026-12-01: "pokaż też odrzucone")
   const list = getOffers().filter((o) =>
-    tab === "gone" ? !!m.gone[o.id] : !m.gone[o.id] && (tab === "all" || (tab === "new" ? isFresh(o, back) : m.saved[o.id])),
+    tab === "gone" ? !!m.gone[o.id] : !m.gone[o.id] && (tab === "all" || (tab === "new" ? isUnread(o, back, m) : m.saved[o.id])),
   );
   if (sort === "pay") list.sort((a, b) => b.top - a.top || b.s - a.s);
   else if (sort === "new") list.sort((a, b) => a.d - b.d || b.s - a.s);

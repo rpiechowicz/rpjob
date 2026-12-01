@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 import { useAccount } from "@/account";
+import { STEPS as STEP_TEXTS } from "@/views/welcome/data";
 
 import { sinceLoad } from "./continuity";
 
@@ -114,12 +115,15 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
           z A ten bar"). On a desktop the app has no header: the mark floats over the rail and the account under it, each on its own (the owner, of one
           bar from top to bottom: "to menu takie rozciągnięte średnio wygląda… podziel to jakoś").
           In one column the header stays, and the rail is a row of tabs under it. */}
-      {app ? (
-        <nav className="rail" aria-label="Główne">
-          <Link to={home} className="w-f rail-logo" aria-label="rpjob, lista ofert">
+      {/* Outside the app (the gate, the first steps) the rail is only the mark and the account, in the same corners, so no view
+          has a header on a desktop (the owner, 2026-12-01: "ten header usuń, nie mamy go nigdzie") */}
+      {
+        <nav className={`rail${app ? "" : ` bare${bareSeen ? " kept" : ""}`}`} aria-label={app ? "Główne" : "rpjob"} ref={() => { if (!app) bareSeen = true; }}>
+          <Link to={home} className="w-f rail-logo" aria-label={app ? "rpjob, lista ofert" : "rpjob"}>
             <span>rp</span>
             <i>job</i>
           </Link>
+          {app ? (
           <div className="rail-nav">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
@@ -130,12 +134,15 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
             </NavLink>
           ))}
           </div>
+          ) : null}
+          {mode !== "gate" ? (
           <NavLink to={PATHS.account} end className="w-f rail-acc" aria-label={`Konto: ${account}`}>
             <span className="w-av">{account.charAt(0).toUpperCase()}</span>
             <span className="rail-n">Konto</span>
           </NavLink>
+          ) : null}
         </nav>
-      ) : null}
+      }
 
       {children}
     </div>
@@ -144,6 +151,15 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
 
 /** The four steps of the first run, under the header: done ones ticked, the current one with its rule drawn and a beacon */
 export function StepsBar({ at }: { at: 1 | 2 | 3 | 4 }) {
+  return (
+    <>
+      <StepsRail at={at} />
+      <StepsBarLine at={at} />
+    </>
+  );
+}
+
+function StepsBarLine({ at }: { at: 1 | 2 | 3 | 4 }) {
   return (
     <ol className="a-steps" aria-label="Cztery kroki do pierwszych ofert" style={{ marginTop: 28 }}>
       {STEPS.map((name, i) => {
@@ -162,6 +178,63 @@ export function StepsBar({ at }: { at: 1 | 2 | 3 | 4 }) {
         );
       })}
     </ol>
+  );
+}
+
+// The bare rail (mark and account) was drawn before: the next view does not bring it in again
+let bareSeen = false;
+
+// The rail of steps is one thing across the first views, though each of them draws its own: it comes in once, and from then
+// on only its progress moves, from the step it last showed
+let railAt = 0;
+
+/**
+ * The four steps at the right edge of a wide window, hanging at mid-height as the menu does at the left (the owner,
+ * 2026-12-01: "na dole tego nikt nie widzi, może daj to po prawej stronie jak nasze menu"). The step you are on says what
+ * happens in it. Narrower windows keep the steps in the page (`.w-steps`, `.a-steps`); the rules for both are in ui/base.css.
+ */
+export function StepsRail({ at }: { at: 1 | 2 | 3 | 4 }) {
+  const [first] = useState(() => railAt === 0);
+  const [shown, setShown] = useState(() => railAt || at);
+  useEffect(() => {
+    railAt = at;
+    setShown(at);
+  }, [at]);
+  return (
+    <aside className={`s-rail${first ? " in" : ""}`} aria-label="Cztery kroki do pierwszych ofert">
+      {/* The head counts: the step's number set large, and four strokes that fill as the steps are done */}
+      <p className="s-cap">
+        <span className="w-mono">Krok</span>
+        <b>
+          <span key={shown} className="s-num">{shown}</span>
+          <i className="w-mono"> z 4</i>
+        </b>
+      </p>
+      <div className="s-bar" aria-hidden="true">
+        {STEP_TEXTS.map((step, i) => (
+          <i key={step.n} className={i + 1 < shown ? "done" : i + 1 === shown ? "on" : ""} />
+        ))}
+      </div>
+      <ol>
+        {STEP_TEXTS.map((step, i) => {
+          const n = i + 1;
+          const state = n < shown ? "done" : n === shown ? "on" : "";
+          return (
+            <li key={step.n} className={`s-step ${state}`} aria-current={n === shown ? "step" : undefined}>
+              <span className="s-node" aria-hidden="true">
+                {state === "done" ? <Tick size={12} /> : state === "on" ? <span className="w-beacon" /> : <span className="w-mono">{step.n}</span>}
+              </span>
+              <span className="s-body">
+                <span className="s-t">{step.title}</span>
+                <span className="s-x">
+                  <span>{step.text}</span>
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </aside>
   );
 }
 
