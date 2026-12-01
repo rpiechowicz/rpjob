@@ -47,7 +47,9 @@ def test_unsure_ones_go_to_checks(result):
 
 
 def test_languages_city_steps(result):
-    assert result["languages"] == [{"code": "en", "name": "angielski", "level": "C1"}, {"code": "pl", "name": "polski", "level": "ojczysty"}]
+    assert result["languages"] == [
+        {"code": "en", "name": "angielski", "level": "C1"}, {"code": "pl", "name": "polski", "level": "ojczysty"}
+    ]
     assert result["city"] == "Kraków"
     details = [s["detail"] for s in result["steps"]]
     assert details[1] == "Doświadczenie, Umiejętności, Języki, Edukacja"
@@ -115,10 +117,13 @@ def test_docx_file():
     assert a["level"] == "Senior" and {s["name"]: s["years"] for s in a["skills"]}["React"] == 7
 
 
-FONT = Path("C:/Windows/Fonts/arial.ttf")
+# Any font with Polish letters will do: the first one this machine has
+FONTS = ("C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/Library/Fonts/Arial.ttf",
+         "/System/Library/Fonts/Supplemental/Arial.ttf")
+FONT = next((Path(f) for f in FONTS if Path(f).exists()), None)
 
 
-@pytest.mark.skipif(not FONT.exists(), reason="needs a TTF font with Polish letters")
+@pytest.mark.skipif(FONT is None, reason="needs a TTF font with Polish letters")
 def test_pdf_file():
     from fpdf import FPDF
 
@@ -185,7 +190,9 @@ def test_implied_ones_say_from_what(layered):
 
 def test_tagline_languages_level(layered):
     assert layered["focus"] == ["Vue.js", "Nuxt", "TypeScript", "NestJS"]
-    assert layered["languages"] == [{"code": "pl", "name": "polski", "level": "ojczysty"}, {"code": "en", "name": "angielski", "level": "C1"}]
+    assert layered["languages"] == [
+        {"code": "pl", "name": "polski", "level": "ojczysty"}, {"code": "en", "name": "angielski", "level": "C1"}
+    ]
     assert layered["level"] == "Senior" and layered["stated_years"] == 7
     assert layered["roles"][:2] == ["Frontend", "Fullstack"]
     assert layered["city"] == "Wrocław"
@@ -194,7 +201,8 @@ def test_tagline_languages_level(layered):
 def test_skills_after_a_slash_but_not_in_links():
     from rpjob.taxonomy import find_in_text
 
-    assert find_in_text("Python (FastAPI), React, PostgreSQL/PostGIS, Leaflet") == ["Python", "FastAPI", "React", "PostgreSQL", "PostGIS", "Leaflet"]
+    found = find_in_text("Python (FastAPI), React, PostgreSQL/PostGIS, Leaflet")
+    assert found == ["Python", "FastAPI", "React", "PostgreSQL", "PostGIS", "Leaflet"]
     assert find_in_text("HTML/CSS, React/Redux") == ["HTML", "CSS", "React", "Redux"]
     assert find_in_text("CI/CD, PL/SQL") == ["CI/CD", "PL/SQL"]  # whole names, not "SQL" after the slash
     assert find_in_text("github.com/someone/react-app and https://example.com/vue") == []

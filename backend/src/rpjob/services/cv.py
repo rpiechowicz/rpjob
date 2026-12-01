@@ -35,7 +35,9 @@ MAX_CHARS = 120_000
 # ---------- Text ----------
 
 BULLET = re.compile(r"^\s*(?:[•●▪◦‣∙·*\-–—➢➤►▸▹✓✔☐○◆◇■□❖★☆→⁃➔➜]|\d{1,2}[.)])\s+")
-PAGE_MARK = re.compile(r"^\s*(?:\d{1,2}\s*/\s*\d{1,2}|page\s+\d+(?:\s+of\s+\d+)?|strona\s+\d+(?:\s+z\s+\d+)?|-\s*\d+\s*-)\s*$", re.IGNORECASE)
+PAGE_MARK = re.compile(
+    r"^\s*(?:\d{1,2}\s*/\s*\d{1,2}|page\s+\d+(?:\s+of\s+\d+)?|strona\s+\d+(?:\s+z\s+\d+)?|-\s*\d+\s*-)\s*$", re.IGNORECASE
+)
 CONTINUED = re.compile(r"^\s*\(?\s*(?:continued|cont\.?|cd\.?|ciąg dalszy|kontynuacja)\s*\)?\s*$", re.IGNORECASE)
 CONSENT = re.compile(r"wyra[zż]am zgod|przetwarzanie moich danych|i hereby (give )?consent|\brodo\b", re.IGNORECASE)
 
@@ -313,15 +315,20 @@ SECTION_NAME = {"experience": "Doświadczenie", "skills": "Umiejętności", "lan
 #: What the descriptions say besides technologies: ways of working (matched in folded text, so
 #: Polish without diacritics). Shown with where they come from; not used for matching offers.
 COMPETENCES: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple((k, n, re.compile(p)) for k, n, p in (
-    ("lead", "Prowadzenie zespołu", r"\b(led|leader\w*|leadership|team lead|tech lead|frontend lead|lead developer|kierowa\w*|lider\w*|prowadzi\w* zesp\w*|prowadzenie zesp\w*)\b"),
+    ("lead", "Prowadzenie zespołu",
+     r"\b(led|leader\w*|leadership|team lead|tech lead|frontend lead|lead developer"
+     r"|kierowa\w*|lider\w*|prowadzi\w* zesp\w*|prowadzenie zesp\w*)\b"),
     ("architecture", "Architektura aplikacji", r"\barchitecture\b|\barchitektur\w*"),
-    ("ui-library", "Biblioteki komponentów", r"component librar\w*|ui librar\w*|design system\w*|component package\w*|bibliotek\w* komponent\w*|reusable (ui|components?)\b"),
+    ("ui-library", "Biblioteki komponentów",
+     r"component librar\w*|ui librar\w*|design system\w*|component package\w*"
+     r"|bibliotek\w* komponent\w*|reusable (ui|components?)\b"),
     ("packages", "Własne pakiety npm", r"\bnpm packages?\b|pakiet\w* npm"),
     ("mentoring", "Mentoring i szkolenia", r"\bmentor\w*|\bsessions? introducing|\bworkshops?\b|warsztat\w*|szkoleni\w*|\bonboarding\w*"),
     ("review", "Code review", r"code review\w*|przeglad\w* kodu"),
     ("design", "Współpraca z designerami", r"\bdesigners?\b|figma designs?|projektant\w*|\bux\b"),
     ("product", "Produkty od zera", r"from scratch|\bod zera\b|independent product|end-to-end products?|wlasn\w* produkt\w*"),
-    ("international", "Zespoły zagraniczne", r"(spanish|german|international|distributed|foreign|zagraniczn\w*|miedzynarodow\w*) (team|zesp)\w*"),
+    ("international", "Zespoły zagraniczne",
+     r"(spanish|german|international|distributed|foreign|zagraniczn\w*|miedzynarodow\w*) (team|zesp)\w*"),
     ("i18n", "Wielojęzyczność (i18n)", r"\bi18n\b|internationali[sz]ation|wielojezyczn\w*"),
     ("agile", "Scrum / Agile", r"\bscrum\b|\bagile\b|\bkanban\b"),
     ("recruiting", "Rekrutacje techniczne", r"rekrutac\w* techniczn\w*|technical interviews?|interviewing candidates"),
@@ -692,7 +699,9 @@ COUNTRY = re.compile(r"(?:polska|poland|niemcy|germany|deutschland|wielka brytan
                      r"|netherlands|irlandia|ireland|czechy|czech republic|ukraina|ukraine|hiszpania|spain|francja|france|szwecja"
                      r"|sweden|norwegia|norway|dania|denmark|szwajcaria|switzerland|austria|portugalia|portugal|wlochy|italy"
                      r"|europe|europa|emea|worldwide)")
-REGION = re.compile(r"(?:woj(?:ewodztwo|\.)?\s+)?[a-z-]+(?:skie|ckie|dzkie)|.*\b(?:area|district|region|metropolitan|county|voivodeship)\b.*")
+REGION = re.compile(
+    r"(?:woj(?:ewodztwo|\.)?\s+)?[a-z-]+(?:skie|ckie|dzkie)|.*\b(?:area|district|region|metropolitan|county|voivodeship)\b.*"
+)
 
 
 def _is_place(part: str) -> bool:
@@ -1072,7 +1081,8 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             spans = skill_spans(ln.text)
             t = ln.text.strip()
             # A project's name: a short line of its own ("Scoffie"), not a list and not its address
-            if key == "projects" and not spans and len(t) <= 32 and len(t.split()) <= 4 and t[:1].isupper() and not re.search(r"[,.:;/]", t):
+            short = len(t) <= 32 and len(t.split()) <= 4
+            if key == "projects" and not spans and short and t[:1].isupper() and not re.search(r"[,.:;/]", t):
                 project = t
             place = f"Projekt {project}" if key == "projects" and project else by_key[key].title
             for _a, _b, canon in spans:
@@ -1200,7 +1210,8 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     steps = [
         {"label": "Czytam plik", "detail": read},
         {"label": "Dzielę na sekcje", "detail": ", ".join(dict.fromkeys(found_secs)) or "Brak nagłówków sekcji: czytam całość"},
-        {"label": "Szukam technologii", "detail": f"{named} {plural(named, ('nazwa', 'nazwy', 'nazw'))} ze słownika, z aliasami (np. „TS” to TypeScript)"},
+        {"label": "Szukam technologii",
+         "detail": f"{named} {plural(named, ('nazwa', 'nazwy', 'nazw'))} ze słownika, z aliasami (np. „TS” to TypeScript)"},
         {"label": "Liczę lata z dat", "detail": dates_detail},
         {"label": "Ustalam poziom", "detail": level_detail},
         {"label": "Języki i miasto", "detail": " · ".join(x for x in (lang_txt, city or "") if x) or "Nie znalazłem"},

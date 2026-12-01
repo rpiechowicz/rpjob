@@ -2,7 +2,7 @@
 
 Tests that need Postgres ask for it by a fixture's name (`db`, `client`, `make_user`, `as_user`);
 nothing here is autouse, so the ones that read CVs run with no server at all. When the server
-cannot be reached, the tests that asked for it are skipped, with the reason.
+cannot be reached, the tests that asked for it are skipped, with the reason (in CI they fail).
 """
 
 import os
@@ -68,6 +68,9 @@ def _migrated_database() -> list[str]:
         _make_database_if_missing()
     except OperationalError as exc:
         reason = str(exc.orig).strip().splitlines()[0] if exc.orig else type(exc).__name__
+        if os.environ.get("CI"):
+            # Where the tests are the gate, most of them skipped must not pass for all of them run
+            pytest.fail(f"no Postgres for the tests at {url.host}:{url.port}: {reason}")
         pytest.skip(f"no Postgres for the tests at {url.host}:{url.port} (docker compose up -d db): {reason}")
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     # Wherever pytest was started from

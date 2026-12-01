@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rpjob
+          POSTGRES_PASSWORD: rpjob
+          POSTGRES_DB: rpjob
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U rpjob -d rpjob"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      # One test writes a PDF and needs a font with Polish letters
+      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      # The tests build their own database (rpjob_test) through the migrations, down and up
+      - run: pytest tests -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Types, then the production build
+      - run: npm run build

@@ -81,8 +81,10 @@ pdf_lines("linkedin_en.pdf", [
 ])
 EXPECTED["linkedin_en.pdf"] = {
     "name": "Jan Kowalski", "city": "Warszawa", "level": "Senior",
-    "positions": [["Senior Software Engineer", "Allegro", 59], ["Software Engineer", "Allegro", 27], ["Junior Java Developer", "Comarch", 27]],
-    "skills": {"Java": 113, "Spring": 59, "Kubernetes": 59, "Kafka": 59, "Kotlin": 27, "PostgreSQL": 27, "Oracle": 54, "Hibernate": 27, "JUnit": 27},
+    "positions": [["Senior Software Engineer", "Allegro", 59], ["Software Engineer", "Allegro", 27],
+                  ["Junior Java Developer", "Comarch", 27]],
+    "skills": {"Java": 113, "Spring": 59, "Kubernetes": 59, "Kafka": 59, "Kotlin": 27, "PostgreSQL": 27, "Oracle": 54,
+               "Hibernate": 27, "JUnit": 27},
     "languages": {"en": "C1", "pl": "ojczysty", "de": "A2"},
 }
 
