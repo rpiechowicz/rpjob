@@ -127,10 +127,6 @@
     .o-row .pr{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin-top:9px;padding-top:0;text-align:left}
     .o-pill{margin-top:0;margin-left:auto}
     .o-mark{left:-10px;right:-10px}
-    .o-bar{flex-direction:column;align-items:stretch!important}
-    .o-bar .q-seg{display:flex;flex:1 1 auto}
-    .o-bar .q-seg button{flex:1 1 auto;justify-content:center;padding:0 8px}
-    .o-sortl{display:none}
     .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
     .o-cur{display:none}
     /* On a phone the dialog rises from the bottom edge, as wide as the screen */
@@ -168,9 +164,38 @@
 
 /* Beyond the boards (the owner, 2026-12-01: "poluzuj to", the offer's history, its company): the requirement that holds
    back the most, under the list's bar; on the sheet the company's other adverts, and what we saw happen to this one. */
-.o-loose{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0;padding:9px 0 10px;border-top:1px solid #22201C;font-size:13px;line-height:1.5;color:#8C877D}
-.o-loose b{font-weight:600;color:#EFECE5}
-.o-loose a{flex:none;font-size:13px;font-weight:600;text-decoration:none;border-radius:6px}
+/* The list's head: the search as chips, then one line of tabs and the order */
+.o-q{display:flex;align-items:flex-start;gap:14px;padding:2px 0 10px}
+.o-qc{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.o-ql{margin-right:4px;font-size:11px;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.o-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:26px;box-sizing:border-box;padding:2px 10px;border:1px solid #2B2924;border-radius:999px;background:#151412;color:#D8D4CB;font-size:12.5px;line-height:1.35;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.o-chip:hover{border-color:#57534A;color:#FFFFFF}
+.o-chip.more{border-style:dashed;border-color:#34407A;background:transparent;color:#93A5FF}
+.o-chip.more b{font-weight:700;color:#C9D1FF}
+.o-chip.more:hover{border-color:#6F86FF;background:rgba(68,96,240,.12);color:#C9D1FF}
+.o-edit{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:26px;padding:0 4px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.o-bar{display:flex;align-items:stretch;justify-content:space-between;gap:16px;border-bottom:1px solid #2B2924}
+.o-tabs{display:flex;gap:22px;min-width:0}
+.o-tabs button{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0;border:0;border-radius:4px;background:transparent;color:#8C877D;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .15s}
+.o-tabs button:hover{color:#EFECE5}
+.o-tabs button .k{font-size:12px;font-weight:400;color:#8C877D;transition:color .15s,background .15s}
+.o-tabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:#6F86FF;transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.o-tabs button[aria-pressed="true"]{color:#FFFFFF}
+.o-tabs button[aria-pressed="true"]::after{transform:scaleX(1)}
+.o-tabs button[aria-pressed="true"] .k{padding:0 6px;border-radius:5px;background:rgba(68,96,240,.26);color:#D2D9FF}
+.o-sort{position:relative;display:inline-flex;align-items:center;gap:7px;align-self:center;height:30px;padding:0 9px 0 10px;border:1px solid #2B2924;border-radius:8px;color:#8C877D;font-size:13px;white-space:nowrap;cursor:pointer;transition:border-color .15s}
+.o-sort:hover{border-color:#57534A}
+.o-sort select{-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:#EFECE5;color-scheme:dark;font:inherit;font-weight:600;cursor:pointer}
+.o-sort select option{background:#1B1A17;color:#EFECE5}
+.o-sort svg{flex:none;pointer-events:none}
+@media (max-width:640px){
+  .o-head .o-bar{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:0 12px}
+  .o-tabs{gap:16px}
+  .o-sort{margin:0 0 8px auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .o-tabs button::after{transition:none}
+}
 .o-co{list-style:none;margin:6px 0 0;padding:0}
 .o-co li{display:flex;flex-direction:column;gap:1px;padding:7px 0;border-bottom:1px solid #22201C}
 .o-co li:last-child{border-bottom:0}

@@ -109,11 +109,20 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
         </div>
       </header>
 
-      {/* The menu hangs at the window's left edge, half way down, as icons (the owner, 2026-12-01: "menu po lewej stronie
-          jako takie wiszące, na samych ikonach"; "chcę jak najwięcej przestrzeni od góry"). The header keeps the mark, the
-          view's title in its middle, and the account. In one column the rail is a row of tabs under the header. */}
+      {/* The menu is a rail of icons down the window's left edge (the owner, 2026-12-01: "menu po lewej stronie jako takie
+          wiszące, na samych ikonach"; "chcę jak najwięcej przestrzeni od góry"; of the variant with no header: "podoba mi się
+          z A ten bar"). On a desktop it carries the mark at its top and the account at its foot, and the app has no header.
+          In one column the header stays, and the rail is a row of tabs under it. */}
       {app ? (
         <nav className="rail" aria-label="Główne">
+          <Link to={home} className="w-f rail-logo" aria-label="rpjob, lista ofert">
+            <span>rp</span>
+            <i>job</i>
+          </Link>
+          <NavLink to={PATHS.account} end className="w-f rail-acc" aria-label={`Konto: ${account}`}>
+            <span className="w-av">{account.charAt(0).toUpperCase()}</span>
+            <span className="rail-n">Konto</span>
+          </NavLink>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

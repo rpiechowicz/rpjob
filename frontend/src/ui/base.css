@@ -196,8 +196,17 @@ html{scrollbar-color:#3A3731 transparent}
 /* The app's frame (the owner, 2026-12-01: "chcę mieć więcej przestrzeni od góry… rp job oraz user może zostać, tylko user bez
    e-maila, i aby w centrum headera było ile ofert, bez tego description… menu po lewej stronie jako takie wiszące, na samych
    ikonach"). The header is one line: the mark, the view's title in its middle, the account. The menu is a rail of icons. */
-.rail{position:fixed;z-index:20;left:max(14px,calc((100vw - 1264px) / 2 - 40px));top:50%;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-50%);animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
-@keyframes railIn{from{opacity:0;transform:translate(-10px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+.rail{position:fixed;z-index:20;left:max(14px,calc((100vw - 1264px) / 2 - 40px));top:16px;bottom:16px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
+@keyframes railIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+/* The mark at the rail's top, the account at its foot */
+.rail a.rail-logo{position:absolute;top:8px;left:6px;flex-direction:column;gap:1px;height:46px;font-size:13px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
+.rail a.rail-logo i{font-style:normal;padding:0 5px 1px;border-radius:5px;background:#4460F0;color:#FFFFFF}
+.rail a.rail-acc{position:absolute;bottom:8px;left:6px}
+.rail a.rail-acc[aria-current="page"]{background:transparent}
+.rail a.rail-acc[aria-current="page"]::before{content:none}
+.rail-acc .w-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border:1px solid #3A3731;border-radius:50%;background:#1F1E1A;font-size:12.5px;font-weight:600;color:#EFECE5;transition:border-color .15s}
+.rail-acc:hover .w-av{border-color:#8C877D}
+.rail-acc[aria-current="page"] .w-av{border-color:#EFECE5}
 .rail a{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;color:#8C877D;text-decoration:none;transition:color .15s,background .15s}
 .rail a:hover{color:#EFECE5;background:#1F1E1A}
 .rail a:active svg{transform:scale(.92)}
@@ -213,12 +222,26 @@ html{scrollbar-color:#3A3731 transparent}
   /* A window too narrow to leave the rail its margin gives it one */
   @media (max-width:1400px){
     .page.app .w-wrap{padding-left:86px}
+    .page.page.app .w-wrap{--pl:86px}
   }
-  /* The title sits in the header's middle, between the mark and the account; what the view said under it is gone */
-  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:150px;right:150px;top:-54px;height:54px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:center;pointer-events:none}
+  /* No header: the rail has the mark and the account. The view's title stands over the left column, as its heading; the
+     sheet on the right starts at the window's top (the owner, 2026-12-01: "zamień stroną listę ze szczegółami") */
+  .page.app > header{display:none}
+  .page.app > main{padding-top:16px}
+  .page.app .w-wrap{--pl:32px}
+  .page.app > main > .w-wrap{position:relative}
+  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:var(--pl);top:0;height:38px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;pointer-events:none}
   .page.app > main > .w-wrap > .a-hero > p{display:none!important}
-  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;font-size:19px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;white-space:nowrap}
-  .page.app > main > .w-wrap > .a-work{margin-top:14px!important}
+  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;justify-content:flex-start;font-size:22px;line-height:1.2;letter-spacing:-0.03em;font-weight:600;white-space:nowrap;color:#B5B0A6}
+  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rt{padding:.14em .46em;border-radius:.42em;font-weight:700;letter-spacing:-0.02em}
+  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rout{left:.46em;top:.14em}
+  .page.app > main > .w-wrap > .a-work{margin-top:0!important;grid-template-columns:minmax(0,1fr) 480px}
+  .page.app > main > .w-wrap > .a-work > .a-sheet{order:2}
+  .page.app > main > .w-wrap > .a-work > :not(.a-sheet){margin-top:48px}
+  .page.app.fit > main > .w-wrap > .a-work > :not(.a-sheet){margin:48px -14px 0}
+  @media (max-width:1280px){
+    .page.app > main > .w-wrap > .a-work{grid-template-columns:minmax(0,1fr) 430px}
+  }
 }
 @media (max-width:940px){
   /* One column: the rail lies down under the header as a row of tabs, each with its name */
@@ -226,6 +249,7 @@ html{scrollbar-color:#3A3731 transparent}
   .rail a{flex:1 1 0;width:auto;max-width:140px;height:44px;gap:8px}
   .rail a[aria-current="page"]::before{left:14px;right:14px;top:auto;bottom:-7px;width:auto;height:2px;border-radius:1px;animation-name:wDraw;transform-origin:left}
   .rail-n{position:static;padding:0;border:0;background:transparent;color:inherit;font-size:13px;opacity:1;transform:none;transition:none}
+  .rail a.rail-logo,.rail a.rail-acc{display:none}
   .page.app > main > .w-wrap > .a-hero{padding-top:16px!important}
   .page.app > main > .w-wrap > .a-hero > p{display:none!important}
   /* The title is one line where it fits, and never the size of a poster */
@@ -258,11 +282,8 @@ html{scrollbar-color:#3A3731 transparent}
   .page.app.fit .a-sin{padding:15px 22px 20px}
   .page.app.fit .o-sec{margin-top:18px}
   .page.app.fit .o-fact{padding:4px 0}
-  .page.app.fit .list-head > div:first-child{min-height:36px!important}
-  .page.app.fit .o-bar{padding:8px 0 9px!important}
   .page.app.fit .q-seg{padding:2px}
   .page.app.fit .q-seg button{min-height:28px;padding:0 10px;font-size:13px}
-  .page.app.fit .o-loose{padding:6px 0 7px;font-size:12.5px}
   .page.app.fit .o-row{padding-top:9px;padding-bottom:8px}
   .page.app.fit .o-row .ch{margin-top:6px}
   .page.app.fit .o-grp{padding-top:10px;padding-bottom:5px}
@@ -275,26 +296,13 @@ html{scrollbar-color:#3A3731 transparent}
 }
 /* The glow keeps to the header: the work area now starts right under it, and its opaque parts would show as boxes in the light */
 @media (min-width:941px){
-  .page.app .w-aur{height:300px;opacity:.6}
+  .page.app .w-aur{display:none}
 }
-
-/* The header as a bar (the owner, 2026-12-01, of the title set large in a bare strip: "to mi dalej nie siedzi, zrób to lepiej,
-   ładniej, masz dowolność"). It is made of what the rail is made of: one floating bar as wide as the work area, the mark at its
-   left end, the account at its right, and between them the view's title at the size of a toolbar's, its count in the pill. */
 @media (min-width:941px){
-  .page.app > header{padding-top:14px}
-  .page.app .w-top{position:relative;min-height:54px}
-  .page.app .w-top::before{content:"";position:absolute;inset:0 32px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.03)}
-  .page.app .w-top > *{position:relative}
-  .page.app .w-top .logo{margin-left:18px;font-size:18px}
-  .page.app .w-top .account{margin-right:10px}
-  .page.app .w-top .account .w-av{width:32px;height:32px;background:#1F1E1A}
-  /* The title's words step back, its pill carries the number */
-  .page.app > main > .w-wrap > .a-hero .a-h1{color:#B5B0A6}
-  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rt{padding:.16em .5em;border-radius:.45em;font-weight:700;letter-spacing:-0.01em}
-  .page.app > main > .w-wrap > .a-hero .a-h1 .w-rout{left:.5em;top:.16em}
-  .page.app .w-aur{height:240px;opacity:.75}
-  @media (max-width:1400px){
-    .page.app .w-top::before{left:86px}
-  }
+  /* One surface (the owner, 2026-12-01, of the list's head as a dark box in the glow, and of the foot's rule running under the
+     rail: "to się nie skleja"). With no header there is nothing for the glow to light: the app's page is plain, so the title,
+     the head of the list and the sheet stand on the same ground. The foot's rule is as wide as the work area and stops short of the rail. */
+  .page.app .a-foot{border-top:0;background:transparent}
+  .page.app .a-foot .f-wrap{position:relative}
+  .page.app .a-foot .f-wrap::before{content:"";position:absolute;left:var(--pl);right:32px;top:0;height:1px;background:#2B2924}
 }

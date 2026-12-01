@@ -184,55 +184,59 @@ export function List(p: Props) {
 
   return (
     <section className="o-list" aria-label="Lista ofert" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-      <div className="list-head">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, minHeight: 44 }}>
-        <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
-          <span className="w-mono" style={{ flex: "none", fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
-            SZUKAM
-          </span>
-          <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {searchLineNow()}
-          </span>
-        </span>
-        <Link to={PATHS.myRequirements} className="w-f" style={{ flex: "none", display: "inline-flex", alignItems: "center", minHeight: 44, borderRadius: 6, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
-          Zmień wymagania
-        </Link>
-      </div>
-      <div className="o-bar" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", padding: "12px 0 14px", borderTop: "1px solid #2B2924" }}>
-        <div className="q-seg" role="group" aria-label="Które oferty pokazać">
-          {TABS.map(([id, name]) => (
-            <button key={id} type="button" className="w-f" aria-pressed={p.tab === id} onClick={() => p.onTab(id)}>
-              <span>{name}</span>
-              <span className="k w-mono">{listOf(id, p.sort, back, marks).length}</span>
-            </button>
-          ))}
+      {/* The list's head (the owner, 2026-12-01, of the line of text, two segments and a sentence it was: "te całe filtry możesz
+          zrobić od nowa, znacznie lepiej"). What is searched for stands as chips, each a way to the requirements; the one that
+          holds back the most says what loosening it would bring. Under them one line: which offers, and in what order. */}
+      <div className="list-head o-head">
+        <div className="o-q">
+          <div className="o-qc">
+          <span className="o-ql w-mono">Szukam</span>
+          {searchLineNow()
+            .split(" · ")
+            .filter(Boolean)
+            .map((part, i) => (
+              <Link key={i} to={PATHS.myRequirements} className="o-chip w-f" title="Zmień to wymaganie">
+                {part}
+              </Link>
+            ))}
+          {loose ? (
+            <Link to={PATHS.myRequirements} className="o-chip more w-f" title={`Najwięcej zatrzymuje wymaganie ${loose.what}: bez niego ${loose.more}`}>
+              <span>poluzuj {loose.what}</span>
+              <b>{loose.more}</b>
+            </Link>
+          ) : null}
+          </div>
+          <Link to={PATHS.myRequirements} className="o-edit w-f">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Zmień
+          </Link>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <svg className="o-sortl" role="img" aria-label="Kolejność" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 4v16" />
-            <path d="m3 16 4 4 4-4" />
-            <path d="M17 20V4" />
-            <path d="m13 8 4-4 4 4" />
-          </svg>
-          <div className="q-seg" role="group" aria-label="Kolejność ofert">
-            {SORTS.map(([id, name]) => (
-              <button key={id} type="button" className="w-f" aria-pressed={p.sort === id} onClick={() => p.onSort(id)}>
-                {name}
+        <div className="o-bar">
+          <div className="o-tabs" role="group" aria-label="Które oferty pokazać">
+            {TABS.map(([id, name]) => (
+              <button key={id} type="button" className="w-f" aria-pressed={p.tab === id} onClick={() => p.onTab(id)}>
+                <span>{name}</span>
+                <span className="k w-mono">{listOf(id, p.sort, back, marks).length}</span>
               </button>
             ))}
           </div>
+          <label className="o-sort">
+            <span>kolejność</span>
+            <select className="w-f" value={p.sort} onChange={(e) => p.onSort(e.target.value as Sort)} aria-label="Kolejność ofert">
+              {SORTS.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </label>
         </div>
-      </div>
-      {loose ? (
-        <p className="o-loose">
-          <span>
-            Najwięcej zatrzymuje wymaganie <b>{loose.what}</b>: bez niego <b>{loose.more}</b>.
-          </span>
-          <Link to={PATHS.myRequirements} className="w-f">
-            Poluzuj
-          </Link>
-        </p>
-      ) : null}
       </div>
 
       <ol className="o-rows" ref={p.rowsRef}>

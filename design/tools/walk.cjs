@@ -200,7 +200,8 @@ function makeCvs() {
   await p.locator("a.s-cta").click(); await p.waitForTimeout(1500);
   ok(at() === "/", "the result leads to the offers", at());
   const head = await text(".list-head");
-  ok(head.includes("Senior · React lub TypeScript · " + where), "the offers say what is searched for", head.slice(0, 120));
+  // The search stands as chips, one per requirement
+  ok(new RegExp("Senior\\s+React lub TypeScript\\s+" + where).test(head),"the offers say what is searched for", head.slice(0, 120));
   ok(flat(await text("h1")).includes("Dla Ciebie mamy " + found), "a first visit, with as many offers as the search left", await text("h1"));
   ok(/Sprawdzone .* następne o \d+:00\./.test(await text(".o-list")), "the list says when the adverts were fetched", ((await text(".o-list")).match(/Sprawdzone[^.]*\./) || [""])[0]);
   await shot("w6-offers");
