@@ -101,7 +101,7 @@ export function Title({ lead, pill, hold, children }: { lead?: string; pill: str
   return (
     <h1 className="a-h1">
       {lead !== undefined ? <Lead text={lead} /> : null}
-      <span className="w-bl" style={{ animationDelay: "110ms" }}>
+      <span className="w-bl" style={{ animationDelay: "40ms" }}>
         <Pill text={pill} hold={hold} />
       </span>
       {children}

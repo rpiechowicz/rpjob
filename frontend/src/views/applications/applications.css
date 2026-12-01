@@ -24,7 +24,7 @@
 .o-li.bye{grid-template-rows:0fr;opacity:0}
 .o-li.bye > div{overflow:hidden}
 .snap .o-li,.snap .o-mark{transition:none}
-.o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.55s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
+.o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.4s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
 @keyframes oInA{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
 @keyframes oInB{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
 .o-row .sc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 8px;border:1px solid #2B2924;border-radius:8px;color:var(--c);font-size:16px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}

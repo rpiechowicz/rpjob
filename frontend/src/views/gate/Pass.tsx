@@ -7,8 +7,8 @@ import { Arrow, PATHS } from "@/ui/Shell";
 import { checkCode, CODE_LEN, LIFE_S, RESEND_S, sendCode, type Trouble } from "./data";
 
 // The least time each "working" state stays on screen, so that none flashes by
-const SEND_MS = 1000;
-const CHECK_MS = 1150;
+const SEND_MS = 450;
+const CHECK_MS = 500;
 // A step of the code field: a slot and the gap after it, px
 const PITCH = 40.33;
 

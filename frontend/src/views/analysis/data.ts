@@ -46,15 +46,15 @@ export const NO_DIFF: Diff = { lines: [], fresh: {}, note: "", same: "" };
 export const ROLE_CYCLE = ["Frontend Developer", "DevOps Engineer", "Data Engineer", "QA Engineer", "Backend Developer", "Cloud Architect", "Mobile Developer", "Security Analyst"];
 
 /** The wait before the first rule starts, and the least time an upload is shown */
-export const READ_DELAY = 900;
-export const UPLOAD_MS = 1500;
+export const READ_DELAY = 400;
+export const UPLOAD_MS = 800;
 
 /** Rows of the technology list before "Pokaż wszystkie", and how many can be picked to search in */
 export const SHOWN = 8;
 export const MAX_FOCUS = 6;
 
 /** How long each rule takes, and all of them together: the same for every CV, the clock of the reading runs on it */
-export const RULE_MS = [700, 800, 1100, 900, 600, 600];
+export const RULE_MS = [400, 450, 600, 500, 350, 350];
 export const TOTAL_MS = RULE_MS.reduce((a, b) => a + b, 0);
 
 function pagesText(n: number): string {

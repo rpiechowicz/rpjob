@@ -217,13 +217,13 @@ export default function Applications() {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead={title.lead} pill={title.pill} />
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "380ms" }}>
+            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "140ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[0]}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[1]}</span>
             </p>
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "200ms" }}>
             <Sheet
               app={cur}
               at={cur ? list.findIndex((x) => x.id === cur.id) : -1}

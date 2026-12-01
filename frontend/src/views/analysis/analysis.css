@@ -30,7 +30,7 @@
 @keyframes aBlink{50%{opacity:0}}
 
 /* Results: plain sections under hairlines */
-.an .a-res{animation:wUp .7s cubic-bezier(.22,1,.36,1) both}
+.an .a-res{animation:wUp .45s cubic-bezier(.22,1,.36,1) both}
 .an .a-fact{display:grid;grid-template-columns:158px auto minmax(0,1fr);align-items:center;column-gap:12px;min-height:50px;border-top:1px solid #22201C}
 .an .a-row{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:10px;min-height:46px}
 .an .a-open{display:grid;grid-template-columns:minmax(0,1fr) 150px 58px 26px;align-items:center;column-gap:10px;width:100%;min-height:46px;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -47,7 +47,7 @@
 .an .a-open:hover .a-nm{color:#FFFFFF!important}
 .an .a-chev{transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .an .a-open[aria-expanded="true"] .a-chev{transform:rotate(180deg)}
-.an .a-fill{transform-origin:left;animation:wDraw .9s cubic-bezier(.22,1,.36,1) both;transition:background .25s}
+.an .a-fill{transform-origin:left;animation:wDraw .6s cubic-bezier(.22,1,.36,1) both;transition:background .25s}
 .an .a-more{transition:color .15s}
 .an .a-more:hover{color:#EFECE5!important}
 

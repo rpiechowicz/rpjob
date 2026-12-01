@@ -32,24 +32,24 @@ function Hero() {
             <span aria-hidden="true" className="w-bt">{`Twoja${NBSP}`}</span>
           </span>
           <span style={{ display: "inline-flex" }}>
-            <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "90ms" }}>{`następna${NBSP}`}</span>
+            <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "40ms" }}>{`następna${NBSP}`}</span>
           </span>
           <span style={{ display: "inline-flex" }}>
-            <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "180ms" }}>
+            <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "90ms" }}>
               praca
             </span>
           </span>
         </span>
         <span className="w-l2">
-          <span className="w-bl" style={{ animationDelay: "330ms" }}>
+          <span className="w-bl" style={{ animationDelay: "160ms" }}>
             jako
           </span>
-          <span className="w-bl" style={{ animationDelay: "420ms" }}>
+          <span className="w-bl" style={{ animationDelay: "220ms" }}>
             <Pill text={role} announce={false} />
           </span>
         </span>
       </h1>
-      <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 540, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "700ms" }}>
+      <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 540, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "300ms" }}>
         Wgraj CV, a poszukamy ofert, które naprawdę do Ciebie pasują.
       </p>
     </section>
@@ -84,7 +84,7 @@ export default function Welcome() {
       <main>
         <div className="w-wrap">
           <Hero />
-          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "820ms" }}>
+          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "380ms" }}>
             <Sheet up={up} take={take} />
             <MarginNote note={NOTES.left} side="w-nl" />
             <MarginNote note={NOTES.right} side="w-nr" />

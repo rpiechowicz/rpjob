@@ -3,9 +3,9 @@
 /* The title, kept as it is in the app: Blur Text on the first line, Rotating Text in the pill (values measured in the running app) */
 .w-h1{margin:0;font-size:64px;line-height:1.08;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF}
 .w-l2{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-top:8px}
-.w-bt{display:inline-block;will-change:transform,filter,opacity;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both}
+.w-bt{display:inline-block;will-change:transform,filter,opacity;animation:wFade .5s linear both,wDrop .45s cubic-bezier(.2,1.2,.35,1) both}
 .w-bt{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1)}
-.w-grad{background:linear-gradient(90deg,#FFFFFF,#A9B8FF,#C9B8FF,#FFFFFF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wFade .7s linear both,wDrop .6s cubic-bezier(.2,1.2,.35,1) both,wGrad 8s linear infinite}
+.w-grad{background:linear-gradient(90deg,#FFFFFF,#A9B8FF,#C9B8FF,#FFFFFF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wFade .5s linear both,wDrop .45s cubic-bezier(.2,1.2,.35,1) both,wGrad 8s linear infinite}
 .w-grad{animation-timing-function:linear,linear(0,.266 8.3%,.675 16.7%,.947 25%,1.055 33.3%,1.064 41.7%,1.039 50%,1.013 58.3%,1 66.7%,.996 75%,.996 83.3%,1),linear}
 @keyframes wFade{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
 @keyframes wDrop{from{transform:translateY(-50px)}to{transform:none}}

@@ -163,13 +163,13 @@ function View({ mode }: { mode: Mode }) {
             ) : (
               <h1 className="a-h1">
                 <span className="w-bl">Z CV wychodzi</span>
-                <span className="w-bl" style={{ animationDelay: "110ms" }}>
+                <span className="w-bl" style={{ animationDelay: "40ms" }}>
                   <Pill text={role} hold={hold} />
                 </span>
               </h1>
             )}
             {app ? (
-              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "380ms" }}>
+              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "140ms" }}>
                 <span className="r">
                   <Line>Z tym CV porównujemy każdą ofertę: stąd oceny i braki.</Line>
                   <Line>Czytamy je regułami, bez AI, i pokazujemy, skąd co wiemy.</Line>
@@ -184,13 +184,13 @@ function View({ mode }: { mode: Mode }) {
                 </span>
               </p>
             ) : (
-              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "380ms" }}>
+              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "140ms" }}>
                 Czytamy je regułami, bez AI. Każdy wynik ma swoje miejsce w CV, a wszystko poprawisz, zanim pójdziesz dalej.
               </p>
             )}
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "200ms" }}>
             <Sheet
               fileText={sending ? `${newName} · wgrywam` : two ? `${newName} · ${cv.file.pages}` : `${stored.file.name} · ${stored.file.pages}`}
               head={cv.head}

@@ -1,7 +1,7 @@
 // A walk through the whole app as one new person, against the real local backend:
 // gate → CV → analysis → requirements → search → offers → application → tabs → a newer CV → the sample account → an invitation.
 // usage: node walk.cjs <port of the app> <out dir> [port of the API, default 8010]
-// Needs the API running with DEV_LOGIN_CODE=424242 and DEV_TOOLS=true (the repo's .env): the code signs in without a
+// Needs the API running with DEV_LOGIN_CODE=000000 and DEV_TOOLS=true (the repo's .env): the code signs in without a
 // mailbox, the tools take the walk's made-up accounts (…@example.com) away before it starts. Nothing leaves the machine.
 const path = require("path");
 const fs = require("fs");
@@ -11,7 +11,8 @@ const { chromium, chrome, BACKEND, venv } = require("./env.cjs");
 const [port, out, apiPort = "8010"] = process.argv.slice(2);
 const base = "http://localhost:" + port;
 const api = "http://127.0.0.1:" + apiPort + "/api";
-const CODE = "424242";
+// The local sign-in code: DEV_LOGIN_CODE of the API (the dev start sets 000000)
+const CODE = process.env.DEV_LOGIN_CODE || "000000";
 let failed = 0;
 const ok = (cond, what, got) => {
   if (!cond) failed++;
@@ -92,7 +93,7 @@ function makeCvs() {
   await p.fill("#g-email", mail);
   await p.getByText("Wyślij kod").click();
   await p.waitForSelector("#g-code", { timeout: 8000 });
-  await p.fill("#g-code", "000000"); await p.waitForTimeout(1800);
+  await p.fill("#g-code", CODE === "135790" ? "246801" : "135790"); await p.waitForTimeout(1800);
   ok(!(await p.getByText("Jesteś w środku").count()), "a wrong code does not sign in", null);
   await p.fill("#g-code", CODE);
   await p.getByText("Jesteś w środku").waitFor({ timeout: 8000 });

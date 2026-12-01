@@ -61,7 +61,7 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 ## Checking your work
 - The whole flow as a new person against the local backend, with assertions: `node design/tools/walk.cjs <port> <out dir>`
   (gate → CV → analysis → requirements → search → offers → application → tabs → a newer CV → the sample account → an
-  invitation). It needs the API running with `DEV_LOGIN_CODE=424242` and `DEV_TOOLS=true` (the repo's `.env`); it makes
+  invitation). It needs the API running with `DEV_LOGIN_CODE=000000` and `DEV_TOOLS=true` (the repo's `.env`); it makes
   its own accounts at example.com and takes them away again. Run it after touching `account.ts`, a `data.ts`, the routes
   or the API. `design/tools/shoot.cjs` and `step.cjs` open the sample account first.
 - The backend: `cd backend && .venv/Scripts/python -m pytest tests -q` (`.venv/bin/python` outside Windows; needs the Postgres of `docker compose up -d db`).

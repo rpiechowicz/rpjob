@@ -74,7 +74,7 @@ export function Steps({ cvIn }: { cvIn: boolean }) {
                 </span>
               ) : null}
               {next ? (
-                <span className="w-pop" style={{ ...FLAG, animationDelay: "200ms" }}>
+                <span className="w-pop" style={{ ...FLAG, animationDelay: "100ms" }}>
                   <span className="w-beacon" aria-hidden="true" />
                   następny krok
                 </span>

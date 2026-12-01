@@ -106,7 +106,7 @@ function Rows({ apps, list, tab, sel, listSeq, mark, rowsRef, rowRef, onPick, on
                     aria-label={`${o.t}, ${o.c}, ${end || STAGES[a.reach]}`}
                     onClick={() => onPick(a.id)}
                     ref={(el) => rowRef(a.id, el)}
-                    style={{ animationName: listSeq % 2 ? "oInB" : "oInA", animationDelay: `${i * 45}ms` }}
+                    style={{ animationName: listSeq % 2 ? "oInB" : "oInA", animationDelay: `${i * 30}ms` }}
                   >
                     <span className="sc" aria-hidden="true" style={{ "--c": band(o.s) } as React.CSSProperties}>
                       {num(o.s)}

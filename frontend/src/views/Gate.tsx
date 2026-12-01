@@ -45,30 +45,30 @@ function Door({ invitation }: { invitation: Invitation | null }) {
                   <span aria-hidden="true" className="w-bt">{`Twoja${NBSP}`}</span>
                 </span>
                 <span style={{ display: "inline-flex" }}>
-                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "90ms" }}>{`następna${NBSP}`}</span>
+                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "40ms" }}>{`następna${NBSP}`}</span>
                 </span>
                 <span style={{ display: "inline-flex" }}>
-                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "180ms" }}>
+                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "90ms" }}>
                     praca
                   </span>
                 </span>
               </span>
               <span className="w-l2">
-                <span className="w-bl" style={{ animationDelay: "330ms" }}>
+                <span className="w-bl" style={{ animationDelay: "160ms" }}>
                   jako
                 </span>
-                <span className="w-bl" style={{ animationDelay: "420ms" }}>
+                <span className="w-bl" style={{ animationDelay: "220ms" }}>
                   <Pill text={role} announce={false} />
                 </span>
               </span>
             </h1>
-            <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 560, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "700ms" }}>
+            <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 560, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "300ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[0]}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[1]}</span>
             </p>
           </section>
 
-          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "820ms" }}>
+          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "380ms" }}>
             <Pass invite={invite} broken={broken} until={invitation?.until ?? ""} token={invite ? (invitation?.token ?? "") : ""} email={invite ? (invitation?.email ?? "") : ""} />
             <Notes invite={invite} />
           </div>

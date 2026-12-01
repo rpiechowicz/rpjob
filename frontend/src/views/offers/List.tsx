@@ -120,7 +120,7 @@ export function List(p: Props) {
             aria-label={`Ocena ${score(o.s)}. ${o.t}, ${o.c}`}
             onClick={() => p.onPick(o.id)}
             ref={(el) => p.rowRef(o.id, el)}
-            style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.max(0, i - p.from) * 45}ms` }}
+            style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.max(0, i - p.from) * 30}ms` }}
           >
             <span className="sc" aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
               {score(o.s)}

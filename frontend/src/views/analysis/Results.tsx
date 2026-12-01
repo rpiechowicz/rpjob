@@ -198,7 +198,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
   const found = skills.length + unsure;
   const list = all ? skills : skills.slice(0, SHOWN);
   return (
-    <section className="a-res" aria-labelledby="a-h-tech" style={section(90)}>
+    <section className="a-res" aria-labelledby="a-h-tech" style={section(50)}>
       <div style={HEAD}>
         <h2 id="a-h-tech" style={H2}>
           Technologie
@@ -278,7 +278,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
                   <span className="bar" aria-hidden="true" style={{ display: "block", height: 4, borderRadius: 2, background: "#22201C", overflow: "hidden" }}>
                     <span
                       className="a-fill"
-                      style={{ display: "block", height: "100%", width: dated ? `${Math.max(4, Math.round((s.months / maxMonths) * 100))}%` : "0%", borderRadius: 2, background: on ? "#4460F0" : "#57534A", animationDelay: `${Math.min(i, 12) * 40}ms` }}
+                      style={{ display: "block", height: "100%", width: dated ? `${Math.max(4, Math.round((s.months / maxMonths) * 100))}%` : "0%", borderRadius: 2, background: on ? "#4460F0" : "#57534A", animationDelay: `${Math.min(i, 12) * 25}ms` }}
                     />
                   </span>
                   <span style={{ fontSize: 13.5, fontWeight: 600, textAlign: "right", whiteSpace: "nowrap", color: "#B5B0A6" }}>{s.years}</span>
@@ -323,7 +323,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
 export function Gaps({ gaps }: { gaps: GapList }) {
   if (!gaps.items.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-gap" style={section(140)}>
+    <section className="a-res" aria-labelledby="a-h-gap" style={section(80)}>
       <div style={HEAD}>
         <h2 id="a-h-gap" style={H2}>
           Czego najczęściej brakuje
@@ -378,7 +378,7 @@ type ConfirmProps = HoverProps & {
 export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
   if (!checks.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-chk" style={section(180)}>
+    <section className="a-res" aria-labelledby="a-h-chk" style={section(110)}>
       <div style={HEAD}>
         <h2 id="a-h-chk" style={H2}>
           Do potwierdzenia
@@ -429,7 +429,7 @@ export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
 export function Beyond({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-more" style={section(260)}>
+    <section className="a-res" aria-labelledby="a-h-more" style={section(150)}>
       <div style={HEAD}>
         <h2 id="a-h-more" style={H2}>
           Poza technologiami
@@ -450,7 +450,7 @@ export function Beyond({ items }: { items: string[] }) {
 /** The tab's closing word: there is no editing by hand, the CV is the source */
 export function Missing() {
   return (
-    <section className="a-res" aria-labelledby="a-h-miss" style={section(340)}>
+    <section className="a-res" aria-labelledby="a-h-miss" style={section(190)}>
       <div style={HEAD}>
         <h2 id="a-h-miss" style={H2}>
           Czegoś tu brakuje?

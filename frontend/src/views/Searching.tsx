@@ -82,7 +82,8 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
   // it shows the finished search as soon as the answer is in
   const [run] = useState(() => {
     openField(getAccount()?.adverts ?? 0);
-    return createRun(prefersCalm());
+    // The first search is shown at length once; a search run again is the same showing in half the time
+    return createRun(prefersCalm(), mode === "app" ? 2 : 1.4);
   });
   const [m, setM] = useState(() => moment(run.now()));
   const [dip, setDip] = useState(0);
@@ -174,16 +175,16 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
           <section className="a-hero" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: app ? 56 : 44, textAlign: "center" }}>
             <h1 className="a-h1">
               <PartLead text={m.lead} kind={kind} />
-              <span className="w-bl" style={{ animationDelay: "110ms" }}>
+              <span className="w-bl" style={{ animationDelay: "40ms" }}>
                 <Pill text={m.pill} />
               </span>
             </h1>
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "380ms" }}>
+            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "140ms" }}>
               Każda kropka to jedno ogłoszenie. Im bliżej środka, tym lepiej pasuje do Twoich wymagań i CV.
             </p>
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "200ms" }}>
             <section className="a-sheet" aria-label="Twoje wyszukiwanie i co po nim zostaje">
               <span className="a-fold" aria-hidden="true" />
               <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
@@ -228,7 +229,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                         </span>
                         <span className="cu w-mono" style={{ fontSize: 12, textAlign: "right", whiteSpace: "nowrap", color: "#8C877D" }}>
                           {counted ? (
-                            <span className="s-num" style={{ animationDelay: "90ms" }}>
+                            <span className="s-num" style={{ animationDelay: "40ms" }}>
                               {CUTS[j] ? `−${fmt(CUTS[j])}` : ""}
                             </span>
                           ) : null}
