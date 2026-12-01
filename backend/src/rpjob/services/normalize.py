@@ -80,6 +80,32 @@ def monthly(period: str, low: float | None, high: float | None) -> tuple[int | N
     return lo, hi
 
 
+#: Złoty amounts and the period they can be for. Adverts often name an hourly rate under "a month" (or a day, or a week),
+#: now and then thousands as "24", a monthly pay as yearly: the size of the amount says which it is
+HOUR_TOP = 320
+DAY_TOP = 2000
+THOUSANDS_TOP = 60
+MONTH_FROM = 2500
+YEAR_FROM = 60_000
+
+
+def real_period(period: str, low: float | None, high: float | None) -> tuple[str, float]:
+    """The period a złoty amount is really for, and what to multiply the amount by ("24" a month is 24 000)."""
+    said = (period or "month").lower()
+    v = high or low or 0
+    if said not in PERIOD_TO_MONTH or v <= 0:
+        return period, 1.0
+    if said in ("month", "year") and v < THOUSANDS_TOP:
+        return "Month", 1000.0
+    if said in ("month", "day", "week") and v <= HOUR_TOP:
+        return "Hour", 1.0
+    if said in ("month", "week") and v <= DAY_TOP:
+        return "Day", 1.0
+    if (said == "hour" and v >= MONTH_FROM) or (said == "year" and v < YEAR_FROM):
+        return "Month", 1.0
+    return period, 1.0
+
+
 def pay_from_types(types: dict[str, Any], currency: str = "PLN") -> dict[str, Any]:
     """NFJ essentials.originalSalary.types -> our pay fields.
 
@@ -95,7 +121,19 @@ def pay_from_types(types: dict[str, Any], currency: str = "PLN") -> dict[str, An
         rng = spec.get("range") or [None, None]
         low, high = (rng + [None, None])[:2]
         period = spec.get("period") or "Month"
+        if not (low or high):
+            # "0-0" is an advert that names no pay
+            continue
+        said = None
+        if currency.upper() == "PLN":
+            real, times = real_period(period, low, high)
+            if real.lower() != period.lower() or times != 1:
+                said, period = period, real
+                low, high = (v * times if v is not None else None for v in (low, high))
         out["pay_raw"][ours] = {"period": period, "min": low, "max": high, "currency": currency}
+        if said and said.lower() != period.lower():
+            # What the advert called it, so the sheet can say the amount was read otherwise
+            out["pay_raw"][ours]["said"] = said
         if currency.upper() == "PLN":
             lo, hi = monthly(period, low, high)
             out[f"{ours}_min"], out[f"{ours}_max"] = lo, hi

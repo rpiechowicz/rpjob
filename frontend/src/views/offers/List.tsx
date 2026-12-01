@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { plural } from "@/ui/format";
 
-import { endsSoon, expiry, fetchLine, isFresh, listOf, type Marks, type Offer, picked, score, type Sort, type Tab, tok, type Token } from "./data";
+import { appliedWord, endsSoon, expiry, fetchLine, isFresh, listOf, type Marks, type Offer, picked, score, type Sort, type Tab, tok, type Token } from "./data";
 
 /** How many rows a page of the list adds */
 export const PAGE = 8;
@@ -106,22 +106,40 @@ export function List(p: Props) {
     const on = o.id === p.sel;
     const soon = endsSoon(o);
     const sent = !!marks.sent[o.id];
-    const isNew = isFresh(o, back);
+    // Where the person stands with the offer, said under its score: applied (and how far that went), looked at, or new
+    // (the owner, 2026-12-01: "pokaż mi na liście stany: nowa, obejrzana, wysłano CV… pod oceną")
+    const state = sent ? "sent" : marks.seen[o.id] || on ? "seen" : isFresh(o, back) ? "new" : "";
+    const stateWord = state === "sent" ? appliedWord(o.id) || "aplikowano" : state === "seen" ? "widziana" : state === "new" ? "nowa" : "";
     const pay = o.pay[0];
     items.push(
       <li key={`r${items.length}`} className={`o-li${p.leaving === o.id ? " bye" : ""}`}>
         <div>
           <button
             type="button"
-            className={`o-row w-f${on ? " now" : marks.seen[o.id] ? " seen" : ""}`}
+            className={`o-row w-f${on ? " now" : marks.seen[o.id] ? " seen" : ""}${state ? ` is-${state}` : ""}`}
             aria-pressed={on}
-            aria-label={`Ocena ${score(o.s)}. ${o.t}, ${o.c}`}
+            aria-label={`Ocena ${score(o.s)}. ${o.t}, ${o.c}${stateWord ? `. ${stateWord === "aplikowano" ? "Aplikowano" : stateWord === "widziana" ? "Już widziana" : stateWord === "nowa" ? "Nowa" : `Aplikacja: ${stateWord}`}` : ""}`}
             onClick={() => p.onPick(o.id)}
             ref={(el) => p.rowRef(o.id, el)}
             style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.max(0, i - p.from) * 28}ms` }}
           >
-            <span className="sc" aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
-              {score(o.s)}
+            <span className="lc" aria-hidden="true">
+              <span className="sc" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
+                {score(o.s)}
+                {state === "sent" ? (
+                  <i className="ok">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </i>
+                ) : null}
+              </span>
+              {stateWord ? (
+                <span key={state} className="st">
+                  <i />
+                  {stateWord}
+                </span>
+              ) : null}
             </span>
             <span style={{ display: "block", minWidth: 0 }}>
               <span className="tt">{o.t}</span>
@@ -138,23 +156,11 @@ export function List(p: Props) {
               </span>
             </span>
             <span className="pr">
-              <span className="am">{pay ? pay[3] : ""}</span>
-              <span className="un w-mono">{pay ? pay[4] : ""}</span>
+              <span className={`am${!pay && o.est ? " est" : ""}`}>{pay ? pay[3] : o.est ? o.est[3] : ""}</span>
+              <span className="un w-mono">{pay ? pay[4] : o.est ? o.est[4] : ""}</span>
               {/* One mark at most; each has its own key, so a mark that replaces another pops in like a new one */}
-              {sent ? (
-                <span key="snt" className="o-pill snt">
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  CV wysłane
-                </span>
-              ) : soon ? (
+              {soon && !sent ? (
                 <span key="exp" className="o-pill exp">{expiry(o.left)}</span>
-              ) : isNew ? (
-                <span key="new" className="o-pill new">
-                  <i aria-hidden="true" />
-                  nowa
-                </span>
               ) : marks.saved[o.id] ? (
                 <span key="sav" className="o-pill sav">
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
@@ -267,7 +273,9 @@ function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
         e.preventDefault();
         const items = Array.from(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? []);
         const i = items.indexOf(document.activeElement as HTMLButtonElement);
-        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+        // Straight from the button no item has the focus yet: down goes to the first, up to the last
+        const to = e.key === "ArrowDown" ? i + 1 : i < 0 ? items.length - 1 : i + items.length - 1;
+        items[to % items.length]?.focus();
       }
     };
     document.addEventListener("pointerdown", away);

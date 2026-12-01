@@ -91,10 +91,12 @@ type Props = {
   boxRef: React.Ref<HTMLDivElement>;
   /** Another offer of the same company was picked */
   onPick: (id: number) => void;
+  /** The offers the person rejected: they are in no list, so the sheet does not offer to open them */
+  rejected: Record<number, boolean>;
 };
 
 /** The open offer as a document: pay, facts, technologies marked against the CV, the advert's requirements, tasks, benefits, the score explained */
-export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick }: Props) {
+export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick, rejected }: Props) {
   const mh = o ? o.mu.filter((x) => x[1]).length : 0;
   // The description is folded to a few lines; unfolded, it is for this offer only
   const [whole, setWhole] = useState(-1);
@@ -115,6 +117,13 @@ export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick }
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 18 }}>
+              {!o.pay.length && o.est ? (
+                <div className="o-est">
+                  <span className="o-amt">{`≈ ${o.est[0]}`}</span>
+                  <span style={{ fontSize: 13, color: "#B5B0A6" }}>{o.est[1]}</span>
+                  <span className="n">{`Ogłoszenie nie podaje stawki. Szacujemy ją ${o.est[2]}.`}</span>
+                </div>
+              ) : null}
               {o.pay.map((p, i) => (
                 <div key={i} style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px" }}>
                   <span className={`o-amt${i ? " s" : ""}`}>{p[0]}</span>
@@ -226,29 +235,31 @@ export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick }
               ))}
             </p>
 
-            {o.co.n > 0 || o.co.ap.length > 0 ? (
-              <>
-                <Section name="Firma" note={o.co.n ? `${o.co.n} ${plural(o.co.n, ["inna oferta", "inne oferty", "innych ofert"])}` : undefined} tone="you" />
-                {o.co.ap.length > 0 ? (
-                  <>
-                    <p className="o-sub">Twoje aplikacje do tej firmy</p>
-                    <ul className="o-co">
-                      {o.co.ap.map((a, i) => (
-                        <li key={i} className="o-cr">
-                          <span className="t">{a[0]}</span>
-                          <span className="st">{a[1]}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-                {/* The company's other adverts as a ledger (the owner, of the boxed rows: "zmień design tego"): the ones within
-                    your search first, each a way to open it; the rest once under their own name, quieter */}
-                <CompanyRows name="W Twoich wymaganiach" rows={o.co.of.filter((x) => offerById(x[0]))} onPick={onPick} />
-                <CompanyRows name="Poza Twoimi wymaganiami" rows={o.co.of.filter((x) => !offerById(x[0]))} />
-                {o.co.n > o.co.of.length ? <p className="o-more" style={{ marginLeft: 0 }}>{`+ ${o.co.n - o.co.of.length} więcej`}</p> : null}
-              </>
-            ) : null}
+            {(() => {
+              // Of the company's other offers only the ones this search finds are here (the owner, 2026-12-01: "pokazuj tylko
+              // to, co może być dla mnie interesujące"), and of those not the ones the person has rejected
+              const others = o.co.of.filter((x) => offerById(x[0]) && !rejected[x[0]]);
+              if (!others.length && !o.co.ap.length) return null;
+              return (
+                <>
+                  <Section name="Firma" note={others.length ? `${others.length} ${plural(others.length, ["inna oferta dla Ciebie", "inne oferty dla Ciebie", "innych ofert dla Ciebie"])}` : undefined} tone="you" />
+                  {o.co.ap.length > 0 ? (
+                    <>
+                      <p className="o-sub">Twoje aplikacje do tej firmy</p>
+                      <ul className="o-co">
+                        {o.co.ap.map((a, i) => (
+                          <li key={i} className="o-cr">
+                            <span className="t">{a[0]}</span>
+                            <span className="st">{a[1]}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+                  <CompanyRows name="Też pasują do Twoich wymagań" rows={others} onPick={onPick} />
+                </>
+              );
+            })()}
 
             <button type="button" className="o-why w-f" aria-expanded={fold} onClick={onFold}>
               <span>{`Skąd ocena ${score(o.s)}`}</span>
@@ -283,12 +294,12 @@ export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick }
 
 type CompanyRow = Offer["co"]["of"][number];
 
-function CompanyRows({ name, rows, onPick }: { name: string; rows: CompanyRow[]; onPick?: (id: number) => void }) {
+function CompanyRows({ name, rows, onPick }: { name: string; rows: CompanyRow[]; onPick: (id: number) => void }) {
   if (!rows.length) return null;
   return (
     <>
       <p className="o-sub">{name}</p>
-      <ul className={`o-led${onPick ? " go" : ""}`}>
+      <ul className="o-led go">
         {rows.map((x) => {
           const body = (
             <>
@@ -299,13 +310,9 @@ function CompanyRows({ name, rows, onPick }: { name: string; rows: CompanyRow[];
           );
           return (
             <li key={x[0]}>
-              {onPick ? (
-                <button type="button" className="w-f" onClick={() => onPick(x[0])}>
-                  {body}
-                </button>
-              ) : (
-                <div>{body}</div>
-              )}
+              <button type="button" className="w-f" onClick={() => onPick(x[0])}>
+                {body}
+              </button>
             </li>
           );
         })}

@@ -53,6 +53,8 @@ export type Offer = {
   /** Tasks shown, and how many more the advert has */
   ta: string[];
   tx: number;
+  /** A guess at the pay of an advert that names none, from similar adverts: [amount, terms, where from, short amount, short terms] */
+  est: [string, string, string, string, string] | null;
   /** The start of the advert's own description, as paragraphs, and whether the advert has more of it */
   de: string[];
   dx: number;
@@ -65,7 +67,7 @@ export type Offer = {
   src: [name: string, url: string][];
   /** What we saw happen to it, in words: since when we have it, a renewal, changes of pay */
   hist: string[];
-  /** Its company beyond this advert: how many other live adverts, the first of them, and the applications already sent there */
+  /** Its company beyond this advert: its other offers this search finds (how many, the first of them), and the applications already sent there */
   co: { n: number; of: [id: number, title: string, pay: string, mode: string, level: string][]; ap: [title: string, state: string][] };
 };
 
@@ -105,19 +107,28 @@ export function keepNotify(on: boolean): void {
 
 /** What the saved search asked for, as the line above the list says it */
 /** The search as named values, for the panel over the list: only the requirements that are set */
-export function searchFacts(): { k: string; v: string }[] {
+export type SearchFact = { id: "tech" | "role" | "level" | "where" | "pay" | "contract" | "excluded"; k: string; v: string; list?: string[]; all?: boolean };
+
+export function searchFacts(): SearchFact[] {
   const st = getAccount()?.search;
   if (!st) return [];
   const { lines, lvOn, roleOn } = describe(st);
-  const out: { k: string; v: string }[] = [];
-  if (st.techs.length) out.push({ k: "Technologie", v: lines[0].value });
-  if (roleOn.length) out.push({ k: "Stanowisko", v: lines[1].value });
-  if (lvOn.length) out.push({ k: "Poziom", v: lines[2].value });
-  out.push({ k: "Gdzie", v: lines[3].value });
-  if (st.minPay) out.push({ k: "Stawka", v: lines[4].value });
-  if (st.contracts.b2b !== st.contracts.uop) out.push({ k: "Umowa", v: lines[5].value });
-  if (st.excl.length) out.push({ k: "Nie chcę", v: lines[7].value });
+  const out: SearchFact[] = [];
+  if (st.techs.length) out.push({ id: "tech", k: "Technologie", v: lines[0].value, list: st.techs, all: st.all });
+  if (roleOn.length) out.push({ id: "role", k: "Stanowisko", v: lines[1].value });
+  if (lvOn.length) out.push({ id: "level", k: "Poziom", v: lines[2].value });
+  out.push({ id: "where", k: "Gdzie", v: lines[3].value });
+  if (st.minPay) out.push({ id: "pay", k: "Stawka", v: lines[4].value });
+  if (st.contracts.b2b !== st.contracts.uop) out.push({ id: "contract", k: "Umowa", v: lines[5].value });
+  if (st.excl.length) out.push({ id: "excluded", k: "Nie chcę", v: lines[7].value, list: st.excl, all: true });
   return out;
+}
+
+/** How the application sent to an offer stands, in a word for the list; "" when none was sent */
+export function appliedWord(id: number): string {
+  const a = getAccount()?.applications.find((x) => x.id === String(id));
+  if (!a) return "";
+  return a.closed ? "zamknięta" : (["aplikowano", "rozmowa", "oferta"][a.reach] ?? "aplikowano");
 }
 
 export function searchLineNow(): string {

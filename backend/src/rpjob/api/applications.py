@@ -38,7 +38,8 @@ class ApplicationIn(BaseModel):
 
 def _safe(text: str) -> str:
     """A cell a spreadsheet will not run as a formula."""
-    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+    # A spreadsheet looks past the spaces before a formula, and a tab or a line's end can start one too
+    return "'" + text if text[:1] in ("\t", "\r", "\n") or text.lstrip()[:1] in ("=", "+", "-", "@") else text
 
 
 @router.get("/export.csv")

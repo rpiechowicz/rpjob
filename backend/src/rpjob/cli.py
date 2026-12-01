@@ -57,6 +57,36 @@ def reparse() -> None:
 
 
 @app.command()
+def repay() -> None:
+    """Read the stored pays again (after changing how an amount's period is read). Not a change of pay: no history."""
+    from rpjob.models import Offer
+    from rpjob.services.ingest import PAY_FIELDS
+    from rpjob.services.normalize import pay_from_types
+
+    n = 0
+    with get_sessionmaker()() as s:
+        for o in s.scalars(select(Offer).where(Offer.pay_raw.is_not(None))):
+            raw = dict(o.pay_raw or {})
+            if not raw or any(isinstance(r, dict) and "said" in r for r in raw.values()):
+                continue
+            pay: dict = {"pay_raw": {}}
+            for kind, r in raw.items():
+                if not isinstance(r, dict):
+                    continue
+                one = pay_from_types({kind: {"period": r.get("period"), "range": [r.get("min"), r.get("max")]}}, r.get("currency") or "PLN")
+                pay["pay_raw"] |= one["pay_raw"]
+                pay |= {k: v for k, v in one.items() if k in PAY_FIELDS}
+            if pay["pay_raw"] == raw:
+                continue
+            for k in PAY_FIELDS:
+                setattr(o, k, pay.get(k))
+            o.pay_raw = pay["pay_raw"]
+            n += 1
+        s.commit()
+    typer.echo(f"read {n} pays again")
+
+
+@app.command()
 def worker() -> None:
     """Run the fetch schedule (FETCH_HOURS)."""
     from rpjob.worker import run

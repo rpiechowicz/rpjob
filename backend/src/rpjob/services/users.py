@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy.orm.attributes import flag_modified
 
 from rpjob.models import Application, CvDocument, Flow, Offer, Search
-from rpjob.services import reading
+from rpjob.services import payguess, reading
 from rpjob.services.cv import ANALYSIS_VERSION, analyze, read_cv
 from rpjob.services.offerview import company_of, offer_view
 from rpjob.services.search import Criteria, funnel, load_facts, loosen
@@ -79,12 +79,14 @@ CLOSED = {"rejected": "odmowa", "withdrawn": "rezygnacja", "accepted": "przyjęt
 
 
 def companies_of(s: Session, user_id: int, offers: list[Offer]) -> dict[int, dict[str, Any]]:
-    """For each of the offers: its company's other live adverts and the person's applications to that company."""
+    """For each of the offers the search found: its company's other offers among them, and the person's applications
+    to that company. An advert the search does not find is not shown (the owner, 2026-12-01: "pokazuj tylko to, co może
+    być dla mnie interesujące")."""
     ids = {o.company_id for o in offers}
     if not ids:
         return {}
     live: dict[int, list[Offer]] = {}
-    for x in s.scalars(select(Offer).where(Offer.company_id.in_(ids), Offer.active)):
+    for x in offers:
         live.setdefault(x.company_id, []).append(x)
     applied: dict[int, list[tuple[int, str, str]]] = {}
     mine = select(Application, Offer.company_id, Offer.title).join(Offer, Offer.id == Application.offer_id)
@@ -108,5 +110,7 @@ def result_of(s: Session, user_id: int, now: datetime, tz: ZoneInfo) -> Result |
     offers = offers_by_id(s, [f.id for f in left])
     have = skills_of(s, user_id)
     companies = companies_of(s, user_id, offers)
-    views = sorted((offer_view(o, have, c, now, tz, companies.get(o.id)) for o in offers), key=lambda v: (-v["s"], v["id"]))
+    views = sorted(
+        (offer_view(o, have, c, now, tz, companies.get(o.id), payguess.guess(s, o)) for o in offers), key=lambda v: (-v["s"], v["id"])
+    )
     return Result(counts, offers, views, loosen(c, facts))

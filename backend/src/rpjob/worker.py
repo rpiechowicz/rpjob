@@ -5,6 +5,7 @@ run since the last hour is fetched at once (the machine this runs on is not alwa
 """
 
 import logging
+import threading
 from datetime import UTC, datetime
 
 from apscheduler.schedulers.blocking import BlockingScheduler
@@ -18,20 +19,31 @@ from rpjob.services.ingest import close_cut_off_runs, due_sources, run_all
 log = logging.getLogger(__name__)
 
 
-def fetch_job(only: list[str] | None = None) -> None:
+#: One fetch at a time. The scheduler runs its jobs on a pool of threads, and catching up at the start can
+#: still be going when one of the hours comes: the second waits for the first, so no portal is read twice at once
+_one_fetch = threading.Lock()
+
+
+def _fetch(only: list[str] | None) -> None:
     with get_sessionmaker()() as s:
         for run in run_all(s, only):
             log.info("fetch %s %s: %s", run.source, run.status, run.stats)
 
 
+def fetch_job(only: list[str] | None = None) -> None:
+    with _one_fetch:
+        _fetch(only)
+
+
 def catch_up() -> None:
-    now = datetime.now(UTC)
-    with get_sessionmaker()() as s:
-        close_cut_off_runs(s)
-        due = due_sources(s, last_fetch_hour(now))
-    if due:
-        log.info("worker: catching up on %s", ", ".join(due))
-        fetch_job(due)
+    with _one_fetch:
+        now = datetime.now(UTC)
+        with get_sessionmaker()() as s:
+            close_cut_off_runs(s)
+            due = due_sources(s, last_fetch_hour(now))
+        if due:
+            log.info("worker: catching up on %s", ", ".join(due))
+            _fetch(due)
 
 
 def run() -> None:
@@ -46,6 +58,7 @@ def run() -> None:
         coalesce=True,
         misfire_grace_time=3600,
     )
-    scheduler.add_job(catch_up, id="catch-up", next_run_time=datetime.now(UTC))
+    # No grace time: a start that takes a moment longer must not drop the catching up as "missed"
+    scheduler.add_job(catch_up, id="catch-up", next_run_time=datetime.now(UTC), misfire_grace_time=None)
     log.info("worker: fetching at %s (%s)", hours, settings.timezone)
     scheduler.start()

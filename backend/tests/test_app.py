@@ -383,6 +383,9 @@ def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
     offer = add_offer(db, 1)
     other = add_offer(db, 2, title="Backend Developer")
     other.company_id = offer.company_id
+    # The company's advert the search does not find is not shown
+    outside = add_offer(db, 3, title="Java Developer", category="backend")
+    outside.company_id = offer.company_id
     now = datetime.now(UTC)
     offer.first_seen_at, offer.posted_at, offer.renewed_at = now - timedelta(days=20), now - timedelta(days=20), now - timedelta(days=3)
     _apply_pay(offer, {"b2b_min": 22_000, "b2b_max": 30_000}, override=True)
@@ -417,6 +420,54 @@ def test_the_applications_come_out_as_a_spreadsheet(ola, as_user, db):
     assert "\"'=1+1; pytać o zespół\"" in row and "https://example.com/job/1" in row
     # Another person's export has the heading only
     assert as_user(JAN).get("/api/applications/export.csv").content.decode("utf-8-sig").strip().count("\n") == 0
+
+
+def test_a_formula_behind_a_space_or_a_tab_is_no_formula_either():
+    from rpjob.api.applications import _safe
+
+    tab = chr(9)
+    assert _safe(" =1+1") == "' =1+1" and _safe(tab + "=1+1") == "'" + tab + "=1+1" and _safe(tab + "x") == "'" + tab + "x"
+    assert _safe("Firma 1") == "Firma 1" and _safe("2026-11-03") == "2026-11-03" and _safe("") == ""
+
+
+def test_each_change_of_pay_is_told_against_the_pay_that_followed():
+    from zoneinfo import ZoneInfo
+
+    from rpjob.services.offerview import history
+
+    now = datetime.now(UTC)
+    offer = Offer(first_seen_at=now - timedelta(days=12), b2b_min=24_000, b2b_max=30_000, pay_history=[
+        {"at": (now - timedelta(days=9)).isoformat(), "b2b_min": 20_000, "b2b_max": 25_000},
+        {"at": (now - timedelta(days=4)).isoformat(), "b2b_min": 16_000, "b2b_max": 20_000},
+    ])
+    lines = history(offer, now, ZoneInfo("Europe/Warsaw"))
+    # 25 -> 20 -> 30: the first change took pay down, though the advert pays more now than it did at the start
+    assert lines[1].startswith("Stawka obniżona") and "było 20–25 tys. B2B" in lines[1]
+    assert lines[2].startswith("Stawka podniesiona") and "było 16–20 tys. B2B" in lines[2]
+
+
+def test_an_advert_with_no_pay_gets_a_guess_from_similar_ones(ola, db):
+    from rpjob.services import payguess
+
+    for n in range(1, payguess.MIN_SAMPLE + 1):
+        add_offer(db, n, b2b_min=18_000 + n * 100, b2b_max=24_000 + n * 100)
+    bare = add_offer(db, 99, b2b_min=None, b2b_max=None, pay_raw={})
+    ola.put("/api/search", json=SEARCH)
+    views = {v["id"]: v for v in ola.get("/api/offers").json()["offers"]}
+    est = [x.replace(chr(160), " ") for x in views[bare.id]["est"]]
+    # The medians of the twelve lower and upper bounds, to the nearest 500 zł
+    assert views[bare.id]["pay"] == [] and views[bare.id]["top"] == 0
+    assert est[0] == "18 500 – 24 500 zł" and est[1] == "szacunek · netto miesięcznie · B2B"
+    assert est[2] == "z 12 podobnych ofert: Fullstack, Senior" and est[3:] == ["~18,5–24,5 tys.", "szacunek · B2B"]
+    # An advert that names its pay gets no guess
+    assert all(v["est"] is None for i, v in views.items() if i != bare.id)
+
+
+def test_too_few_similar_adverts_make_no_guess(ola, db):
+    add_offer(db, 1)
+    bare = add_offer(db, 2, b2b_min=None, b2b_max=None, pay_raw={})
+    ola.put("/api/search", json=SEARCH)
+    assert next(v for v in ola.get("/api/offers").json()["offers"] if v["id"] == bare.id)["est"] is None
 
 
 def test_the_sheet_gets_the_start_of_the_adverts_description():

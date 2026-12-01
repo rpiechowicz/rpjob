@@ -91,3 +91,30 @@ def test_a_list_that_says_less_does_not_take_skills_away(db):
     db.commit()
     offer = db.scalar(select(Offer))
     assert len(offer.must_skills) == 4 and offer.nice_skills == ["Docker"]
+
+
+def test_an_amount_is_read_for_the_period_its_size_says():
+    from rpjob.services.normalize import pay_from_types
+
+    def read(period: str, lo: float, hi: float, currency: str = "PLN") -> tuple:
+        got = pay_from_types({"b2b": {"period": period, "range": [lo, hi]}}, currency)
+        raw = got["pay_raw"].get("b2b", {})
+        return got.get("b2b_min"), got.get("b2b_max"), raw.get("period"), raw.get("said")
+
+    # An hourly rate under "a month", "a day" or "a week"
+    assert read("Month", 120, 150) == (20_160, 25_200, "Hour", "Month")
+    assert read("Day", 110, 130) == (18_480, 21_840, "Hour", "Day")
+    assert read("Week", 80, 110) == (13_440, 18_480, "Hour", "Week")
+    # A daily rate under "a month", thousands written short, a monthly pay under "a year" or "an hour"
+    assert read("Month", 800, 1100) == (16_800, 23_100, "Day", "Month")
+    assert read("Month", 19.8, 24) == (19_800, 24_000, "Month", None)
+    assert read("Year", 18_000, 26_000) == (18_000, 26_000, "Month", "Year")
+    assert read("Hour", 20_000, 24_360) == (20_000, 24_360, "Month", "Hour")
+    # What is as it says stays as it is; another currency is not ours to read
+    assert read("Hour", 150, 160) == (25_200, 26_880, "Hour", None)
+    assert read("Day", 900, 1100) == (18_900, 23_100, "Day", None)
+    assert read("Month", 20_000, 28_000) == (20_000, 28_000, "Month", None)
+    assert read("Year", 240_000, 300_000) == (20_000, 25_000, "Year", None)
+    assert read("Month", 120, 150, "EUR") == (None, None, "Month", None)
+    # "0-0" names no pay
+    assert pay_from_types({"permanent": {"period": "Month", "range": [0, 0]}}) == {"pay_raw": {}, "paid_leave": None}

@@ -121,9 +121,13 @@ def test_the_cv_can_be_deleted_and_the_rest_stays(ola, db):  # noqa: F811
 def test_the_account_can_be_deleted_for_good(ola, as_user, db):  # noqa: F811
     jan = as_user("jan@example.com")
     add_offer(db, 1)
+    token = ola.post("/api/account/invites", json={}).json()["url"].rsplit("/", 1)[-1].split("=")[-1]
+    assert accounts.valid_invite(db, token) is not None
     assert ola.delete("/api/account").status_code == 204
     assert ola.get("/api/account").status_code == 401
     db.expire_all()
+    # The invitation it made and nobody used lets nobody in any more
+    assert accounts.valid_invite(db, token) is None
     assert [u.email for u in db.scalars(select(User))] == ["jan@example.com"]
     assert db.scalar(select(CvDocument)) is None
     assert db.scalar(select(AuthSession).where(AuthSession.user_id != db.scalar(select(User.id)))) is None

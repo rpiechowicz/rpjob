@@ -266,6 +266,13 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
     show(id, narrow ? { open: true, touched: true } : { touched: true });
   };
 
+  /** An offer picked on the sheet, among its company's others: it may not be in the tab shown, and then the list goes to all the offers */
+  const pickOther = (id: number) => {
+    if (st.gone[id]) return;
+    if (!order.some((o) => o.id === id)) setList({ tab: "all" });
+    pick(id);
+  };
+
   const step = (d: number) => () => {
     const o = order[idx + d];
     if (!o) return;
@@ -356,7 +363,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
           </section>
 
           <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
-            <Sheet offer={shown} pos={shownIdx + 1} count={count} tag={st.tag} out={st.out} swap={st.swap} fold={st.fold} onFold={() => set((s) => ({ fold: !s.fold }))} boxRef={sinEl} onPick={pick} />
+            <Sheet offer={shown} pos={shownIdx + 1} count={count} tag={st.tag} out={st.out} swap={st.swap} fold={st.fold} onFold={() => set((s) => ({ fold: !s.fold }))} boxRef={sinEl} onPick={pickOther} rejected={st.gone} />
             <List
               order={order}
               page={page}

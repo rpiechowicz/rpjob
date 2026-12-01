@@ -52,12 +52,13 @@ PAY_FIELDS = ("b2b_min", "b2b_max", "uop_min", "uop_max")
 PAY_HISTORY = 12
 
 
-def _apply_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
+def _apply_pay(o: Offer, pay: dict[str, Any], override: bool, remember: bool = True) -> None:
+    """Sets the pay. With `remember`, a pay that differs from the one before leaves the former in the offer's history."""
     before = {k: getattr(o, k) for k in PAY_FIELDS}
     _set_pay(o, pay, override)
     after = {k: getattr(o, k) for k in PAY_FIELDS}
     # An advert that paid something and now pays something else: what it paid is remembered
-    if o.id is not None and any(before.values()) and any(after.values()) and before != after:
+    if remember and o.id is not None and any(before.values()) and any(after.values()) and before != after:
         o.pay_history = [*(o.pay_history or []), {"at": _now().isoformat(), **before}][-PAY_HISTORY:]
 
 
@@ -69,6 +70,10 @@ def _set_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
         o.pay_raw = pay["pay_raw"]
     if pay.get("paid_leave") is not None:
         o.paid_leave = pay["paid_leave"]
+
+
+#: Of two portals' words on the same job, the freer way of working is the one kept
+MODES = ("office", "hybrid", "remote")
 
 
 def _from_list(o: Offer, it: ListItem, fresh: bool) -> None:
@@ -109,6 +114,17 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
             )
         )
     }
+    # An advert we know that comes back with another pay has another key: it is found by its own id on the portal, so it
+    # stays the same offer (with its marks, applications and the day we first saw it) and its former pay is remembered
+    owners = {o.id: o for o in s.scalars(select(Offer).where(Offer.id.in_({src.offer_id for src in sources.values()})))}
+    # The offers another portal lists too: what this list says of them is added to what the other said, not put in its place
+    shared = set(
+        s.scalars(
+            select(OfferSource.offer_id).where(
+                OfferSource.source != source, OfferSource.active, OfferSource.offer_id.in_([o.id for o in existing.values()])
+            )
+        )
+    )
     companies: dict[str, Company] = {}
     created = updated = 0
     for key, its in groups.items():
@@ -120,6 +136,13 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
         posted = min((it.posted_at for it in its if it.posted_at), default=None)
         renewed = max((it.renewed_at for it in its if it.renewed_at), default=None)
         o = existing.get(key)
+        if o is None:
+            was = next((owners.get(sources[it.external_id].offer_id) for it in its if it.external_id in sources), None)
+            # Not when its old key is listed today too: then that is a job of its own
+            if was is not None and was.dedupe_key not in groups:
+                was.dedupe_key = key
+                _apply_pay(was, first.pay, override=True)
+                existing[key] = o = was
         if o is None:
             o = Offer(
                 dedupe_key=key,
@@ -145,7 +168,12 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
             o.active = True
             o.renewed_at = max(filter(None, [o.renewed_at, renewed]), default=None)
             if not o.has_detail:
-                o.mode, o.cities, o.seniority = mode, cities, first.seniority
+                if o.id in shared:
+                    o.cities = sorted(set(o.cities or []) | set(cities))
+                    o.mode = max(o.mode, mode, key=lambda m: MODES.index(m) if m in MODES else 0)
+                    o.seniority = [*(o.seniority or []), *(x for x in first.seniority or [] if x not in (o.seniority or []))]
+                else:
+                    o.mode, o.cities, o.seniority = mode, cities, first.seniority
                 _from_list(o, first, fresh=False)
             else:
                 o.cities = sorted(set(o.cities or []) | set(cities))
@@ -189,7 +217,8 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
 
 def apply_detail(s: Session, o: Offer, d: Detail) -> None:
     if d.pay:
-        _apply_pay(o, d.pay, override=True)
+        # The first reading of the advert's page is no change of pay: the page may round what the list said. Later ones are
+        _apply_pay(o, d.pay, override=True, remember=bool(o.has_detail))
     must = canonical_list(d.must)
     nice = [x for x in canonical_list(d.nice) if x not in must]
     if must or nice:
@@ -252,8 +281,8 @@ def fetch_details(
     todo: list[tuple[Offer, OfferSource]] = []
     for o in s.scalars(q.order_by(Offer.renewed_at.desc().nullslast())):
         src = next((x for x in o.sources if x.source == source and x.active), None)
-        # An offer on two portals is described by one: the first whose detail page was read
-        if any(x.source != source and x.raw_detail is not None for x in o.sources):
+        # An offer on two portals is described by one: the first whose detail page was read, for as long as its advert is up
+        if any(x.source != source and x.active and x.raw_detail is not None for x in o.sources):
             continue
         if src and needs_detail(o, src, settings.detail_refresh_days):
             todo.append((o, src))

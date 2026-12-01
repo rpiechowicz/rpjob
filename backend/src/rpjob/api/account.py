@@ -160,6 +160,10 @@ def delete_account(request: Request, response: Response, s: DbSession, user: Cur
     """The account and everything of its own (CV, search, marks, applications, sessions), for good."""
     settings = get_settings()
     accounts.record(s, "account_deleted", client=client_of(request), address=accounts.sha256(user.email))
+    # Its invitations nobody used go with it: no one would be left to take them back
+    now = datetime.now(UTC)
+    for invite in s.scalars(select(Invite).where(Invite.created_by == user.id, Invite.used_at.is_(None), Invite.revoked_at.is_(None))):
+        invite.revoked_at = now
     s.delete(user)
     s.commit()
     response.delete_cookie(settings.session_cookie, path="/", secure=settings.production, httponly=True, samesite="lax")

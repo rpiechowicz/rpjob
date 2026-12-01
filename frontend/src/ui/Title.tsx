@@ -110,8 +110,40 @@ export function Lead({ text, carry }: { text: string; carry?: string }) {
 export function Title({ lead, pill, hold, children }: { lead?: string; pill: string; hold?: number; children?: React.ReactNode }) {
   // The first title of a visit makes an entrance; the ones after it carry on from the one before
   const [first] = useState(() => said.pill === undefined);
+  // On a desktop the app's title is one line over the left column, beside the sheet. A long one is drawn smaller, so that it
+  // ends where its column does (the owner, 2026-12-01, of the CV tab's title running into the sheet: "wgryza się header title")
+  const h1 = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = h1.current;
+    const hero = el?.parentElement;
+    if (!el || !hero) return;
+    const fit = () => {
+      const parts = Array.from(el.children) as HTMLElement[];
+      const frame = getComputedStyle(hero);
+      let k = 1;
+      let room = 0;
+      if (parts.length && frame.position === "absolute" && frame.flexDirection === "row") {
+        const last = parts[parts.length - 1];
+        const natural = last.offsetLeft + last.offsetWidth - parts[0].offsetLeft;
+        const gap = parseFloat(frame.columnGap) || 0;
+        room = hero.clientWidth;
+        for (const other of Array.from(hero.children) as HTMLElement[]) if (other !== el && other.offsetWidth) room -= other.offsetWidth + gap;
+        if (room > 0 && natural > room) k = Math.max(0.5, room / natural);
+      }
+      el.style.transform = k < 1 ? `scale(${k})` : "";
+      el.style.transformOrigin = k < 1 ? "left center" : "";
+      el.style.width = k < 1 ? `${room}px` : "";
+      el.style.flex = k < 1 ? "none" : "";
+    };
+    fit();
+    // The pill's width follows its text, and the window can change: both are measured again
+    const watch = new ResizeObserver(fit);
+    watch.observe(hero);
+    Array.from(el.children).forEach((part) => watch.observe(part));
+    return () => watch.disconnect();
+  });
   return (
-    <h1 className="a-h1">
+    <h1 className="a-h1" ref={h1}>
       {lead !== undefined ? <Lead text={lead} carry="lead" /> : null}
       <span className={first ? "w-bl" : undefined} style={{ display: "inline-block", animationDelay: "110ms" }}>
         <Pill text={pill} hold={hold} carry="pill" />

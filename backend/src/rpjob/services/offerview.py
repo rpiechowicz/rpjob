@@ -7,6 +7,7 @@ The keys are short because a result is a few hundred of these in one answer:
     pay lines [amount, terms, note, short amount, short terms], top (upper bound in zł, 0 = other currency),
     leave, mode, rd remote days, place, cities, lv seniority, yrs years asked for, la languages,
     src the portals it is on [name, address], hist its history in words, co its company (see company_of),
+    est a guess at the pay of an advert that names none [amount, terms, where from, short amount, short terms] or null,
     start, exp / left (valid until, days left), eq equipment, d / ago / nw (days since posted, the same in
     words, 1 when that was in the last day), g requirement groups [name, items, how many more],
     ta / tx tasks and how many more, be / bx benefits and how many more, u the advert's address
@@ -34,6 +35,8 @@ CAP = {"experience": 5, "area": 4, "work": 4, "nice": 4}
 TASKS, BENEFITS = 6, 8
 CONTRACT = {"b2b": ("B2B", "netto"), "uop": ("UoP", "brutto")}
 PERIOD = {"hour": "h", "day": "dzień", "month": "mies.", "year": "rok"}
+#: The advert named the amount for another period than it is for: "stawka (jaka?)"
+SAID = {"month": "miesięczną", "day": "dzienną", "week": "tygodniową", "year": "roczną", "hour": "godzinową"}
 DAY_S = 86400
 
 
@@ -91,6 +94,9 @@ def pay_lines(o: Offer) -> list[dict[str, Any]]:
         if currency == "PLN" and (lo or hi):
             given = _range(r.get("min"), r.get("max"), fmt)
             note = f"{given} zł / h" if period == "hour" else f"{given} zł / dzień" if period == "day" else ""
+            said = SAID.get(str(r.get("said") or "").lower())
+            if said:
+                note = (note + " · " if note else "") + f"ogłoszenie podaje to jako stawkę {said}"
             lines.append({"kind": kind, "main": _range(lo, hi, fmt).replace("–", " – ") + " zł", "sub": f"{tax} miesięcznie · {label}",
                           "note": note, "short": _range(lo, hi, _thousands) + " tys.", "unit": f"zł {tax} · {label}", "top": hi or lo})
         else:
@@ -99,6 +105,20 @@ def pay_lines(o: Offer) -> list[dict[str, Any]]:
             lines.append({"kind": kind, "main": _range(r.get("min"), r.get("max"), fmt).replace("–", " – ") + f" {currency}",
                           "sub": f"{tax} / {per} · {label}", "note": "", "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
     return lines
+
+
+def guess_line(g: dict[str, Any] | None) -> list[str] | None:
+    """A guess at the pay (services.payguess) as the app prints it."""
+    if not g:
+        return None
+    label, tax = CONTRACT[g["kind"]]
+    return [
+        _range(g["lo"], g["hi"], fmt).replace("–", " – ") + " zł",
+        f"szacunek · {tax} miesięcznie · {label}",
+        f"z {fmt(g['n'])} podobnych ofert" + (f": {g['of']}" if g["of"] else ""),
+        "~" + _range(g["lo"], g["hi"], _thousands) + " tys.",
+        f"szacunek · {label}",
+    ]
 
 
 def _leave(o: Offer, pay: list[dict[str, Any]]) -> str:
@@ -128,20 +148,27 @@ def history(o: Offer, now: datetime, tz: ZoneInfo) -> list[str]:
     if o.renewed_at and (o.renewed_at - posted).total_seconds() > DAY_S:
         hung = math.floor((now - posted).total_seconds() / DAY_S)
         lines.append(f"Odnowione {day(o.renewed_at, tz)}; wisi od {day(posted, tz)}" + (f" ({hung} dni)" if hung > 1 else ""))
-    for was in o.pay_history or []:
+    past = [was for was in o.pay_history or [] if isinstance(was, dict)]
+    for i, was in enumerate(past):
         try:
             at = datetime.fromisoformat(was["at"])
-        except (KeyError, ValueError):
+        except (KeyError, TypeError, ValueError):
             continue
-        old, new_top, old_top = _pay_short(was), max(o.b2b_max or 0, o.uop_max or 0), max(was.get("b2b_max") or 0, was.get("uop_max") or 0)
+        # Each former pay is set against the one that came after it; only the last against what the advert pays now
+        then = past[i + 1] if i + 1 < len(past) else {k: getattr(o, k) for k in ("b2b_max", "uop_max")}
+        old, new_top, old_top = _pay_short(was), _top(then), _top(was)
         way = "podniesiona" if new_top > old_top else "obniżona" if new_top < old_top else "zmieniona"
-        lines.append(f"Stawka {way} {day(at, tz)}" + (f": było {old}" if old else ""))
+        lines.append(f"Stawka {way} {day(at if at.tzinfo else at.replace(tzinfo=UTC), tz)}" + (f": było {old}" if old else ""))
     return lines
 
 
+def _top(pay: dict[str, Any]) -> float:
+    return max(pay.get("b2b_max") or 0, pay.get("uop_max") or 0)
+
+
 def company_of(o: Offer, others: list[Offer], applied: list[tuple[str, str]]) -> dict[str, Any]:
-    """The offer's company beyond this advert: its other live adverts ([id, title, pay, mode, level], newest first)
-    and the person's applications to it ([title, how it stands])."""
+    """The offer's company beyond this advert: its other adverts the person's search finds ([id, title, pay, mode,
+    level], newest first) and the person's applications to it ([title, how it stands])."""
     rest = sorted((x for x in others if x.id != o.id), key=lambda x: x.posted_at or x.first_seen_at, reverse=True)
     return {
         "n": len(rest),
@@ -168,7 +195,8 @@ def about(text: str | None) -> tuple[list[str], int]:
 
 
 def offer_view(
-    o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo, company: dict[str, Any] | None = None
+    o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo, company: dict[str, Any] | None = None,
+    guess: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Needs o.company and o.sources loaded."""
     m = score(have, c, o)
@@ -202,6 +230,7 @@ def offer_view(
         "ni": [[n, int(n.lower() in have)] for n in o.nice_skills or []],
         "pay": [[p["main"], p["sub"], p["note"], p["short"], p["unit"]] for p in pay],
         "top": max(o.b2b_max or o.b2b_min or 0, o.uop_max or o.uop_min or 0),
+        "est": None if pay else guess_line(guess),
         "leave": _leave(o, pay),
         "mode": MODE.get(o.mode, o.mode), "rd": (o.remote_days or 0) if o.mode == "hybrid" else 0, "place": place, "cities": cities,
         "lv": ", ".join(o.seniority or []), "yrs": o.experience_years or 0, "la": languages,

@@ -239,7 +239,9 @@ function makeCvs() {
 
   // 13. The offers remember: the row says the CV went out, the opened one stays seen
   await p.goto(base + "/"); await p.waitForTimeout(1200);
-  ok((await text(".o-rows")).includes("CV wysłane"), "the offer's row says the CV went out", null);
+  // Under its score, the row says how far the application went (step 12 took it to the talks)
+  const sentMark = (await p.locator(".o-rows .o-row.is-sent .st").allTextContents()).join(", ");
+  ok(/rozmowa/.test(sentMark), "the offer's row says the CV went out, and how far it went", sentMark || null);
   await p.locator(".o-rows .o-row").nth(1).click(); await p.waitForTimeout(600);
   ok((await text(".a-foot")).includes("CV wysłane dziś"), "the foot says when", await text(".a-foot .o-cur"));
   // A saved offer and the mail switch are the server's too
