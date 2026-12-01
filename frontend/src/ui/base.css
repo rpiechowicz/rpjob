@@ -196,15 +196,15 @@ html{scrollbar-color:#3A3731 transparent}
 /* The app's frame (the owner, 2026-12-01: "chcę mieć więcej przestrzeni od góry… rp job oraz user może zostać, tylko user bez
    e-maila, i aby w centrum headera było ile ofert, bez tego description… menu po lewej stronie jako takie wiszące, na samych
    ikonach"). The header is one line: the mark, the view's title in its middle, the account. The menu is a rail of icons. */
-.rail{position:fixed;z-index:20;left:max(14px,calc((100vw - 1264px) / 2 - 40px));top:16px;bottom:16px;width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
+.rail{position:fixed;z-index:20;left:max(16px,calc((100vw - 1264px) / 2 - 56px));top:18px;bottom:16px;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:railIn .5s cubic-bezier(.22,1,.36,1) .12s both}
 @keyframes railIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .rail > *{pointer-events:auto}
 /* The places: one capsule, half way down */
 .rail-nav{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* The mark above it and the account below it stand alone, level with the title and with the foot */
-.rail a.rail-logo{position:absolute;top:0;left:50%;flex-direction:column;gap:2px;width:46px;height:44px;margin-left:-23px;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
+.rail a.rail-logo{position:absolute;top:0;left:50%;flex-direction:column;gap:3px;width:56px;height:54px;margin-left:-28px;font-size:18px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
 .rail a.rail-logo:hover{background:transparent}
-.rail a.rail-logo i{font-style:normal;padding:0 6px 1px;border-radius:6px;background:#4460F0;color:#FFFFFF;transition:background .15s}
+.rail a.rail-logo i{font-style:normal;padding:0 7px 2px;border-radius:7px;background:#4460F0;color:#FFFFFF;transition:background .15s}
 .rail a.rail-logo:hover i{background:#5A74FF}
 .rail a.rail-acc{position:absolute;bottom:-4px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%}
 .rail a.rail-acc:hover,.rail a.rail-acc[aria-current="page"]{background:transparent}
@@ -226,8 +226,8 @@ html{scrollbar-color:#3A3731 transparent}
 @media (min-width:941px){
   /* A window too narrow to leave the rail its margin gives it one */
   @media (max-width:1400px){
-    .page.app .w-wrap{padding-left:86px}
-    .page.page.app .w-wrap{--pl:86px}
+    .page.app .w-wrap{padding-left:100px}
+    .page.page.app .w-wrap{--pl:100px}
   }
   /* No header: the rail has the mark and the account. The view's title stands over the left column, as its heading; the
      sheet on the right starts at the window's top (the owner, 2026-12-01: "zamień stroną listę ze szczegółami") */

@@ -165,17 +165,23 @@
 /* Beyond the boards (the owner, 2026-12-01: "poluzuj to", the offer's history, its company): the requirement that holds
    back the most, under the list's bar; on the sheet the company's other adverts, and what we saw happen to this one. */
 /* The list's head: the search as chips, then one line of tabs and the order */
-.o-q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:12px;padding:4px 0 14px}
-.o-ql{font-size:11px;line-height:28px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
-.o-qc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.o-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:28px;box-sizing:border-box;padding:3px 10px;border:1px solid #33312B;border-radius:999px;background:#191815;color:#EFECE5;font-size:13px;line-height:1.35;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
-.o-chip:hover{border-color:#57534A;color:#FFFFFF}
-.o-chip.more{border-style:dashed;border-color:#3D4A8C;background:rgba(68,96,240,.08);color:#93A5FF}
-.o-chip.more b{font-weight:700;color:#C9D1FF}
-.o-chip.more:hover{border-color:#6F86FF;background:rgba(68,96,240,.12);color:#C9D1FF}
-.o-edit{display:inline-flex;align-items:center;gap:7px;height:28px;box-sizing:border-box;padding:0 11px;border:1px solid #2B2924;border-radius:8px;color:#EFECE5;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s}
-.o-edit:hover{border-color:#57534A;background:#1B1A17;color:#FFFFFF}
-.o-edit svg{color:#93A5FF}
+.o-find{margin:2px 0 4px;border:1px solid #2B2924;border-radius:12px;background:#151412;overflow:hidden}
+.o-find .cells{display:flex;align-items:stretch}
+.o-find .cell{flex:0 1 auto;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:9px 16px 10px;border-left:1px solid #24221E;color:inherit;text-decoration:none;transition:background .15s}
+.o-find .cell:first-child{border-left:0}
+.o-find .cell.wide{flex:1 1 auto}
+.o-find .cell:hover{background:#1B1A17}
+.o-find .k{font-size:10.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.o-find .v{font-size:13.5px;line-height:1.35;font-weight:600;color:#EFECE5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-find .v i{font-style:normal;font-weight:400;color:#8C877D}
+.o-find .edit{flex:none;display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:0 16px;border-left:1px solid #24221E;color:#93A5FF;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.o-find .edit:hover{background:rgba(68,96,240,.12);color:#C9D1FF}
+.o-find .hint{display:flex;align-items:center;gap:10px;padding:7px 16px 8px;border-top:1px solid #24221E;background:rgba(68,96,240,.07);color:#B5B0A6;font-size:12.5px;line-height:1.45;text-decoration:none;transition:background .15s}
+.o-find .hint:hover{background:rgba(68,96,240,.13)}
+.o-find .hint > i{flex:none;width:6px;height:6px;border-radius:50%;background:#6F86FF}
+.o-find .hint > span:first-of-type{flex:1 1 auto;min-width:0}
+.o-find .hint b{font-weight:600;color:#EFECE5}
+.o-find .hint .go{flex:none;font-weight:600;color:#93A5FF}
 .o-bar{display:flex;align-items:stretch;justify-content:space-between;gap:16px;border-bottom:1px solid #2B2924}
 .o-tabs{display:flex;gap:26px;min-width:0}
 .o-tabs button{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0;border:0;border-radius:4px;background:transparent;color:#8C877D;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .15s}
@@ -193,14 +199,22 @@
 @media (max-width:640px){
   .o-head .o-bar{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:0 12px}
   .o-tabs{gap:16px}
-  .o-q{grid-template-columns:minmax(0,1fr) auto}
-  .o-ql{display:none}
+  .o-find .cells{flex-wrap:wrap}
+  .o-find .cell{flex:1 1 40%;border-left:0;border-bottom:1px solid #24221E}
+  .o-find .cell.wide{flex-basis:100%}
+  .o-find .v{white-space:normal}
+  .o-find .edit{flex:1 1 100%;justify-content:center;min-height:40px;margin:0;border-left:0}
   .o-sort{margin:0 0 8px auto}
 }
 @media (prefers-reduced-motion:reduce){
   .o-tabs button::after{transition:none}
 }
 .page.app.fit .o-head + .o-rows .o-grp.first{padding-top:14px}
+.o-about{position:relative;max-height:6.4em;margin-top:10px;overflow:hidden;font-size:13px;line-height:1.6;color:#B5B0A6;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.o-about.all{max-height:none;-webkit-mask-image:none;mask-image:none}
+.o-about p{margin:0 0 7px}
+.o-abt{margin-top:2px;padding:4px 0;border:0;border-radius:4px;background:transparent;color:#93A5FF;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.o-abt:hover{color:#C9D1FF}
 
 /* The sheet, easier to read (the owner, 2026-12-01: "od Firma… bardziej czytelnie, dodaj więcej trochę kolorów"). Each section's
    name has a cobalt tick, the facts' icons are cobalt, what is whole is said in green; the company's adverts are rows with the

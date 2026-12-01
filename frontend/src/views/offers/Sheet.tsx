@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { fmt, plural } from "@/ui/format";
 
 import { endsSoon, expiry, type Offer, offerById, score, tok, type Token } from "./data";
@@ -94,6 +96,8 @@ type Props = {
 /** The open offer as a document: pay, facts, technologies marked against the CV, the advert's requirements, tasks, benefits, the score explained */
 export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxRef, onPick }: Props) {
   const mh = o ? o.mu.filter((x) => x[1]).length : 0;
+  // The description is folded to a few lines; unfolded, it is for this offer only
+  const [whole, setWhole] = useState(-1);
   return (
     <article className="a-sheet" aria-label="Otwarta oferta">
       <span className="a-fold" aria-hidden="true" />
@@ -159,6 +163,23 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
               </>
             ) : null}
 
+            {o.de.length > 0 ? (
+              <>
+                <Section name="Opis" note="z ogłoszenia" />
+                <div className={`o-about${whole === o.id ? " all" : ""}`}>
+                  {o.de.map((line, i) => (
+                    <p key={i}>{line}</p>
+                  ))}
+                </div>
+                {o.de.join(" ").length > 260 ? (
+                  <button type="button" className="o-abt w-f" aria-expanded={whole === o.id} onClick={() => setWhole(whole === o.id ? -1 : o.id)}>
+                    {whole === o.id ? "Zwiń opis" : "Pokaż więcej"}
+                  </button>
+                ) : null}
+                {o.dx && whole === o.id ? <p className="o-more" style={{ marginLeft: 0 }}>Reszta opisu w ogłoszeniu</p> : null}
+              </>
+            ) : null}
+
             {o.g.length > 0 ? (
               <>
                 <Section name="Wymagania" note="z ogłoszenia" />
@@ -196,6 +217,24 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
                 <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.7, color: "#B5B0A6" }}>{o.be.join(" · ") + (o.bx ? ` · +${o.bx}` : "")}</p>
               </>
             ) : null}
+
+            <Section name="Historia" />
+            <ul className="o-hist">
+              {o.hist.map((h, i) => (
+                <li key={i}>{h}</li>
+              ))}
+            </ul>
+            <p className="o-srcs">
+              {o.src.map((x, i) => (
+                <a key={i} className="w-f" href={x[1]} target="_blank" rel="noreferrer">
+                  {x[0]}
+                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
+                </a>
+              ))}
+            </p>
 
             {o.co.n > 0 || o.co.ap.length > 0 ? (
               <>
@@ -255,24 +294,6 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
                 ) : null}
               </>
             ) : null}
-
-            <Section name="Historia" />
-            <ul className="o-hist">
-              {o.hist.map((h, i) => (
-                <li key={i}>{h}</li>
-              ))}
-            </ul>
-            <p className="o-srcs">
-              {o.src.map((x, i) => (
-                <a key={i} className="w-f" href={x[1]} target="_blank" rel="noreferrer">
-                  {x[0]}
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
-                </a>
-              ))}
-            </p>
 
             <button type="button" className="o-why w-f" aria-expanded={fold} onClick={onFold}>
               <span>{`Skąd ocena ${score(o.s)}`}</span>

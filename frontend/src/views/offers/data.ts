@@ -1,6 +1,6 @@
 import { getAccount, getLoosen, getOffers, update, visitNow } from "@/account";
 import { fmt, hourText, plural, whenText } from "@/ui/format";
-import { searchLine } from "@/views/requirements/data";
+import { describe, searchLine } from "@/views/requirements/data";
 
 /**
  * The offers view's data: the adverts the saved search left, best match first (the server's, read into the account
@@ -53,6 +53,9 @@ export type Offer = {
   /** Tasks shown, and how many more the advert has */
   ta: string[];
   tx: number;
+  /** The start of the advert's own description, as paragraphs, and whether the advert has more of it */
+  de: string[];
+  dx: number;
   /** Benefits shown, and how many more */
   be: string[];
   bx: number;
@@ -101,6 +104,22 @@ export function keepNotify(on: boolean): void {
 }
 
 /** What the saved search asked for, as the line above the list says it */
+/** The search as named values, for the panel over the list: only the requirements that are set */
+export function searchFacts(): { k: string; v: string }[] {
+  const st = getAccount()?.search;
+  if (!st) return [];
+  const { lines, lvOn, roleOn } = describe(st);
+  const out: { k: string; v: string }[] = [];
+  if (st.techs.length) out.push({ k: "Technologie", v: lines[0].value });
+  if (roleOn.length) out.push({ k: "Stanowisko", v: lines[1].value });
+  if (lvOn.length) out.push({ k: "Poziom", v: lines[2].value });
+  out.push({ k: "Gdzie", v: lines[3].value });
+  if (st.minPay) out.push({ k: "Stawka", v: lines[4].value });
+  if (st.contracts.b2b !== st.contracts.uop) out.push({ k: "Umowa", v: lines[5].value });
+  if (st.excl.length) out.push({ k: "Nie chcę", v: lines[7].value });
+  return out;
+}
+
 export function searchLineNow(): string {
   const search = getAccount()?.search;
   return search ? searchLine(search) : "";

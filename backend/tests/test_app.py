@@ -397,6 +397,7 @@ def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
     assert view["hist"][0].startswith("U nas od") and "(20 dni)" in view["hist"][0]
     assert view["hist"][1].startswith("Odnowione") and view["hist"][2].startswith("Stawka podniesiona")
     assert "było 20–28 tys. B2B" in view["hist"][2]
+    assert view["de"] == [] and view["dx"] == 0
     assert view["co"]["n"] == 1 and view["co"]["of"][0][:2] == [other.id, "Backend Developer"]
     assert view["co"]["ap"] == [["Backend Developer", "rozmowy · 3.11.2026"]]
 
@@ -416,3 +417,12 @@ def test_the_applications_come_out_as_a_spreadsheet(ola, as_user, db):
     assert "\"'=1+1; pytać o zespół\"" in row and "https://example.com/job/1" in row
     # Another person's export has the heading only
     assert as_user(JAN).get("/api/applications/export.csv").content.decode("utf-8-sig").strip().count("\n") == 0
+
+
+def test_the_sheet_gets_the_start_of_the_adverts_description():
+    from rpjob.services.offerview import ABOUT_CHARS, about
+
+    assert about(None) == ([], 0)
+    assert about("Pierwszy akapit.\n\nDrugi akapit.") == (["Pierwszy akapit.", "Drugi akapit."], 0)
+    lines, more = about("słowo " * 400)
+    assert more == 1 and lines[0].endswith("…") and len(lines[0]) <= ABOUT_CHARS + 1

@@ -150,6 +150,23 @@ def company_of(o: Offer, others: list[Offer], applied: list[tuple[str, str]]) ->
     }
 
 
+#: How much of the advert's description the sheet gets
+ABOUT_CHARS = 1100
+ABOUT_LINES = 10
+
+
+def about(text: str | None) -> tuple[list[str], int]:
+    """The start of the advert's description as paragraphs, and whether there is more of it."""
+    if not text:
+        return [], 0
+    cut = text[:ABOUT_CHARS]
+    more = len(text) > ABOUT_CHARS
+    if more and " " in cut:
+        cut = cut.rsplit(" ", 1)[0] + "…"
+    lines = [ln for ln in cut.split("\n") if ln.strip()]
+    return lines[:ABOUT_LINES], int(more or len(lines) > ABOUT_LINES)
+
+
 def offer_view(
     o: Offer, have: set[str], c: Criteria, now: datetime, tz: ZoneInfo, company: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -176,6 +193,7 @@ def offer_view(
     tasks = list(o.tasks or [])
     benefits = [b["label"] for b in o.benefits or []]
     sources = sorted(o.sources, key=lambda x: x.id)
+    de, dx = about(o.description)
     url = next((x.url for x in sources if x.active), sources[0].url if sources else "")
     return {
         "id": o.id, "t": o.title, "c": o.company.name, "sz": size_text(o.company.size), "ag": int(bool(o.company.is_agency)),
@@ -190,6 +208,7 @@ def offer_view(
         "start": "" if not o.start else "od zaraz" if o.start == "ASAP" else "od " + _start_day(o.start, tz),
         "exp": "do " + day(o.expires_at, tz) if o.expires_at else "", "left": left,
         "eq": o.equipment or "", "d": posted, "ago": ago_text(posted), "nw": int(posted < 1),
+        "de": de, "dx": dx,
         "g": groups, "ta": tasks[:TASKS], "tx": max(0, len(tasks) - TASKS),
         "be": benefits[:BENEFITS], "bx": max(0, len(benefits) - BENEFITS), "u": url,
         "src": [[SOURCES[x.source].NAME if x.source in SOURCES else x.source, x.url] for x in _portals(sources)],
