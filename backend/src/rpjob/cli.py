@@ -21,23 +21,30 @@ def fetch(
     skip_details: bool = typer.Option(False, help="Only the list, no detail pages"),
     max_details: int | None = typer.Option(None, help="At most this many detail pages"),
     list_file: Path | None = typer.Option(None, help="Read the NFJ list from a saved /api/posting JSON instead"),
+    source: str | None = typer.Option(None, help="Only this portal (nfj, ...); every one when left out"),
 ) -> None:
     """Fetch the offers now (what the worker does at 7:00 and 15:00)."""
-    from rpjob.services.ingest import run_nfj
+    from rpjob.services.ingest import run_source
+    from rpjob.sources import SOURCES
 
+    if source is not None and source not in SOURCES:
+        raise typer.BadParameter(f"no such portal; there are: {', '.join(SOURCES)}")
     postings = json.loads(list_file.read_text(encoding="utf-8"))["postings"] if list_file else None
     with get_sessionmaker()() as s:
-        run = run_nfj(s, max_details=max_details, skip_details=skip_details, postings=postings)
-        typer.echo(f"{run.status}: {run.stats}{' ' + run.error if run.error else ''}")
+        for key in [source or "nfj"] if (source or list_file) else list(SOURCES):
+            run = run_source(s, key, max_details=max_details, skip_details=skip_details, postings=postings)
+            typer.echo(f"{key} {run.status}: {run.stats}{' ' + run.error if run.error else ''}")
 
 
 @app.command()
 def details(max_details: int | None = typer.Option(None, "--max", help="At most this many")) -> None:
     """Fetch the detail pages that are missing or stale."""
     from rpjob.services.ingest import fetch_details
+    from rpjob.sources import SOURCES
 
     with get_sessionmaker()() as s:
-        typer.echo(fetch_details(s, max_details=max_details))
+        for key in SOURCES:
+            typer.echo(f"{key}: {fetch_details(s, max_details=max_details, source=key)}")
 
 
 @app.command()

@@ -1,0 +1,56 @@
+/* The account's page. It has no board of its own (the owner, 2026-12-01, asked for the view: sign-out, deleting the CV and
+   the account, invitations, the state of the sources); it is built from the app's parts: the sheet on the left, a list on the right. */
+.k-sheet{padding:22px 26px 24px}
+.k-lab{margin:0;font-size:12px;line-height:1.5;color:#8C877D}
+.k-mail{margin:4px 0 0;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-0.01em;color:#FFFFFF;overflow-wrap:anywhere}
+.k-facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 0;font-size:13.5px;line-height:1.5;color:#B5B0A6}
+.k-sec{margin-top:22px;padding-top:20px;border-top:1px solid #2B2924}
+.k-h{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:#EFECE5}
+.k-p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#B5B0A6;text-wrap:pretty}
+.k-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.k-btn{height:42px;font-size:14px}
+.k-btn[disabled]{opacity:.45;cursor:default}
+.k-btn.danger{border-color:#5A3327;color:#F0A35E}
+.k-btn.danger:hover{border-color:#F0A35E;background:#1D1512}
+.k-btn.main{border-color:transparent;background:#F1EEE6;color:#15140F}
+.k-btn.main:hover{border-color:transparent;background:#FFFFFF}
+.k-err{margin:10px 0 0;font-size:13px;line-height:1.5;color:#F0A35E}
+.k-ok{margin:10px 0 0;font-size:13px;line-height:1.5;color:#7CCFA4}
+
+.k-side{display:flex;flex-direction:column;gap:34px;min-width:0;padding-bottom:8px}
+.k-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #2B2924}
+.k-head h2{margin:0;font-size:17px;line-height:1.4;font-weight:600;color:#FFFFFF}
+.k-head span{font-size:12.5px;color:#8C877D}
+.k-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin-top:14px}
+.k-in{box-sizing:border-box;width:100%;height:42px;padding:0 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14.5px;transition:border-color .15s}
+.k-in::placeholder{color:#6E6A62}
+.k-in:hover{border-color:#57534B}
+.k-in:focus{outline:none;border-color:#93A5FF}
+.k-link{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 10px 10px 14px;border:1px solid #2F3A66;border-radius:10px;background:#141725;animation:wUp .3s cubic-bezier(.22,1,.36,1) both}
+.k-link code{flex:1 1 0;min-width:0;font-size:12.5px;line-height:1.5;color:#C9D2FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-link .k-btn{height:36px;flex:none}
+.k-list{list-style:none;margin:6px 0 0;padding:0}
+.k-item{display:flex;align-items:center;gap:14px;min-height:56px;padding:9px 0;border-bottom:1px solid #22201C}
+.k-item > div{flex:1 1 0;min-width:0}
+.k-t{display:block;font-size:14.5px;line-height:1.4;font-weight:600;color:#EFECE5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-s{display:block;margin-top:1px;font-size:12.5px;line-height:1.5;color:#8C877D}
+.k-pill{flex:none;padding:3px 9px;border:1px solid #3A3731;border-radius:999px;font-size:12px;line-height:1.5;color:#B5B0A6;white-space:nowrap}
+.k-pill.open{border-color:#2F3A66;color:#93A5FF}
+.k-pill.ok,.k-pill.used{border-color:#2C4A3B;color:#7CCFA4}
+.k-pill.failed{border-color:#5A3327;color:#F0A35E}
+.k-x{flex:none;min-height:36px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:#8C877D;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .15s}
+.k-x:hover{color:#F0A35E}
+.k-none{margin:14px 0 0;font-size:13.5px;line-height:1.55;color:#8C877D}
+.k-num{flex:none;text-align:right;font-size:14.5px;font-weight:600;color:#EFECE5;white-space:nowrap}
+.k-num small{display:block;font-size:12px;font-weight:400;color:#8C877D}
+
+@media (max-width:940px){
+  .k-sheet{position:relative;top:0}
+}
+@media (max-width:640px){
+  .k-sheet{padding:18px 18px 20px}
+  .k-form{grid-template-columns:minmax(0,1fr)}
+  .k-in{font-size:16px}
+  .k-item{flex-wrap:wrap;gap:6px 12px}
+  .k-item > div{flex-basis:100%}
+}

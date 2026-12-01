@@ -23,6 +23,10 @@ class ListItem:
     #: Skill tags shown in the list (NFJ: the top three musts)
     tags: list[str] = field(default_factory=list)
     logo_url: str | None = None
+    #: What a portal's list says beyond NFJ's: the welcome skills, the languages, the day the advert ends
+    nice: list[str] = field(default_factory=list)
+    languages: list[dict[str, Any]] = field(default_factory=list)
+    expires_at: datetime | None = None
 
 
 @dataclass

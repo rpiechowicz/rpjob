@@ -1,0 +1,114 @@
+{
+ "isFound": true,
+ "isExpired": false,
+ "jobOfferDetails": {
+  "id": 36117,
+  "jobOfferKey": "b0a74a30-27b9-496c-9698-35a49749af54",
+  "division": "IT",
+  "mainCategory": "Pozostali specjaliści IT",
+  "subCategory": "ERP",
+  "tags": [],
+  "language": "en",
+  "jobTitle": "SAP ABAP Developer / SAP Consultant (HCM)",
+  "experienceLevel": "Senior",
+  "minimalExperienceInField": 0,
+  "jobDescription": "<h3>Requirements:</h3><ul><li>Minimum 3 years of experience working with SAP HCM (modules PY, PA, PT, OM)</li><li>Understanding of payroll processes and HR administration, including payroll schema and rule configuration</li><li>Ability to configure SAP HCM systems according to client needs</li><li>Experience in analyzing and resolving payroll and HR data-related issues</li><li>Strong background in analyzing business processes, optimization, and project implementation</li><li>Ability to debug errors and make changes in code (ABAP)</li></ul>",
+  "candidateProfile": "<h3>Responsibilities:</h3><ul><li>Implementing the SAP system and supporting SAP HCM system users</li><li>Configuring the SAP HCM module</li><li>Direct collaboration with clients on current system needs</li><li>Handling requests from the Help Desk platform</li><li>Participation in system development projects</li></ul><h3>We offer:</h3><ul><li>Friendly work atmosphere</li><li>Personal development and new challenges</li><li>Motivational pay system based on work results</li><li>Medical care</li><li>Sports package</li><li>Internal and external training with the possibility of obtaining certificates</li><li>Fixed working hours</li></ul>",
+  "referenceNumber": "TQ0102300",
+  "salaryRange": {
+   "lowerBound": 25000.0,
+   "upperBound": 30000.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "normalizedSalaryRange": {
+   "lowerBound": 25000.0,
+   "upperBound": 30000.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "isSalaryNormalized": false,
+  "isSecondarySalaryNormalized": false,
+  "workload": "100%",
+  "workHours": "Elastyczne godziny pracy",
+  "remotePossible": "W całości",
+  "officeHours": "7-20",
+  "benefits": {
+   "trainingBudget": false,
+   "inHouseTrainings": true,
+   "conferenceBudget": false,
+   "medicalCare": true,
+   "insurance": false,
+   "sportSubscription": true,
+   "languageClasses": false,
+   "freeCoffee": false,
+   "freeBeverages": false,
+   "freeLunch": false,
+   "carParking": false,
+   "bikeParking": false,
+   "chillOutRoom": false,
+   "relocationPackage": false,
+   "b2bPaidVacationLeave": false,
+   "b2bPaidSickLeave": false
+  },
+  "numberOfDataProcessingDays": 90,
+  "numberOfFutureRecruitmentDataProcessingDays": 365,
+  "requiredSkills": [
+   {
+    "name": "SAP",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "ABAP",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "SAP HCM",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   }
+  ],
+  "requiredLanguages": [
+   {
+    "name": "Polski",
+    "skillType": "expert",
+    "skillLevel": "Expert"
+   },
+   {
+    "name": "Angielski",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   }
+  ],
+  "locations": [
+   {
+    "street": "Centrum",
+    "buildingNumber": "",
+    "city": "Poznań",
+    "country": "Polska",
+    "latitude": 52.4093634,
+    "longitude": 16.9317991,
+    "id": 36332,
+    "isDeleted": false
+   }
+  ],
+  "validFrom": "2026-07-30T08:46:25.8050024+02:00",
+  "validTo": "2027-01-01T10:30:11.8837168+01:00",
+  "companyName": "TeamQuest sp. z o.o.",
+  "companyDisplayName": "TeamQuest",
+  "companySize": "20+",
+  "companyWebsiteUrl": "https://teamquest.pl",
+  "companyAbout": "",
+  "companyAddress": "Centrum, Poznań",
+  "companyCity": "Poznań",
+  "companyUrl": "teamquest",
+  "companyLogoUrl": "https://cdn.solid.jobs/companies/logos/55c1bdeef5500657f1a3ecb4a373ecc98c9ac59fd6d0c7b658f7e5d4fc3f15db.png",
+  "jobOfferUrl": "teamquest-sap-abap-developer-sap-consultant-hcm",
+  "jobOfferShortUrl": "phh5l8gj",
+  "isImportedFromThirdPartyPortal": false
+ }
+}

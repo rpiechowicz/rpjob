@@ -17,6 +17,7 @@ const Requirements = lazy(() => import("@/views/Requirements"));
 const Searching = lazy(() => import("@/views/Searching"));
 const Offers = lazy(() => import("@/views/Offers"));
 const Applications = lazy(() => import("@/views/Applications"));
+const Account = lazy(() => import("@/views/Account"));
 // The sample account, for looking at the app without walking the first run. Not in a production build
 const Demo = import.meta.env.DEV ? lazy(() => import("@/demo")) : null;
 // Starting over: the signed-in account with nothing of its own, back at the gate. Not in a production build either
@@ -68,6 +69,8 @@ const app = (
           <Route path={PATHS.myRequirements} element={<Guard need="ready"><Requirements mode="app" /></Guard>} />
           <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
           <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
+          {/* The account: open to anyone signed in, at any step */}
+          <Route path={PATHS.account} element={<Guard need="account"><Account /></Guard>} />
           {Demo ? <Route path="/demo" element={<Demo />} /> : null}
           {Reset ? <Route path="/reset" element={<Reset />} /> : null}
           <Route path="*" element={<Navigate to={PATHS.offers} replace />} />

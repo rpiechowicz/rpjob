@@ -146,7 +146,8 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
 .logo{display:flex;align-items:center;gap:3px;min-height:44px;border-radius:6px;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#EFECE5;text-decoration:none}
 .logo:hover{color:#EFECE5}
 .logo-job{padding:0 6px 1px;border-radius:6px;background:#4460F0;color:#FFFFFF}
-.account{display:flex;align-items:center;gap:12px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.account{display:flex;align-items:center;gap:12px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+.account[aria-current="page"] .w-av{border-color:#EFECE5}
 .account .w-acc-n{font-size:12.5px;line-height:1.4;color:#8C877D}
 .account .w-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;border:1px solid #3A3731;border-radius:50%;font-size:13px;font-weight:600;color:#EFECE5}
 /* The app's views fit the window (the owner's note, 2026-11-11: "trzeba zrobić tak, aby widok główny nie scrollował się; oferty i CV może,

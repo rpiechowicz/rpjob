@@ -17,6 +17,7 @@ export const PATHS = {
   myRequirements: "/moje-wymagania",
   cv: "/cv",
   searchAgain: "/szukanie-ponowne",
+  account: "/konto",
 } as const;
 
 const NAV = [
@@ -94,10 +95,10 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
             </nav>
           ) : null}
           {mode !== "gate" ? (
-            <button type="button" className="w-acc w-f account" aria-label={`Konto: ${account}`}>
+            <Link to={PATHS.account} className="w-acc w-f account" aria-label={`Konto: ${account}`}>
               <span className="w-acc-n w-mono">{account}</span>
               <span className="w-av">{account.charAt(0).toUpperCase()}</span>
-            </button>
+            </Link>
           ) : null}
         </div>
       </header>
