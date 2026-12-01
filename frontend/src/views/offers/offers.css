@@ -267,7 +267,10 @@
 .o-wantp .hint .m{color:#7CCFA4}
 
 /* The marks of a row, under its pay, all alike (List.tsx); a new row also has a dashed frame */
-.v-offers .o-marks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;margin-top:8px}
+/* One under another, so the pay's column stays as narrow as the pay and the title keeps its width (the owner, of a row
+   with two marks side by side: "się nie mieści kompaktowo") */
+.v-offers .o-marks{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:7px}
+.v-offers .o-row .pr{min-width:0;max-width:150px}
 .v-offers .o-marks .o-pill{margin-top:0;gap:5px}
 .v-offers .o-pill.snt{color:#93A5FF}
 .v-offers .o-pill.new{color:#7CCFA4}
@@ -282,7 +285,8 @@
 .v-offers .o-est .n{flex:1 0 100%;margin-top:3px;font-size:12.5px;line-height:1.45;color:#8C877D}
 @media (max-width:940px){
   .v-offers .o-row.is-new::after{inset:4px -10px 3px}
-  .v-offers .o-marks{justify-content:flex-start;margin-top:0}
+  .v-offers .o-marks{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:0}
+  .v-offers .o-row .pr{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){
   .v-offers .o-doc.out{filter:none}
