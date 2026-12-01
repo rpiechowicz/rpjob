@@ -46,6 +46,9 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 - `/demo` (development build only; the API needs `DEV_TOOLS=true`) makes the sample account on the local server and signs it
   in past the first run: a return after three days with applications under way; `/demo?stan=nowe` is the moment after the
   first search. It is made anew on every visit.
+- `/reset` (same conditions) sets the signed-in account back to its first day (no CV, no search, no marks, no applications),
+  signs it out and opens the gate, so the whole path can be walked from zero with one's own address; `/reset?zostan`
+  keeps it signed in and opens Welcome.
 - Not designed yet, so provisional where the real backend needed them: the screen for a server that cannot be reached
   (`ui/Unreachable.tsx`), the gate's words for "too many tries" and "no connection", the line in the CV tab's foot when a
   newer file is refused, a search that leaves nothing.
@@ -53,7 +56,7 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 ## Checking your work
 - The whole flow as a new person against the local backend, with assertions: `node design/tools/walk.cjs <port> <out dir>`
   (gate → CV → analysis → requirements → search → offers → application → tabs → a newer CV → the sample account → an
-  invitation). It needs the API running with `DEV_LOGIN_CODE=424242` and `DEV_TOOLS=true` (the repo's `.env`); it makes
+  invitation). It needs the API running with `DEV_LOGIN_CODE=000000` and `DEV_TOOLS=true` (the repo's `.env`); it makes
   its own accounts at example.com and takes them away again. Run it after touching `account.ts`, a `data.ts`, the routes
   or the API. `design/tools/shoot.cjs` and `step.cjs` open the sample account first.
 - The backend: `cd backend && .venv/Scripts/python -m pytest tests -q` (needs the Postgres of `docker compose up -d db`).

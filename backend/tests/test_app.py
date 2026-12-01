@@ -3,19 +3,19 @@ state, the search and its offers, the marks, the applications."""
 
 import io
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import select
 
+from rpjob.api.dev import SAMPLE_CV
 from rpjob.config import get_settings
 from rpjob.main import create_app
 from rpjob.models import Company, CvDocument, Offer, OfferSource, User
 from rpjob.services import accounts
 
-SAMPLE = (Path(__file__).parent / "fixtures" / "cv_sample.txt").read_text(encoding="utf-8")
+SAMPLE = SAMPLE_CV.read_text(encoding="utf-8")
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 JAN = "jan@example.com"
 #: The sample CV's search: what its reading hands to the requirements
@@ -341,6 +341,13 @@ def test_the_local_tools_put_the_sample_account_in_place(db, _clean_tables, monk
     assert browser.post("/api/dev/demo", json={}).status_code == 204
     assert state(browser)["search"] is None
     assert db.scalar(select(User).where(User.email == "rafal@example.com")) is not None
+    # The signed-in account can be set back to its first day: still there and signed in, with nothing of its own
+    browser.put("/api/search", json=SEARCH)
+    assert state(browser)["search"] is not None
+    assert browser.post("/api/dev/reset", json={}).status_code == 204
+    s = state(browser)
+    assert s["user"]["email"] == "rafal@example.com" and s["cv"] is None and s["search"] is None and s["applications"] == []
+    assert browser.post("/api/dev/demo", json={}).status_code == 204
     # A made-up account can be taken away whole; a real address is never touched
     assert browser.post("/api/dev/forget", json={"email": "someone@elsewhere.org"}).status_code == 422
     assert browser.post("/api/dev/forget", json={}).status_code == 204

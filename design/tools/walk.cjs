@@ -1,7 +1,7 @@
 // A walk through the whole app as one new person, against the real local backend:
 // gate → CV → analysis → requirements → search → offers → application → tabs → a newer CV → the sample account → an invitation.
 // usage: node walk.cjs <port of the app> <out dir> [port of the API, default 8010]
-// Needs the API running with DEV_LOGIN_CODE=424242 and DEV_TOOLS=true (the repo's .env): the code signs in without a
+// Needs the API running with DEV_LOGIN_CODE=000000 and DEV_TOOLS=true (the repo's .env): the code signs in without a
 // mailbox, the tools take the walk's made-up accounts (…@example.com) away before it starts. Nothing leaves the machine.
 const path = require("path");
 const fs = require("fs");
@@ -14,7 +14,7 @@ const [port, out, apiPort = "8010"] = process.argv.slice(2);
 const base = "http://localhost:" + port;
 const api = "http://127.0.0.1:" + apiPort + "/api";
 const BACKEND = path.join(__dirname, "../../backend");
-const CODE = "424242";
+const CODE = "000000";
 let failed = 0;
 const ok = (cond, what, got) => {
   if (!cond) failed++;
@@ -30,7 +30,7 @@ function makeCvs() {
     "import sys",
     "from pathlib import Path",
     "from docx import Document",
-    "text = Path('tests/fixtures/cv_sample.txt').read_text(encoding='utf-8')",
+    "text = Path('src/rpjob/api/cv_sample.txt').read_text(encoding='utf-8')",
     "newer = text.replace('• Wdrożenia na AWS', '• API w GraphQL dla aplikacji mobilnej.\\n• Wdrożenia na AWS').replace('Git, Linux, Tailwind', 'Git, Linux, Tailwind, GraphQL')",
     "for name, body in (('Moje_CV.docx', text), ('Moje_CV_v2.docx', newer)):",
     "    doc = Document()",
@@ -95,14 +95,13 @@ function makeCvs() {
   await p.fill("#g-email", mail);
   await p.getByText("Wyślij kod").click();
   await p.waitForSelector("#g-code", { timeout: 8000 });
-  await p.fill("#g-code", "000000"); await p.waitForTimeout(1800);
+  await p.fill("#g-code", "111111"); await p.waitForTimeout(1800);
   ok(!(await p.getByText("Jesteś w środku").count()), "a wrong code does not sign in", null);
   await p.fill("#g-code", CODE);
-  await p.getByText("Jesteś w środku").waitFor({ timeout: 8000 });
+  await p.getByText("Upuść CV tutaj").waitFor({ timeout: 8000 });
   await p.waitForTimeout(900);
   await shot("w1-gate-in");
-  await p.getByText("Zaczynamy od CV").click(); await p.waitForTimeout(900);
-  ok(at() === "/start", "a new account has no CV: the gate leads to Welcome", at());
+  ok(at() === "/start", "a new account has no CV: the gate goes straight on to Welcome", at());
   ok((await text("header")).includes(mail), "the header shows the signed-in address", await text("header"));
 
   // 3. Guards of the first run
@@ -122,7 +121,7 @@ function makeCvs() {
   await shot("w2-welcome-cv");
   await p.getByText("Analizuj CV").click(); await p.waitForTimeout(600);
   ok(at() === "/analiza", "the CV leads to the analysis", at());
-  await p.getByText("Przeczytane w 4,7 s").waitFor({ timeout: 12000 });
+  await p.getByText("Przeczytane w 2,4 s").waitFor({ timeout: 12000 });
   await p.waitForTimeout(1500);
   const work4 = await text(".a-work");
   ok(work4.includes("Moje_CV.docx"), "the analysis names the uploaded file", work4.slice(0, 120));
@@ -143,7 +142,7 @@ function makeCvs() {
   // 6. Back to the analysis after a reload (the server remembers), a pick taken away: the technologies start again, the rest of the walk stays
   await p.locator(".a-foot .w-b1").click(); await p.waitForTimeout(900); // Dalej: Stanowisko
   await p.goto(base + "/analiza");
-  await p.getByText("Przeczytane w 4,7 s").waitFor({ timeout: 12000 });
+  await p.getByText("Przeczytane w 2,4 s").waitFor({ timeout: 12000 });
   ok(await p.getByLabel("Nie szukam w Node.js").count() === 1, "the analysis remembers the picks across a reload", null);
   await p.getByLabel("Nie szukam w Node.js").click(); await p.waitForTimeout(300);
   await p.getByText("Dalej: czego szukasz").click(); await p.waitForTimeout(900);
@@ -304,8 +303,7 @@ function makeCvs() {
   await signOut();
   await p.goto(base + link); await p.waitForTimeout(900);
   await shot("w13-invitation");
-  await signIn(invited, "Konto gotowe");
-  await p.getByText("Zaczynamy od CV").click(); await p.waitForTimeout(900);
+  await signIn(invited, "Upuść CV tutaj");
   ok(at() === "/start", "an invitation leads to Welcome", at());
   await p.goto(base + "/"); await p.waitForTimeout(600);
   ok(at() === "/start", "and its account is empty", at());
