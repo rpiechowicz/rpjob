@@ -475,3 +475,9 @@ html{scrollbar-color:#3A3731 transparent}
   /* The bar is the head's edge: no rule under it */
   .o-head .o-bar{border-bottom-color:transparent}
 }
+/* The bar reaches as far as the highlight under the open row (.o-mark, 14 px past the rows on each side): one width for the
+   head and the list (the owner, 2026-12-01: "daj na całość width") */
+@media (min-width:941px){
+  .page.app .o-head .o-tabs{margin:0 -14px}
+  .page.app .o-head .o-bar:has(> .o-tools) .o-tabs{margin-right:0}
+}
