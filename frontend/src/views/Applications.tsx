@@ -181,7 +181,8 @@ export default function Applications() {
   const takeBack = () => {
     if (!undo) return;
     clearTimeout(undoT.current);
-    setApps(apps.map((x) => (x.id === undo.id ? undo.was : x)));
+    // The step is taken back; a note written since is not part of it and stays
+    setApps(apps.map((x) => (x.id === undo.id ? { ...undo.was, note: x.note } : x)));
     setUndo(null);
     setSeq((s) => ({ ...s, go: s.go + 1, up: s.up + 1, list: s.list + 1 }));
   };

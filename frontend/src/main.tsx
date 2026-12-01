@@ -4,7 +4,9 @@ import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
-import { load, useAccount } from "@/account";
+import { load, useAccount, useOpened } from "@/account";
+import { Failed } from "@/ui/Failed";
+import { SavingNotice } from "@/ui/Saving";
 import { PATHS } from "@/ui/Shell";
 import { Unreachable } from "@/ui/Unreachable";
 
@@ -40,30 +42,41 @@ function Guard({ need, children }: { need: Need; children: React.ReactNode }) {
 
 const root = createRoot(document.getElementById("root")!);
 
+/** The views. They open anew when the account had to be read again behind them (a change the server refused) */
+function Views() {
+  const opened = useOpened();
+  return (
+    <Failed key={opened}>
+      <Suspense fallback={null}>
+        <Routes>
+          {/* The door: sign in with a code from the mail, or open an invitation */}
+          <Route path={PATHS.gate} element={<Gate entry="login" />} />
+          <Route path="/zaproszenie/:token" element={<Gate entry="invite" />} />
+          {/* The first run: CV, analysis, requirements, the search */}
+          <Route path={PATHS.welcome} element={<Guard need="account"><Welcome /></Guard>} />
+          <Route path={PATHS.analysis} element={<Guard need="cv"><Analysis mode="start" /></Guard>} />
+          <Route path={PATHS.requirements} element={<Guard need="cv"><Requirements mode="start" /></Guard>} />
+          <Route path={PATHS.search} element={<Guard need="search"><Searching mode="start" /></Guard>} />
+          {/* The app: the offers are its home; the tabs are the same views in their other mode */}
+          <Route path={PATHS.offers} element={<Guard need="ready"><Offers /></Guard>} />
+          <Route path={PATHS.applications} element={<Guard need="ready"><Applications /></Guard>} />
+          <Route path={PATHS.myRequirements} element={<Guard need="ready"><Requirements mode="app" /></Guard>} />
+          <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
+          <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
+          {Demo ? <Route path="/demo" element={<Demo />} /> : null}
+          <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
+        </Routes>
+      </Suspense>
+    </Failed>
+  );
+}
+
 // No StrictMode: its double mounting in development leaves motion components (React Bits) half-initialised.
 // Production mounts once anyway.
 const app = (
   <BrowserRouter>
-    <Suspense fallback={null}>
-      <Routes>
-        {/* The door: sign in with a code from the mail, or open an invitation */}
-        <Route path={PATHS.gate} element={<Gate entry="login" />} />
-        <Route path="/zaproszenie/:token" element={<Gate entry="invite" />} />
-        {/* The first run: CV, analysis, requirements, the search */}
-        <Route path={PATHS.welcome} element={<Guard need="account"><Welcome /></Guard>} />
-        <Route path={PATHS.analysis} element={<Guard need="cv"><Analysis mode="start" /></Guard>} />
-        <Route path={PATHS.requirements} element={<Guard need="cv"><Requirements mode="start" /></Guard>} />
-        <Route path={PATHS.search} element={<Guard need="search"><Searching mode="start" /></Guard>} />
-        {/* The app: the offers are its home; the tabs are the same views in their other mode */}
-        <Route path={PATHS.offers} element={<Guard need="ready"><Offers /></Guard>} />
-        <Route path={PATHS.applications} element={<Guard need="ready"><Applications /></Guard>} />
-        <Route path={PATHS.myRequirements} element={<Guard need="ready"><Requirements mode="app" /></Guard>} />
-        <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
-        <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
-        {Demo ? <Route path="/demo" element={<Demo />} /> : null}
-        <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
-      </Routes>
-    </Suspense>
+    <SavingNotice />
+    <Views />
   </BrowserRouter>
 );
 

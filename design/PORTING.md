@@ -33,6 +33,8 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
   the applications. All of it is the server's (`GET /api/app`, `GET /api/offers`). It is read once, before the app renders
   anything (`load()` in `main.tsx`), so every view opens at once and no view has a state of waiting. A change goes through
   `update(patch)`: seen here right away, sent to the server behind it, one write after another (`settled()` waits for them).
+  A write the server cannot be reached for is tried again until it can be, the ones behind it waiting; one the server
+  refuses is given up and the account is read again, the views opening anew on it. `settled()` rejects in both cases.
   A view reaches the account only through its own `data.ts`.
 - Nothing is the boards' sample any more, except what happened in the applications of the sample account
   (`sampleApplications`, for /demo): the adverts they went to are the best matches the server has.
@@ -48,7 +50,9 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
   in past the first run: a return after three days with applications under way; `/demo?stan=nowe` is the moment after the
   first search. It is made anew on every visit.
 - Not designed yet, so provisional where the real backend needed them: the screen for a server that cannot be reached
-  (`ui/Unreachable.tsx`), the gate's words for "too many tries" and "no connection", the line in the CV tab's foot when a
+  (`ui/Unreachable.tsx`), also shown when a view cannot be drawn or loaded (`ui/Failed.tsx`, the one class
+  component: React catches a render's error no other way), the line that says a change is not saved yet or was refused
+  (`ui/Saving.tsx`), the gate's words for "too many tries" and "no connection", the line in the CV tab's foot when a
   newer file is refused, a search that leaves nothing.
 
 ## Checking your work

@@ -235,16 +235,14 @@ export function take(patch: Partial<Pick<Account, "cv" | "searchedAt" | "last" |
 
 export function signOut(): void {
   if (!account) return;
-  window.clearTimeout(flowTimer);
-  flowTimer = 0;
+  endWrites();
   visit = null;
   put(null, null);
   void api.post("/auth/logout").catch(() => undefined);
 }
 
 onSessionEnd(() => {
-  window.clearTimeout(flowTimer);
-  flowTimer = 0;
+  endWrites();
   visit = null;
   put(null, null);
 });
@@ -253,34 +251,160 @@ onSessionEnd(() => {
 
 let queue: Promise<unknown> = Promise.resolve();
 
+/**
+ * How the writes are doing. "waiting": the server is out of reach or stumbling, and what the person changed waits in
+ * its line to be sent again (nothing is lost while the page stays open). "refused": the server said no to a change,
+ * and the account was read again, so the page shows what the server has.
+ */
+export type Saving = "ok" | "waiting" | "refused";
+const REFUSED_SHOWN_MS = 8000;
+let saving: Saving = "ok";
+let savingTimer = 0;
+const savingWatchers = new Set<() => void>();
+
+function setSaving(next: Saving): void {
+  window.clearTimeout(savingTimer);
+  if (next === "refused") savingTimer = window.setTimeout(() => setSaving("ok"), REFUSED_SHOWN_MS);
+  if (saving === next) return;
+  saving = next;
+  savingWatchers.forEach((fn) => fn());
+}
+export function useSaving(): Saving {
+  return useSyncExternalStore(
+    (fn) => {
+      savingWatchers.add(fn);
+      return () => savingWatchers.delete(fn);
+    },
+    () => saving,
+  );
+}
+
+// The views keep what the person is doing in their own state, begun from the account when they open. After the account
+// was read again because a change was refused, they open anew (see main.tsx), or they would go on showing the change
+let opened = 0;
+function reopen(): void {
+  opened++;
+  savingWatchers.forEach((fn) => fn());
+}
+export function useOpened(): number {
+  return useSyncExternalStore(
+    (fn) => {
+      savingWatchers.add(fn);
+      return () => savingWatchers.delete(fn);
+    },
+    () => opened,
+  );
+}
+
+const unreachable = (e: unknown) => e instanceof ApiError && (e.status === 0 || e.status >= 500);
+
 /** Asks once more after a moment when the server is out of reach or stumbling. A "no" is final */
 export async function patiently(job: () => Promise<unknown>): Promise<unknown> {
   try {
     return await job();
   } catch (e) {
-    // The server out of reach or stumbling: once more after a moment. A "no" is final
-    if (!(e instanceof ApiError) || (e.status !== 0 && e.status < 500)) throw e;
+    if (!unreachable(e)) throw e;
     await new Promise((r) => setTimeout(r, 1500));
     return job();
   }
 }
 
-/** Puts a write at the end of the line. What it resolves to never throws: a failed write is reported, the next ones go on */
+/** A pause before the next try, cut short when the browser says the connection is back */
+function untilNextTry(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("online", done);
+      resolve();
+    };
+    const timer = window.setTimeout(done, ms);
+    window.addEventListener("online", done);
+  });
+}
+
+// Who waits for the line to empty is told when it stops moving instead (see settled)
+let onStall: (() => void)[] = [];
+// Changes the server said no to, counted: a wait for the line can tell that one of its own was among them
+let refusals = 0;
+
+/** One write, asked for until the server answers. Its "no" is thrown; while it cannot be reached the line waits behind it */
+async function deliver(job: () => Promise<unknown>, epoch: number): Promise<void> {
+  for (let tries = 0; ; tries++) {
+    try {
+      await job();
+      if (saving === "waiting") setSaving("ok");
+      return;
+    } catch (e) {
+      // Signed out meanwhile: the change was another account's, or nobody's
+      if (!unreachable(e) || epoch !== sessionEpoch) throw e;
+      // A server that answers, and answers the same error every time, will not take this change: the line moves on
+      if ((e as ApiError).status !== 0 && tries >= 3) throw e;
+      if (tries >= 1) {
+        setSaving("waiting");
+        onStall.splice(0).forEach((fn) => fn());
+      }
+      await untilNextTry(Math.min(1500 * 2 ** tries, 20_000));
+    }
+  }
+}
+
+// Changes with every sign-out: a write still in its line then belongs to nobody and is let go
+let sessionEpoch = 0;
+function endWrites(): void {
+  sessionEpoch++;
+  window.clearTimeout(flowTimer);
+  flowTimer = 0;
+  pendingApps.forEach((p) => window.clearTimeout(p.timer));
+  pendingApps.clear();
+  setSaving("ok");
+}
+
+/**
+ * Puts a write at the end of the line. What it resolves to never throws. A write the server cannot be reached for is
+ * tried again until it can (the ones behind it wait, so the order holds); one the server refuses is given up, and the
+ * account is read again so that the page does not go on showing what was not saved.
+ */
 export function write(job: () => Promise<unknown>): Promise<void> {
-  const run = queue.then(() => patiently(job)).then(
+  const epoch = sessionEpoch;
+  const run = queue.then(() => (epoch === sessionEpoch ? deliver(job, epoch) : undefined)).then(
     () => undefined,
     (e: unknown) => {
-      if (!(e instanceof ApiError && e.status === 401)) console.error("rpjob: a change was not saved", e);
+      if (epoch !== sessionEpoch || (e instanceof ApiError && e.status === 401)) return;
+      console.error("rpjob: a change was not saved", e);
+      refusals++;
+      setSaving("refused");
+      // After everything already in the line: what the server has is what the page shows
+      queue = queue.then(() => load()).then(reopen, () => undefined);
     },
   );
   queue = run;
   return run;
 }
 
-/** Resolves once everything changed so far has reached the server: a search must not run before its requirements are saved */
+/** Something read again once the writes before it are in. Not a change: when it cannot be read, nothing is said */
+function readAfter(job: () => Promise<unknown>): void {
+  queue = queue.then(() => patiently(job)).catch(() => undefined);
+}
+
+/**
+ * Resolves once everything changed so far has reached the server: a search must not run before its requirements are
+ * saved. Rejects when it has not: the server refused one of the changes, or cannot be reached.
+ */
 export function settled(): Promise<void> {
   sendFlow();
-  return queue.then(() => undefined);
+  sendApplications();
+  const failed = () => new ApiError(0, "");
+  if (saving === "waiting") return Promise.reject(failed());
+  const before = refusals;
+  return new Promise<void>((resolve, reject) => {
+    const stalled = () => reject(failed());
+    onStall.push(stalled);
+    void queue.then(() => {
+      onStall = onStall.filter((fn) => fn !== stalled);
+      if (refusals === before) resolve();
+      else reject(failed());
+    });
+  });
 }
 
 // The first run's state changes with every click: it goes out once the clicking pauses
@@ -298,13 +422,36 @@ function sendFlow(): void {
   const body = flowOf(account);
   void write(() => api.put("/flow", body));
 }
-// Leaving the page: what waits goes out now, on a request that outlives the page
+// An application changes with every key of its note: each goes out once the typing pauses, the latest state only.
+// (One request a key would fall behind the typing, and what waits in the line is lost when the page goes away.)
+const APP_PAUSE_MS = 600;
+const pendingApps = new Map<string, { timer: number; body: ReturnType<typeof applicationOut> }>();
+
+function sendApplication(id: string): void {
+  const pending = pendingApps.get(id);
+  if (!pending) return;
+  window.clearTimeout(pending.timer);
+  pendingApps.delete(id);
+  void write(() => api.put(`/applications/${id}`, pending.body));
+}
+function sendApplications(): void {
+  [...pendingApps.keys()].forEach(sendApplication);
+}
+
+// Leaving the page: what waits goes out now, on requests that outlive the page
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
-    if (!flowTimer || !account) return;
-    window.clearTimeout(flowTimer);
-    flowTimer = 0;
-    void api.put("/flow", flowOf(account), { keepalive: true }).catch(() => undefined);
+    if (!account) return;
+    if (flowTimer) {
+      window.clearTimeout(flowTimer);
+      flowTimer = 0;
+      void api.put("/flow", flowOf(account), { keepalive: true }).catch(() => undefined);
+    }
+    pendingApps.forEach((pending, id) => {
+      window.clearTimeout(pending.timer);
+      void api.put(`/applications/${id}`, pending.body, { keepalive: true }).catch(() => undefined);
+    });
+    pendingApps.clear();
   });
 }
 
@@ -334,7 +481,7 @@ function sync(was: Account, now: Account): void {
     // A confirmed skill changes every score: the offers are read again once the server knows
     if (!same(was.checks, now.checks) && isReady(now)) {
       sendFlow();
-      void write(loadOffers);
+      readAfter(loadOffers);
     }
   }
   if (now.search && !same(was.search, now.search)) {
@@ -359,9 +506,17 @@ function sync(was: Account, now: Account): void {
       const old = before.get(a.id);
       before.delete(a.id);
       const body = applicationOut(a);
-      if (!old || !same(applicationOut(old), body)) void write(() => api.put(`/applications/${a.id}`, body));
+      if (old && same(applicationOut(old), body)) return;
+      window.clearTimeout(pendingApps.get(a.id)?.timer);
+      pendingApps.set(a.id, { body, timer: window.setTimeout(() => sendApplication(a.id), APP_PAUSE_MS) });
+      // A new one at once: its mark on the offers must not wait for a pause
+      if (!old) sendApplication(a.id);
     });
-    before.forEach((_, id) => void write(() => api.del(`/applications/${id}`)));
+    before.forEach((_, id) => {
+      window.clearTimeout(pendingApps.get(id)?.timer);
+      pendingApps.delete(id);
+      void write(() => api.del(`/applications/${id}`));
+    });
   }
 }
 

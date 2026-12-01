@@ -103,7 +103,12 @@ export function Foot(p: Props) {
             </svg>
             <span className="tx">{p.saved ? "Zapisana" : "Zapisz"}</span>
           </button>
-          <a href={p.href} target="_blank" rel="noopener" className="w-b1 w-f o-go" title="Otworzy ogłoszenie w No Fluff Jobs" onClick={p.onApply} style={{ display: "inline-flex", alignItems: "center", gap: 22, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", borderRadius: 10, background: "#F1EEE6", color: "#15140F", fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
+          <a href={p.href} target="_blank" rel="noopener" className="w-b1 w-f o-go" title="Otworzy ogłoszenie w No Fluff Jobs" aria-disabled={p.href === "#" || undefined}
+            onClick={(e) => {
+              // No offer on the sheet: the link leads nowhere, and must not open the app in a new tab
+              if (p.href === "#") e.preventDefault();
+              else p.onApply();
+            }} style={{ display: "inline-flex", alignItems: "center", gap: 22, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", borderRadius: 10, background: "#F1EEE6", color: "#15140F", fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
             <span>
               {p.sent ? "Ogłoszenie" : "Aplikuj"}
               <span className="lg"> w No Fluff Jobs</span>

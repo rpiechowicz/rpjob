@@ -304,16 +304,19 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
     show(u.id);
   };
 
-  const save = () =>
+  const save = () => {
+    // A search that left nothing has no offer to save
+    if (!offerById(st.sel)) return;
     set((s) => {
       const m = { ...s.saved };
       if (m[s.sel]) delete m[s.sel];
       else m[s.sel] = true;
       return { saved: m };
     });
+  };
 
   const apply = () => {
-    if (st.sent[st.sel]) return;
+    if (st.sent[st.sel] || !offerById(st.sel)) return;
     clearTimeout(t.current.ask);
     away.current = { id: st.sel, at: performance.now(), left: false };
   };
