@@ -443,3 +443,22 @@ html{scrollbar-color:#3A3731 transparent}
 .o-head .o-tabs .ind{border-radius:8px;background:#262521;box-shadow:none}
 .o-head .o-tabs button .k,.o-head .o-tabs button[aria-pressed="true"] .k{color:#8C877D}
 .o-head .o-tabs button[aria-pressed="true"] .k{color:#B5B0A6}
+/* Variant F of design/variants/tabs.html (the owner, 2026-12-01: "pokaż może F"): no box; each tab has a dot in the colour of
+   its state, the same as the badges on the scores (new green, saved violet, rejected grey), and a dark plate glides under the
+   one picked, whose dot gets a halo */
+.o-head .o-tabs{gap:4px;padding:0;border:0;border-radius:0;background:transparent}
+.o-head .o-tabs button{gap:8px;height:34px;padding:0 12px 0 10px;border-radius:9px;font-size:14px}
+.o-head .o-tabs button::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--dot,#3A3731);transition:box-shadow .3s}
+.o-head .o-tabs button[aria-pressed="true"]::before{box-shadow:0 0 0 3px var(--halo,rgba(239,236,229,.12))}
+.o-head .o-tabs .t-all{--dot:#8C877D}
+.o-head .o-tabs .t-new{--dot:#3FA877;--halo:rgba(63,168,119,.22)}
+.o-head .o-tabs .t-saved{--dot:#9B7BFF;--halo:rgba(155,123,255,.22)}
+.o-head .o-tabs .t-gone{--dot:#57534A}
+.o-head .o-tabs .t-open{--dot:#6F86FF;--halo:rgba(111,134,255,.22)}
+.o-head .o-tabs .t-closed{--dot:#57534A}
+.o-head .o-tabs button .k{color:#57534A}
+.o-head .o-tabs button[aria-pressed="true"] .k{color:#B5B0A6}
+.o-head .o-tabs .ind{top:0;height:34px;border-radius:9px;background:#1B1A17;box-shadow:none}
+@media (max-width:640px){
+  .o-head .o-tabs button{padding:0 10px 0 8px;font-size:13px}
+}

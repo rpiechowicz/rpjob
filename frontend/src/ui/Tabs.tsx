@@ -22,7 +22,7 @@ export function Tabs<T extends string>({ items, tab, onTab, label }: { items: [i
   return (
     <div className="o-tabs" role="group" aria-label={label} ref={box}>
       {items.map(([id, name, n]) => (
-        <button key={id} type="button" className="w-f" aria-pressed={tab === id} onClick={() => onTab(id)}>
+        <button key={id} type="button" className={`w-f t-${id}`} aria-pressed={tab === id} onClick={() => onTab(id)}>
           <span>{name}</span>
           <span className="k w-mono">{n}</span>
         </button>
