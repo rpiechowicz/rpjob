@@ -19,6 +19,26 @@ const SORTS: [Sort, string][] = [
   ["pay", "stawka"],
   ["new", "najnowsze"],
 ];
+type Mark = { id: "snt" | "new" | "seen" | "sav" | "exp"; word: string };
+// Rows after this many come in together: a long page does not trickle in for a second
+const STAGGER_ROWS = 10;
+
+/** The marks' icons: one drawing language (24 px grid, a stroke), each mark its colour from offers.css */
+function MarkIcon({ id }: { id: Mark["id"] }) {
+  const d = {
+    snt: "M20 6 9 17l-5-5",
+    new: "M12 4v4 M12 16v4 M4 12h4 M16 12h4",
+    seen: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    sav: "M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z",
+    exp: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2",
+  }[id];
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
 /** The bands of scores the list is grouped by, when it shows everything in the order of the match */
 const BANDS: [string, number, number][] = [
   ["Ocena 8 i więcej", 8, 11],
@@ -108,40 +128,36 @@ export function List(p: Props) {
     const on = o.id === p.sel;
     const soon = endsSoon(o);
     const sent = !!marks.sent[o.id];
-    // Where the person stands with the offer, said under its score: applied (and how far that went), looked at, or new
-    // (the owner, 2026-12-01: "pokaż mi na liście stany: nowa, obejrzana, wysłano CV… pod oceną")
-    const state = sent ? "sent" : marks.seen[o.id] || on ? "seen" : isFresh(o, back) ? "new" : "";
-    const stateWord = state === "sent" ? appliedWord(o.id) || "aplikowano" : state === "seen" ? "widziana" : state === "new" ? "nowa" : "";
+    // The marks of a row, all in one place under its pay and all alike: an icon and a word (the owner, 2026-12-01: "różni się
+    // to od zapisanej… trzeba to wszystko uspójnić"). Where the person stands with it first (applied and how far, or new, or
+    // looked at), then saved, then ending soon; two at most
+    const stand: Mark | null = sent
+      ? { id: "snt", word: appliedWord(o.id) || "aplikowano" }
+      : isFresh(o, back) && !marks.seen[o.id] && !on
+        ? { id: "new", word: "nowa" }
+        : marks.seen[o.id] || on
+          ? { id: "seen", word: "widziana" }
+          : null;
+    const rowMarks = [stand, marks.saved[o.id] ? { id: "sav", word: "zapisana" } : null, soon && !sent ? { id: "exp", word: expiry(o.left) } : null]
+      .filter((m): m is Mark => !!m)
+      .sort((a, b) => (a.id === "seen" ? 1 : 0) - (b.id === "seen" ? 1 : 0))
+      .slice(0, 2);
+    const isNew = stand?.id === "new";
     const pay = o.pay[0];
     items.push(
       <li key={`r${items.length}`} className={`o-li${p.leaving === o.id ? " bye" : ""}`}>
         <div>
           <button
             type="button"
-            className={`o-row w-f${on ? " now" : marks.seen[o.id] ? " seen" : ""}${state ? ` is-${state}` : ""}`}
+            className={`o-row w-f${on ? " now" : marks.seen[o.id] ? " seen" : ""}${isNew ? " is-new" : ""}`}
             aria-pressed={on}
-            aria-label={`Ocena ${score(o.s)}. ${o.t}, ${o.c}${stateWord ? `. ${stateWord === "aplikowano" ? "Aplikowano" : stateWord === "widziana" ? "Już widziana" : stateWord === "nowa" ? "Nowa" : `Aplikacja: ${stateWord}`}` : ""}`}
+            aria-label={`Ocena ${score(o.s)}. ${o.t}, ${o.c}${rowMarks.length ? `. ${rowMarks.map((m) => m.word).join(", ")}` : ""}`}
             onClick={() => p.onPick(o.id)}
             ref={(el) => p.rowRef(o.id, el)}
-            style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.max(0, i - p.from) * 28}ms` }}
+            style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.min(Math.max(0, i - p.from), STAGGER_ROWS) * 24}ms` }}
           >
-            <span className="lc" aria-hidden="true">
-              <span className="sc" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
-                {score(o.s)}
-                {state === "sent" ? (
-                  <i className="ok">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                  </i>
-                ) : null}
-              </span>
-              {stateWord ? (
-                <span key={state} className="st">
-                  <i />
-                  {stateWord}
-                </span>
-              ) : null}
+            <span className="sc" aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
+              {score(o.s)}
             </span>
             <span style={{ display: "block", minWidth: 0 }}>
               <span className="tt">{o.t}</span>
@@ -160,15 +176,15 @@ export function List(p: Props) {
             <span className="pr">
               <span className={`am${!pay && o.est ? " est" : ""}`}>{pay ? pay[3] : o.est ? o.est[3] : ""}</span>
               <span className="un w-mono">{pay ? pay[4] : o.est ? o.est[4] : ""}</span>
-              {/* One mark at most; each has its own key, so a mark that replaces another pops in like a new one */}
-              {soon && !sent ? (
-                <span key="exp" className="o-pill exp">{expiry(o.left)}</span>
-              ) : marks.saved[o.id] ? (
-                <span key="sav" className="o-pill sav">
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                    <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
-                  </svg>
-                  zapisana
+              {rowMarks.length ? (
+                <span className="o-marks" aria-hidden="true">
+                  {/* Each mark has its own key, so one that comes in pops in like a new one */}
+                  {rowMarks.map((m) => (
+                    <span key={m.id} className={`o-pill ${m.id}`}>
+                      <MarkIcon id={m.id} />
+                      {m.word}
+                    </span>
+                  ))}
                 </span>
               ) : null}
             </span>

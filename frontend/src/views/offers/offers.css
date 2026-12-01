@@ -4,8 +4,8 @@
 :where(.v-offers){
   /* The offer, open: the advert as a sheet, with what you have marked in it, the way Analiza marks the CV */
   /* Another offer: the page of the old one fades down, the new one comes up */
-  .o-doc{overflow-wrap:anywhere;transition:opacity .16s,transform .16s;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
-  .o-doc.out{opacity:0;transform:translateY(5px)}
+  .o-doc{overflow-wrap:anywhere;transition:opacity .15s ease-in,transform .15s ease-in,filter .15s ease-in;animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+  .o-doc.out{opacity:0;transform:translateY(-4px);filter:blur(2px)}
   .o-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#EFECE5;text-wrap:balance}
   /* The score: a number only. Cobalt, because it is about you; the same tag marks the open offer's row in the list */
   .o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 9px;border-radius:8px;background:#4460F0;color:#FFFFFF;font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
@@ -42,7 +42,7 @@
 
   /* The list (Animated List, React Bits): rows spring in one after another, and one highlight glides to the row you open */
   .o-rows{position:relative;list-style:none;margin:0;padding:0}
-  .o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.2,.4,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .45s cubic-bezier(.25,1.08,.35,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
   .o-grp{display:flex;align-items:center;gap:10px;padding:20px 0 9px}
   .o-grp.first{padding-top:6px}
   .o-li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .3s}
@@ -152,10 +152,10 @@
     .o-mark,.o-li,.o-doc,.a-fold2,.o-part .bar i,.o-cur > *{transition:none}
   }
 }
-@keyframes oDocA{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@keyframes oDocB{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@keyframes oInA{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
-@keyframes oInB{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes oDocA{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oDocB{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oInA{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes oInB{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes oFuseA{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes oFuseB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes oBm{from{transform:scale(.6)}to{transform:none}}
@@ -266,29 +266,26 @@
 .o-wantp .hint b{font-weight:600;color:#EFECE5}
 .o-wantp .hint .m{color:#7CCFA4}
 
-/* Where the person stands with an offer, under its score: new (and then the row has a dashed frame), looked at, applied */
-.v-offers .o-row{grid-template-columns:70px minmax(0,1fr) auto;column-gap:12px}
-.v-offers .o-row .lc{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
-.v-offers .o-row .sc{position:relative}
-.v-offers .o-row .sc .ok{position:absolute;right:-6px;top:-6px;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:2px solid #100F0D;border-radius:50%;background:#6F86FF;color:#FFFFFF}
-.v-offers .o-row .st{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;line-height:1.3;font-weight:600;letter-spacing:.01em;white-space:nowrap;color:#8C877D;animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
-.v-offers .o-row .st i{flex:none;display:block;width:6px;height:6px;box-sizing:border-box;border-radius:50%;border:1.5px solid currentColor}
-.v-offers .o-row.is-new .st{color:#7CCFA4}
-.v-offers .o-row.is-new .st i{background:currentColor;box-shadow:0 0 0 3px rgba(124,207,164,.18)}
-.v-offers .o-row.is-sent .st{color:#93A5FF}
-.v-offers .o-row.is-sent .st i{background:currentColor}
-.v-offers .o-row.is-new::after{content:"";position:absolute;inset:6px -14px 5px;border:1px dashed rgba(124,207,164,.42);border-radius:10px;pointer-events:none}
+/* The marks of a row, under its pay, all alike (List.tsx); a new row also has a dashed frame */
+.v-offers .o-marks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;margin-top:8px}
+.v-offers .o-marks .o-pill{margin-top:0;gap:5px}
+.v-offers .o-pill.snt{color:#93A5FF}
+.v-offers .o-pill.new{color:#7CCFA4}
+.v-offers .o-pill.seen{color:#8C877D;font-weight:500}
+.v-offers .o-pill.sav{color:#C9B8FF}
+.v-offers .o-pill.exp{color:#F0A35E}
+.v-offers .o-row.is-new::after{content:"";position:absolute;inset:4px -14px 3px;border:1px dashed rgba(124,207,164,.38);border-radius:10px;pointer-events:none}
 .v-offers .o-row .am.est{font-weight:500;color:#B5B0A6}
 .v-offers .o-title{font-size:22px;line-height:1.25}
 .v-offers .o-est{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .v-offers .o-est .o-amt{color:#C9D1FF}
 .v-offers .o-est .n{flex:1 0 100%;margin-top:3px;font-size:12.5px;line-height:1.45;color:#8C877D}
 @media (max-width:940px){
-  .v-offers .o-row{grid-template-columns:66px minmax(0,1fr);column-gap:10px}
-  .v-offers .o-row.is-new::after{inset:6px -10px 5px}
+  .v-offers .o-row.is-new::after{inset:4px -10px 3px}
+  .v-offers .o-marks{justify-content:flex-start;margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .v-offers .o-row .st{animation:none}
+  .v-offers .o-doc.out{filter:none}
 }
 
 /* One column: the requirements open in the page's flow, under the button, and push the list down instead of covering its tabs */
@@ -300,4 +297,13 @@
 @keyframes oWantIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   .o-want.open .o-wantp{animation:none}
+}
+
+/* A row answers the press at once: it sinks a hair while held; the open one's score fills with a short fade */
+.v-offers .o-row{transition:transform .12s ease-out}
+.v-offers .o-row:active{transform:scale(.993)}
+.v-offers .o-row .sc{transition:background-color .25s,border-color .25s,color .25s}
+@media (prefers-reduced-motion:reduce){
+  .v-offers .o-row,.v-offers .o-row .sc{transition:none}
+  .v-offers .o-row:active{transform:none}
 }
