@@ -19,6 +19,8 @@ const Offers = lazy(() => import("@/views/Offers"));
 const Applications = lazy(() => import("@/views/Applications"));
 // The sample account, for looking at the app without walking the first run. Not in a production build
 const Demo = import.meta.env.DEV ? lazy(() => import("@/demo")) : null;
+// Starting over: the signed-in account with nothing of its own, back at the gate. Not in a production build either
+const Reset = import.meta.env.DEV ? lazy(() => import("@/reset")) : null;
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
@@ -67,6 +69,7 @@ const app = (
           <Route path={PATHS.cv} element={<Guard need="ready"><Analysis mode="app" /></Guard>} />
           <Route path={PATHS.searchAgain} element={<Guard need="ready"><Searching mode="app" /></Guard>} />
           {Demo ? <Route path="/demo" element={<Demo />} /> : null}
+          {Reset ? <Route path="/reset" element={<Reset />} /> : null}
           <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
         </Routes>
       </Suspense>

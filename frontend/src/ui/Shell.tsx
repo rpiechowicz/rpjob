@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink } from "react-router";
 
 import { useAccount } from "@/account";
+
+import { sinceLoad } from "./continuity";
 
 /** Where the app's places live. One list, so the header and the links between views cannot drift apart */
 export const PATHS = {
@@ -37,13 +39,16 @@ type PageProps = {
 };
 
 /**
- * The page every view sits in: the background (dots that turn cobalt near the pointer, a quiet aurora), the header, the footer.
+ * The page every view sits in: the background (dots that turn cobalt near the pointer, a quiet aurora) and the header.
+ * No footer (the owner, 2026-12-01: "usuń footer z całej aplikacji").
  * A view renders its <main> content as children; anything that must cover the page (a dialog) can be a child too.
  */
 export function Page({ mode, className, fit = mode === "app", children }: PageProps) {
   // The signed-in address, on the right of the header; the gate shows none
   const account = useAccount()?.email ?? "";
   const dots = useRef<HTMLDivElement>(null);
+  // The aurora drifts on the page's clock, so it does not jump back to its start when one view gives way to the next
+  const [drift] = useState(() => ({ animationDelay: sinceLoad() }));
   const raf = useRef(0);
   const at = useRef<[number, number]>([0, 0]);
   const onMove = (e: React.PointerEvent) => {
@@ -65,9 +70,9 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
   return (
     <div className={`page${app ? " app" : ""}${fit ? " fit" : ""}${className ? ` ${className}` : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="w-aur" aria-hidden="true">
-        <i className="a1" />
-        <i className="a2" />
-        <i className="a3" />
+        <i className="a1" style={drift} />
+        <i className="a2" style={drift} />
+        <i className="a3" style={drift} />
       </div>
       <div className="w-dots" aria-hidden="true" ref={dots}>
         <span className="w-dots-on" />
@@ -98,19 +103,6 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
       </header>
 
       {children}
-
-      <footer style={{ position: "relative", borderTop: "1px solid #2B2924" }}>
-        <div className="w-wrap w-top w-foot">
-          <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <span aria-hidden="true" className="logo logo-quiet">
-              <span>rp</span>
-              <span className="logo-job">job</span>
-            </span>
-            <span className="w-mono foot-note">Prywatnie, na zaproszenie.</span>
-          </span>
-          <span className="w-mono foot-note">© 2026</span>
-        </div>
-      </footer>
     </div>
   );
 }

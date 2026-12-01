@@ -11,8 +11,8 @@
 @keyframes wDrop{from{transform:translateY(-50px)}to{transform:none}}
 @keyframes wGrad{from{background-position:0% 50%}to{background-position:300% 50%}}
 
-/* The shared footer has no entrance of its own; on this board it comes in last, further below the steps */
-.w-welcome > footer{margin-top:72px;animation:wUp .7s cubic-bezier(.22,1,.36,1) 1100ms both}
+/* The page has no footer: the room it kept under the steps stays */
+.w-welcome > main{padding-bottom:72px}
 
 /* The sheet: an empty page that the CV fills. Every state keeps one skeleton: caption, title, one line of detail, a rule, the action at the foot */
 .w-stage{display:grid;grid-template-columns:minmax(0,280px) 272px minmax(0,280px);grid-template-areas:"nl sw nr";justify-content:center;align-items:start;column-gap:40px;row-gap:28px}
@@ -109,7 +109,7 @@
   .w-lede{margin-top:20px!important;font-size:16.5px!important}
   .w-stage{margin-top:36px!important}
   .w-steps{margin-top:64px!important}
-  .w-welcome > footer{margin-top:56px}
+  .w-welcome > main{padding-bottom:56px}
 }
 @media (max-width:560px){
   .w-steps{grid-template-columns:minmax(0,1fr);gap:28px}
@@ -122,10 +122,50 @@
   .w-h1{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){
-  .w-bt,.w-pin,.w-rev,.w-swap,.w-welcome > footer{animation:none}
+  .w-bt,.w-pin,.w-rev,.w-swap{animation:none}
   .w-shiny{animation:none;background-image:none;color:#B5B0A6}
   .w-star{display:none}
   .w-grad{animation:none}
   .w-steps.arm .w-sr2{transform:none;animation:none}
   .w-steps.arm .w-st{opacity:1;animation:none}
+}
+
+/* The owner's notes on the running app (2026-12-01): the gate's motion "płynniej i szybciej", "na mobile też to ogarnij", and of
+   the way from the gate to here: "załącza się nowy widok, przełącza się bez potrzeby, a praktycznie to samo... dopracuj ten widok cały".
+   So this view moves at the gate's pace and has its sizes (the same rules as at the end of gate/gate.css, under this view's name;
+   the delays are on the elements, in Welcome.tsx). */
+.w-welcome .w-bt{animation-name:wFade,wDrop2;animation-duration:.5s,.5s}
+.w-welcome .w-grad{animation-name:wFade,wDrop2,wGrad;animation-duration:.5s,.5s,8s}
+@keyframes wDrop2{from{transform:translateY(-24px)}to{transform:none}}
+.w-welcome .w-bl,.w-welcome .w-fade{animation-duration:.5s}
+.w-welcome .w-rev{animation-duration:.45s}
+.w-welcome .w-pin{animation-duration:.36s;animation-delay:.12s}
+.w-welcome .w-star{animation-duration:.2s}
+.w-welcome .w-swap{animation-duration:.3s}
+.w-welcome .w-sw{width:var(--sw,272px)}
+/* Arriving from the gate (ui/continuity.ts): what the two views share makes no entrance, it is simply still there.
+   The sheet's content comes from the right, as the gate's steps do; the rest of what is new fades up. */
+.w-cont .w-bt{animation-name:none}
+.w-cont .w-grad{animation-name:none,none,wGrad}
+.w-cont .w-bl,.w-cont .w-stage{animation:none}
+.w-cont .w-lede{animation-duration:.36s;animation-delay:0ms!important}
+.w-cont .w-drop{animation:wCont .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes wCont{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.w-cont .w-note{animation:wSwap .4s cubic-bezier(.22,1,.36,1) 60ms both}
+.w-cont .account{animation:wUp .45s cubic-bezier(.22,1,.36,1) 80ms both}
+@media (max-width:640px){
+  /* One size that keeps "jako" and the longest role on one line, so the page does not jump as the roles turn */
+  .w-welcome .w-h1{font-size:min(30px,6.6vw)}
+  .w-welcome .w-l2{flex-wrap:nowrap;gap:.36em}
+  .w-welcome .w-hero{padding-top:34px!important}
+  .w-welcome .w-stage{margin-top:30px!important}
+}
+@media (max-width:560px){
+  /* The notes under the sheet: its width, parted from it by a rule */
+  .w-welcome .w-stage{row-gap:0}
+  .w-welcome .w-note{box-sizing:border-box;width:100%;max-width:340px;margin:28px auto 0;padding-top:22px;border-top:1px solid #2B2924}
+  .w-welcome .w-nr{margin-top:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-welcome .w-bt,.w-welcome .w-grad,.w-welcome .w-rev,.w-welcome .w-pin,.w-cont .w-drop,.w-cont .w-note,.w-cont .account{animation:none}
 }

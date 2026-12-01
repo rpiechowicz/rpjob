@@ -40,25 +40,26 @@ export function markSearched(): void {
 // The run, in ms. These are minimum times, kept even when the real search answers sooner, so that no state flashes by:
 // the page settles, the adverts come in and stay whole for a moment; each requirement gets a beat to become the current line,
 // its turn of the sweep (a shorter look when it drops nothing), and a beat for its count to land; a pause, the scores, a pause, the result.
-export const T_IN = 700;
-export const IN_MS = 1100;
-export const IN_HOLD = 380;
-export const PRE = 110;
-export const TURN = 1300;
-export const POST = 210;
-export const GLANCE = 360;
-export const POST0 = 150;
-export const BEAT = 460;
-export const SCORE_MS = 1650;
-export const END_BEAT = 380;
+// Shortened to about half of the board's run (the owner, 2026-12-01, asked for the long animations to be shortened).
+export const T_IN = 400;
+export const IN_MS = 700;
+export const IN_HOLD = 200;
+export const PRE = 70;
+export const TURN = 620;
+export const POST = 130;
+export const GLANCE = 220;
+export const POST0 = 100;
+export const BEAT = 260;
+export const SCORE_MS = 1050;
+export const END_BEAT = 220;
 export const ZOOM = 3.5;
-export const ZOOM_MS = 1500;
+export const ZOOM_MS = 950;
 // Star Border on the button: one lap takes this long; its light, from tail to head
 export const STAR_MS = 2600;
 export const STAR_TAIL = [88, 114, 248] as const;
 export const STAR_HEAD = [176, 189, 255] as const;
 // Count Up: how long a number takes to reach its value
-export const COUNT_MS = 560;
+export const COUNT_MS = 380;
 export const OMEGA = (Math.PI * 2) / TURN;
 export const A0 = -Math.PI / 2;
 

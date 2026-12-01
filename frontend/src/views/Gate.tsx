@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 
 import { getAccount } from "@/account";
+import { sinceLoad, useTurn } from "@/ui/continuity";
 import { NBSP } from "@/ui/format";
 import { Page, PATHS } from "@/ui/Shell";
 import { Pill } from "@/ui/Title";
@@ -13,18 +14,19 @@ import { type Invitation, readInvitation, ROLES } from "./gate/data";
 import { Notes } from "./gate/Notes";
 import { Pass } from "./gate/Pass";
 
-/** The role in the title's pill: the next one every 2.6 s */
+/** The role in the title's pill: the next one every 2.6 s, on the page's clock (Welcome shows the same one) */
 function useRole(): string {
-  const [word, setWord] = useState(0);
-  useEffect(() => {
-    const rotate = setInterval(() => setWord((w) => (w + 1) % ROLES.length), 2600);
-    return () => clearInterval(rotate);
-  }, []);
-  return ROLES[word];
+  return ROLES[useTurn(ROLES.length, 2600)];
 }
 
 function Door({ invitation }: { invitation: Invitation | null }) {
   const role = useRole();
+  // The gradient of the title runs on the page's clock, like the role
+  const [sheen] = useState(sinceLoad);
+  // Welcome is where a new person goes next: its code is fetched now, so the way there shows no empty page
+  useEffect(() => {
+    void import("@/views/Welcome");
+  }, []);
   const invite = !!invitation && invitation.alive;
   const broken = !!invitation && !invitation.alive;
   const lede = broken
@@ -45,30 +47,30 @@ function Door({ invitation }: { invitation: Invitation | null }) {
                   <span aria-hidden="true" className="w-bt">{`Twoja${NBSP}`}</span>
                 </span>
                 <span style={{ display: "inline-flex" }}>
-                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "90ms" }}>{`następna${NBSP}`}</span>
+                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: `50ms, 50ms, ${sheen}` }}>{`następna${NBSP}`}</span>
                 </span>
                 <span style={{ display: "inline-flex" }}>
-                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: "180ms" }}>
+                  <span aria-hidden="true" className="w-bt w-grad" style={{ animationDelay: `100ms, 100ms, ${sheen}` }}>
                     praca
                   </span>
                 </span>
               </span>
               <span className="w-l2">
-                <span className="w-bl" style={{ animationDelay: "330ms" }}>
+                <span className="w-bl" style={{ animationDelay: "170ms" }}>
                   jako
                 </span>
-                <span className="w-bl" style={{ animationDelay: "420ms" }}>
+                <span className="w-bl" style={{ animationDelay: "230ms" }}>
                   <Pill text={role} announce={false} />
                 </span>
               </span>
             </h1>
-            <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 560, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "700ms" }}>
+            <p className="w-fade w-lede" style={{ margin: "26px 0 0", maxWidth: 560, fontSize: 18, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "320ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[0]}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{lede[1]}</span>
             </p>
           </section>
 
-          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "820ms" }}>
+          <div className="w-stage w-fade" style={{ marginTop: 44, animationDelay: "400ms" }}>
             <Pass invite={invite} broken={broken} until={invitation?.until ?? ""} token={invite ? (invitation?.token ?? "") : ""} email={invite ? (invitation?.email ?? "") : ""} />
             <Notes invite={invite} />
           </div>

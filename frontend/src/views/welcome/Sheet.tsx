@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
+import { sheetShape, useSheetWidth } from "@/ui/continuity";
 import { plural } from "@/ui/format";
 import { Arrow, PATHS } from "@/ui/Shell";
 
@@ -46,8 +47,6 @@ export function useUpload(): [Upload, (file: File) => void] {
   };
   return [up, take];
 }
-
-const OUTLINE = "M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z";
 
 const COVER: React.CSSProperties = { position: "absolute", inset: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", padding: "17px 18px 8px", textAlign: "left" };
 const DROP: React.CSSProperties = { ...COVER, width: "100%", height: "100%", border: 0, borderRadius: 4, background: "transparent", color: "inherit", font: "inherit", cursor: "pointer" };
@@ -99,6 +98,9 @@ function Foot({ label }: { label: string }) {
 export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) {
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const W = useSheetWidth();
+  const shape = sheetShape(W);
+  const OUTLINE = shape.outline;
   const { phase } = up;
   const open = phase === "idle" || phase === "error";
   const over = dragging && open;
@@ -136,10 +138,10 @@ export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) 
   };
 
   return (
-    <div className={`w-sw ${phase}${over ? " over" : ""}${open ? " hot" : ""}`} onDragEnter={dragIn} onDragOver={dragIn} onDragLeave={dragOut} onDrop={drop}>
-      <svg className="w-sl" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none">
+    <div className={`w-sw ${phase}${over ? " over" : ""}${open ? " hot" : ""}`} onDragEnter={dragIn} onDragOver={dragIn} onDragLeave={dragOut} onDrop={drop} style={{ "--sw": `${W}px` } as React.CSSProperties}>
+      <svg className="w-sl" aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} fill="none">
         <path className="o" d={OUTLINE} />
-        <path className="f" d="M245.5.5v22a4 4 0 0 0 4 4h22" />
+        <path className="f" d={shape.fold} />
       </svg>
       <input ref={input} type="file" accept={ACCEPT} hidden tabIndex={-1} onChange={onPicked} />
 
@@ -169,7 +171,7 @@ export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) 
 
       {phase === "busy" ? (
         <>
-          <svg className="w-star" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none">
+          <svg className="w-star" aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} fill="none">
             <path className="t3" pathLength={100} d={OUTLINE} />
             <path className="t2" pathLength={100} d={OUTLINE} />
             <path className="t1" pathLength={100} d={OUTLINE} />
@@ -207,9 +209,9 @@ export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) 
 
       {phase === "done" && up.cv ? (
         <div className="w-rev">
-          <div className="w-paper">
-            <svg aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-              <path d="M246 0v22a4 4 0 0 0 4 4h22Z" fill="#D9D5CA" />
+          <div className="w-paper" style={{ clipPath: shape.paper }}>
+            <svg aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+              <path d={shape.paperFold} fill="#D9D5CA" />
             </svg>
             <div style={COVER}>
               <Caption color="#5F5B52" />

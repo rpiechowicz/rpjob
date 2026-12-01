@@ -347,13 +347,13 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead={title.lead} pill={title.pill} />
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "380ms" }}>
+            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? `Ostatnia wizyta ${days === 1 ? "wczoraj" : `${days} dni temu`}. Najpierw to, co doszło od tego czasu.` : "Ułożone od najlepiej dopasowanej do Twojego CV."}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? "Przejrzane oferty są przygaszone, zapisane czekają w zakładce." : "Od teraz rpjob otwiera się od razu na tej liście."}</span>
             </p>
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
             <Sheet offer={shown} pos={shownIdx + 1} count={count} tag={st.tag} out={st.out} swap={st.swap} fold={st.fold} onFold={() => set((s) => ({ fold: !s.fold }))} boxRef={sinEl} />
             <List
               order={order}

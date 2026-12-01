@@ -150,16 +150,16 @@ function View({ mode }: { mode: Mode }) {
               // The pill asks about the point you are on; its question rolls over as you move on
               <h1 className="a-h1">
                 <span className="w-bl">Powiedz,</span>
-                <span className="w-bl" style={{ animationDelay: "110ms" }}>
+                <span className="w-bl" style={{ animationDelay: "60ms" }}>
                   <Pill text={ASK[sel]} />
                 </span>
-                <span className="w-bl" style={{ animationDelay: "220ms" }}>
+                <span className="w-bl" style={{ animationDelay: "120ms" }}>
                   chcesz pracować
                 </span>
               </h1>
             )}
             {app ? (
-              <p className="w-fade a-lede q-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "380ms" }}>
+              <p className="w-fade a-lede q-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
                 <span className="a">
                   <span style={{ display: "block", textWrap: "balance" }}>Według tych ośmiu punktów dobieramy Twoje oferty.</span>
                   <span style={{ display: "block", textWrap: "balance" }}>Zmień dowolny z nich, a poszukamy jeszcze raz.</span>
@@ -170,13 +170,13 @@ function View({ mode }: { mode: Mode }) {
                 </span>
               </p>
             ) : (
-              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "380ms" }}>
+              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
                 Zaczęliśmy od tego, co wyszło z Twojego CV. Przejdź przez osiem punktów i popraw, co trzeba. Ofert poszukamy dopiero na końcu.
               </p>
             )}
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
             <Sheet app={app} name={name} rows={rows} onPick={go} note={note} />
 
             <div className="q-col" ref={col} style={{ display: "flex", flexDirection: "column", minWidth: 0, minHeight: 520 }}>
