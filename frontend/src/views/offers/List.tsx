@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router";
 
 import { plural } from "@/ui/format";
-import { PATHS } from "@/ui/Shell";
 
-import { endsSoon, expiry, fetchLine, isFresh, listOf, loosenLine, type Marks, type Offer, picked, score, searchFacts, type Sort, type Tab, tok, type Token } from "./data";
+import { endsSoon, expiry, fetchLine, isFresh, listOf, type Marks, type Offer, picked, score, type Sort, type Tab, tok, type Token } from "./data";
 
 /** How many rows a page of the list adds */
 export const PAGE = 8;
@@ -76,7 +74,6 @@ type Props = {
 /** The ranked list: what was searched for, which offers to show and in what order, then the rows */
 export function List(p: Props) {
   const { order, marks, back } = p;
-  const loose = loosenLine();
   const count = order.length;
   const visible = order.slice(0, p.page);
   const grouped = p.tab === "all" && p.sort === "match";
@@ -184,44 +181,9 @@ export function List(p: Props) {
 
   return (
     <section className="o-list" aria-label="Lista ofert" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-      {/* The list's head (the owner, 2026-12-01, of the chips it was: "te filtry popraw na inny, nowy design, możesz odejść od
-          tego"). The search is a panel of named values, as on a ticket: what is asked of the technologies, the level, the
-          place, and the way to change it. Under them, when one requirement holds back the most, a strip says what loosening
-          it would bring. Then one line: which offers, and in what order. */}
+      {/* The list's head is one line: which offers, and in what order. What is searched for is behind the button beside the
+          title (Wants.tsx). */}
       <div className="list-head o-head">
-        <div className="o-find">
-          <div className="cells">
-            {searchFacts().map((f) => (
-              <Link key={f.k} to={PATHS.myRequirements} className={`cell w-f${f.k === "Technologie" ? " wide" : ""}`} title={`${f.k}: ${f.v}`}>
-                <span className="k w-mono">{f.k}</span>
-                <span className="v">
-                  {f.v.split(" lub ").map((x, i) => (
-                    <span key={i}>
-                      {i ? <i> lub </i> : null}
-                      {x}
-                    </span>
-                  ))}
-                </span>
-              </Link>
-            ))}
-            <Link to={PATHS.myRequirements} className="edit w-f">
-              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
-              Zmień
-            </Link>
-          </div>
-          {loose ? (
-            <Link to={PATHS.myRequirements} className="hint w-f">
-              <i aria-hidden="true" />
-              <span>
-                Najwięcej zatrzymuje wymaganie <b>{loose.what}</b>. Bez niego <b>{loose.more}</b>
-              </span>
-              <span className="go">Poluzuj</span>
-            </Link>
-          ) : null}
-        </div>
         <div className="o-bar">
           <div className="o-tabs" role="group" aria-label="Które oferty pokazać">
             {TABS.map(([id, name]) => (

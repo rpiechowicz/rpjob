@@ -15,6 +15,7 @@ import { isFresh, keepNotify, listOf, markOpened, type Marks, marksNow, notifyNo
 import { Foot } from "./offers/Foot";
 import { List, PAGE } from "./offers/List";
 import { Sheet } from "./offers/Sheet";
+import { Wants } from "./offers/Wants";
 
 // The old page of the sheet leaves for this long before the new one comes; a rejected row folds away; the rejection can be
 // taken back; the tag counts to a new score
@@ -347,6 +348,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead={title.lead} pill={title.pill} />
+            <Wants />
             <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? `Ostatnia wizyta ${days === 1 ? "wczoraj" : `${days} dni temu`}. Najpierw to, co doszło od tego czasu.` : "Ułożone od najlepiej dopasowanej do Twojego CV."}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? "Przejrzane oferty są przygaszone, zapisane czekają w zakładce." : "Od teraz rpjob otwiera się od razu na tej liście."}</span>

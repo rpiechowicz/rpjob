@@ -199,8 +199,8 @@ function makeCvs() {
   ok(/1[\s ]?982/.test(sheetDone) || /\d{3,}/.test(sheetDone), "the sheet counts from all the adverts", sheetDone.slice(0, 200));
   await p.locator("a.s-cta").click(); await p.waitForTimeout(1500);
   ok(at() === "/", "the result leads to the offers", at());
-  const head = await text(".list-head");
-  // The search stands as a panel of named values
+  // The search is behind the button beside the title
+  const head = flat((await p.locator(".o-wantp").first().textContent()) || "");
   ok(/React\s+lub\s+TypeScript/.test(head) && head.includes("Senior") && head.includes(where),"the offers say what is searched for", head.slice(0, 120));
   ok(flat(await text("h1")).includes("Dla Ciebie mamy " + found), "a first visit, with as many offers as the search left", await text("h1"));
   ok(/Sprawdzone .* następne o \d+:00\./.test(await text(".o-list")), "the list says when the adverts were fetched", ((await text(".o-list")).match(/Sprawdzone[^.]*\./) || [""])[0]);
@@ -295,7 +295,7 @@ function makeCvs() {
   await signIn(mail, "Jesteś w środku");
   await p.getByText("Przejdź do ofert").click(); await p.waitForTimeout(1500);
   ok(at() === "/", "the first address is past the first run", at());
-  ok((await text(".list-head")).includes(where), "and has its own search back", (await text(".list-head")).slice(0, 120));
+  ok(flat((await p.locator(".o-wantp").first().textContent()) || "").includes(where), "and has its own search back", (await text(".a-hero")).slice(0, 120));
   await p.goto(base + "/aplikacje"); await p.waitForTimeout(1200);
   ok((await text("h1")).includes("1 aplikację"), "and its own one application", await text("h1"));
 

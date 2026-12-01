@@ -233,19 +233,20 @@ html{scrollbar-color:#3A3731 transparent}
      sheet on the right starts at the window's top (the owner, 2026-12-01: "zamień stroną listę ze szczegółami") */
   .page.app > header{display:none}
   .page.app > main{padding-top:16px}
-  .page.app .w-wrap{--pl:32px}
+  .page.app .w-wrap{--pl:32px;--sw:480px}
   .page.app > main > .w-wrap{position:relative}
-  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:var(--pl);top:0;height:38px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;pointer-events:none}
+  .page.app > main > .w-wrap > .a-hero{position:absolute;z-index:2;left:var(--pl);right:calc(32px + var(--sw) + 40px);top:0;height:48px;padding:0!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:16px;pointer-events:none}
   .page.app > main > .w-wrap > .a-hero > p{display:none!important}
-  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;justify-content:flex-start;font-size:22px;line-height:1.2;letter-spacing:-0.03em;font-weight:600;white-space:nowrap;color:#B5B0A6}
+  .page.app > main > .w-wrap > .a-hero .a-h1{flex-wrap:nowrap;justify-content:flex-start;font-size:30px;line-height:1.2;letter-spacing:-0.03em;font-weight:600;white-space:nowrap;color:#B5B0A6}
   .page.app > main > .w-wrap > .a-hero .a-h1 .w-rt{padding:.14em .46em;border-radius:.42em;font-weight:700;letter-spacing:-0.02em}
   .page.app > main > .w-wrap > .a-hero .a-h1 .w-rout{left:.46em;top:.14em}
-  .page.app > main > .w-wrap > .a-work{margin-top:0!important;grid-template-columns:minmax(0,1fr) 480px}
+  .page.app > main > .w-wrap > .a-work{margin-top:0!important;column-gap:40px;grid-template-columns:minmax(0,1fr) var(--sw)}
   .page.app > main > .w-wrap > .a-work > .a-sheet{order:2}
-  .page.app > main > .w-wrap > .a-work > :not(.a-sheet){margin-top:48px}
-  .page.app.fit > main > .w-wrap > .a-work > :not(.a-sheet){margin:48px -14px 0}
+  .page.app > main > .w-wrap > .a-work > :not(.a-sheet){margin-top:62px}
+  .page.app.fit > main > .w-wrap > .a-work > :not(.a-sheet){margin:62px -14px 0}
   @media (max-width:1280px){
-    .page.app > main > .w-wrap > .a-work{grid-template-columns:minmax(0,1fr) 430px}
+    .page.page.app .w-wrap{--sw:430px}
+    .page.app > main > .w-wrap > .a-hero .a-h1{font-size:26px}
   }
 }
 @media (max-width:940px){
