@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { plural } from "@/ui/format";
 
@@ -185,27 +185,8 @@ export function List(p: Props) {
           title (Wants.tsx). */}
       <div className="list-head o-head">
         <div className="o-bar">
-          <div className="o-tabs" role="group" aria-label="Które oferty pokazać">
-            {TABS.map(([id, name]) => (
-              <button key={id} type="button" className="w-f" aria-pressed={p.tab === id} onClick={() => p.onTab(id)}>
-                <span>{name}</span>
-                <span className="k w-mono">{listOf(id, p.sort, back, marks).length}</span>
-              </button>
-            ))}
-          </div>
-          <label className="o-sort">
-            <span>kolejność</span>
-            <select className="w-f" value={p.sort} onChange={(e) => p.onSort(e.target.value as Sort)} aria-label="Kolejność ofert">
-              {SORTS.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </label>
+          <Tabs tab={p.tab} onTab={p.onTab} counts={TABS.map(([id]) => listOf(id, p.sort, back, marks).length)} />
+          <Order sort={p.sort} onSort={p.onSort} />
         </div>
       </div>
 
@@ -235,6 +216,99 @@ export function List(p: Props) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** Which offers to show. One underline glides from the tab you were on to the one you pick (the owner: "zmień animację przełączania") */
+function Tabs({ tab, onTab, counts }: { tab: Tab; onTab: (t: Tab) => void; counts: number[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [line, setLine] = useState<{ x: number; w: number; on: boolean }>({ x: 0, w: 0, on: false });
+  const at = TABS.findIndex(([id]) => id === tab);
+  const measure = () => {
+    const el = box.current?.querySelectorAll("button")[at];
+    if (!el) return;
+    setLine((l) => (l.x === el.offsetLeft && l.w === el.offsetWidth ? l : { x: el.offsetLeft, w: el.offsetWidth, on: l.w > 0 }));
+  };
+  // After every render: a count that changes its width moves the line too
+  useLayoutEffect(measure);
+  useEffect(() => {
+    void document.fonts?.ready.then(measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="o-tabs" role="group" aria-label="Które oferty pokazać" ref={box}>
+      {TABS.map(([id, name], i) => (
+        <button key={id} type="button" className="w-f" aria-pressed={tab === id} onClick={() => onTab(id)}>
+          <span>{name}</span>
+          <span className="k w-mono">{counts[i]}</span>
+        </button>
+      ))}
+      <span className={`ind${line.on ? " live" : ""}`} aria-hidden="true" style={{ transform: `translateX(${line.x}px)`, width: line.w }} />
+    </div>
+  );
+}
+
+/** The order of the list: a button that opens its own small menu (the owner, of the system's select: "ładniej select") */
+function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btn.current?.focus();
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const items = Array.from(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? []);
+        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return (
+    <div className={`o-sort${open ? " open" : ""}`} ref={box}>
+      <button type="button" className="o-sortb w-f" ref={btn} aria-haspopup="menu" aria-expanded={open} aria-label={`Kolejność ofert: ${SORTS.find((x) => x[0] === sort)?.[1]}`} onClick={() => setOpen(!open)}>
+        <span>kolejność</span>
+        <b>{SORTS.find((x) => x[0] === sort)?.[1]}</b>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div className="o-sortm" role="menu" aria-label="Kolejność ofert">
+        {SORTS.map(([id, name]) => (
+          <button
+            key={id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={sort === id}
+            tabIndex={open ? 0 : -1}
+            className="w-f"
+            onClick={() => {
+              onSort(id);
+              setOpen(false);
+              btn.current?.focus();
+            }}
+          >
+            <span>{name}</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -94,7 +94,7 @@ type Props = {
 };
 
 /** The open offer as a document: pay, facts, technologies marked against the CV, the advert's requirements, tasks, benefits, the score explained */
-export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxRef, onPick }: Props) {
+export function Sheet({ offer: o, tag, out, swap, fold, onFold, boxRef, onPick }: Props) {
   const mh = o ? o.mu.filter((x) => x[1]).length : 0;
   // The description is folded to a few lines; unfolded, it is for this offer only
   const [whole, setWhole] = useState(-1);
@@ -102,19 +102,9 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
     <article className="a-sheet" aria-label="Otwarta oferta">
       <span className="a-fold" aria-hidden="true" />
       <div className="a-sin" ref={boxRef}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-          <span className="w-mono" style={{ fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
-            OFERTA
-          </span>
-          <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {(o && pos ? `${pos} z ${count} · ` : "") + (o ? o.src.map((x) => x[0]).join(" + ") : "")}
-          </span>
-        </div>
-        <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
-
         {o ? (
           <div className={`o-doc${out ? " out" : ""}`} style={{ animationName: !swap ? "none" : swap % 2 ? "oDocA" : "oDocB" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", columnGap: 16, marginTop: 20 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", columnGap: 16, marginTop: 14 }}>
               <div style={{ minWidth: 0 }}>
                 <h2 className="o-title">{o.t}</h2>
                 <p style={{ margin: "5px 0 0", fontSize: 13.5, lineHeight: 1.45, color: "#B5B0A6" }}>{[o.c, o.sz, o.ag ? "agencja rekrutacyjna" : ""].filter(Boolean).join(" · ")}</p>
@@ -252,46 +242,11 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
                     </ul>
                   </>
                 ) : null}
-                {o.co.of.length > 0 ? (
-                  <>
-                    <p className="o-sub">Inne oferty tej firmy</p>
-                    <ul className="o-co">
-                      {o.co.of.map((x) => {
-                        // One of yours opens here; the others are said to be outside what you search for
-                        const mine = !!offerById(x[0]);
-                        const body = (
-                          <>
-                            <span className="l">
-                              <span className="t">{x[1]}</span>
-                              <span className="m">
-                                {[x[4], x[3]].filter(Boolean).join(" · ")}
-                                {mine ? null : <i>poza wymaganiami</i>}
-                              </span>
-                            </span>
-                            {x[2] ? <span className="p">{x[2]}</span> : null}
-                            {mine ? (
-                              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="m9 6 6 6-6 6" />
-                              </svg>
-                            ) : null}
-                          </>
-                        );
-                        return (
-                          <li key={x[0]}>
-                            {mine ? (
-                              <button type="button" className="o-cr go w-f" onClick={() => onPick(x[0])}>
-                                {body}
-                              </button>
-                            ) : (
-                              <div className="o-cr off">{body}</div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {o.co.n > o.co.of.length ? <p className="o-more">{`+ ${o.co.n - o.co.of.length} więcej`}</p> : null}
-                  </>
-                ) : null}
+                {/* The company's other adverts as a ledger (the owner, of the boxed rows: "zmień design tego"): the ones within
+                    your search first, each a way to open it; the rest once under their own name, quieter */}
+                <CompanyRows name="W Twoich wymaganiach" rows={o.co.of.filter((x) => offerById(x[0]))} onPick={onPick} />
+                <CompanyRows name="Poza Twoimi wymaganiami" rows={o.co.of.filter((x) => !offerById(x[0]))} />
+                {o.co.n > o.co.of.length ? <p className="o-more" style={{ marginLeft: 0 }}>{`+ ${o.co.n - o.co.of.length} więcej`}</p> : null}
               </>
             ) : null}
 
@@ -323,6 +278,39 @@ export function Sheet({ offer: o, pos, count, tag, out, swap, fold, onFold, boxR
         ) : null}
       </div>
     </article>
+  );
+}
+
+type CompanyRow = Offer["co"]["of"][number];
+
+function CompanyRows({ name, rows, onPick }: { name: string; rows: CompanyRow[]; onPick?: (id: number) => void }) {
+  if (!rows.length) return null;
+  return (
+    <>
+      <p className="o-sub">{name}</p>
+      <ul className={`o-led${onPick ? " go" : ""}`}>
+        {rows.map((x) => {
+          const body = (
+            <>
+              <span className="t">{x[1]}</span>
+              <span className="m">{[x[4], x[3]].filter(Boolean).join(" · ")}</span>
+              <span className="p">{x[2]}</span>
+            </>
+          );
+          return (
+            <li key={x[0]}>
+              {onPick ? (
+                <button type="button" className="w-f" onClick={() => onPick(x[0])}>
+                  {body}
+                </button>
+              ) : (
+                <div>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
