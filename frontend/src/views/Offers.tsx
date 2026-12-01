@@ -13,7 +13,7 @@ import { day } from "./applications/model";
 import { AskDialog } from "./offers/AskDialog";
 import { isFresh, keepNotify, listOf, markOpened, type Marks, marksNow, notifyNow, type Offer, offerById, offersNow, saveMarks, type Sort, type Tab } from "./offers/data";
 import { Foot } from "./offers/Foot";
-import { List, PAGE } from "./offers/List";
+import { List, Order, PAGE } from "./offers/List";
 import { Sheet } from "./offers/Sheet";
 import { Wants } from "./offers/Wants";
 
@@ -369,7 +369,15 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead={title.lead} pill={title.pill} />
-            <Wants />
+            <div className="o-tools2">
+              <Order
+                sort={st.sort}
+                onSort={(sort) => {
+                  if (st.sort !== sort) setList({ sort });
+                }}
+              />
+              <Wants />
+            </div>
             <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? `Ostatnia wizyta ${days === 1 ? "wczoraj" : `${days} dni temu`}. Najpierw to, co doszło od tego czasu.` : "Ułożone od najlepiej dopasowanej do Twojego CV."}</span>
               <span style={{ display: "block", textWrap: "balance" }}>{back ? "Przejrzane oferty są przygaszone, zapisane czekają w zakładce." : "Od teraz rpjob otwiera się od razu na tej liście."}</span>

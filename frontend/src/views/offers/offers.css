@@ -325,3 +325,51 @@
 /* 3) A guessed pay: quieter than an advert's own, with a dotted line under it and "szacunek" as a small tag */
 .v-offers .o-row .am.est{font-weight:500;color:#B5B0A6;text-decoration:underline dotted #57534A;text-underline-offset:4px}
 .v-offers .o-row .un .eq{display:inline-block;padding:0 5px;border:1px solid #3A3731;border-radius:4px;color:#B5B0A6;line-height:1.35}
+
+/* The order and the requirements: two buttons alike, beside the title */
+.o-tools2{display:flex;align-items:center;gap:8px;margin-left:auto;pointer-events:auto}
+.o-tools2 .o-want{margin-left:0}
+.o-tools2 .o-sort{align-self:auto}
+.o-sortb.o-wantb{height:38px;padding:0;gap:0}
+.o-sortb.o-wantb .dot{position:absolute;right:-3px;top:-3px;width:10px;height:10px;box-sizing:border-box;border:2px solid #100F0D;border-radius:50%;background:#4460F0}
+/* The order's menu, made like the requirements' sheet beside it: the same box, a section head, rows with icons */
+.o-sort .o-sortm{min-width:220px;padding:0 6px 6px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.o-sortm .h{display:flex;align-items:center;gap:10px;padding:12px 10px 8px}
+.o-sortm .h .t{position:relative;padding-left:12px;font-size:11.5px;letter-spacing:.06em;color:#B5B0A6}
+.o-sortm .h .t::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#6F86FF}
+.o-sortm .h .ln{flex:1 1 auto;height:1px;background:#2B2924}
+.o-sort .o-sortm button{justify-content:flex-start;gap:10px;height:38px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:600;color:#B5B0A6}
+.o-sort .o-sortm button > span{flex:1 1 auto}
+.o-sort .o-sortm button .ic{flex:none;color:#8C877D;opacity:1;transition:color .12s}
+.o-sort .o-sortm button .ok{flex:none;color:#93A5FF;opacity:0}
+.o-sort .o-sortm button:hover .ic{color:#93A5FF}
+.o-sort .o-sortm button[aria-checked="true"]{background:rgba(68,96,240,.14);color:#FFFFFF}
+.o-sort .o-sortm button[aria-checked="true"] .ic{color:#93A5FF}
+.o-sort .o-sortm button[aria-checked="true"] .ok{opacity:1}
+/* Badges for new and rejected rows */
+.v-offers .o-row .sc.new .bd{background:#3FA877}
+.v-offers .o-row .sc.new{border-color:rgba(124,207,164,.5)}
+.v-offers .o-row .sc.gone .bd{background:#57534A}
+.v-offers .o-row .sc.gone{border-color:#3A3731;color:#8C877D}
+.v-offers .o-pill.gone{color:#B5B0A6}
+.v-offers .o-row .sc .bd{animation:wBadge .35s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes wBadge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (max-width:940px){
+  .o-tools2{margin:12px auto 0;flex-wrap:wrap;justify-content:center;max-width:520px;width:100%}
+  .o-tools2 .o-want{margin:0;width:auto;max-width:none;align-self:auto}
+  .o-tools2:has(.o-want.open){flex-direction:column}
+  .o-tools2:has(.o-want.open) .o-want{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .v-offers .o-row .sc .bd{animation:none}
+}
+
+/* All marks are badges on the score: the top corner where the person stands, the bottom one saved or ending soon */
+.v-offers .o-row .sc .bd.lo{top:auto;bottom:-7px}
+.v-offers .o-row .sc .bd.snt{background:#6F86FF}
+.v-offers .o-row .sc .bd.new{background:#3FA877}
+.v-offers .o-row .sc .bd.seen{background:#3A3731;color:#B5B0A6}
+.v-offers .o-row .sc .bd.sav{background:#9B7BFF}
+.v-offers .o-row .sc .bd.exp{background:#E08A3C}
+.v-offers .o-row .sc .bd.gone{background:#57534A}
+.v-offers .o-row .sc{min-width:50px}

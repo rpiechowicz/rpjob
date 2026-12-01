@@ -20,7 +20,14 @@ const SORTS: [Sort, string][] = [
   ["pay", "stawka"],
   ["new", "najnowsze"],
 ];
-type Mark = { id: "snt" | "new" | "seen" | "sav" | "exp"; word: string };
+// The orders' icons: the match (a target), the pay (a note), the newest (a clock)
+const SORT_ICON: Record<Sort, string> = {
+  match: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M12 12h.01",
+  pay: "M3 7h18a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z M12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  new: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2",
+};
+
+type Mark = { id: "snt" | "new" | "seen" | "sav" | "exp" | "gone"; word: string };
 // Rows after this many come in together: a long page does not trickle in for a second
 const STAGGER_ROWS = 10;
 
@@ -32,6 +39,7 @@ function MarkIcon({ id }: { id: Mark["id"] }) {
     seen: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     sav: "M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z",
     exp: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2",
+    gone: "M6 6l12 12 M18 6 6 18",
   }[id];
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -130,20 +138,22 @@ export function List(p: Props) {
     const on = o.id === p.sel;
     const soon = endsSoon(o);
     const sent = !!marks.sent[o.id];
-    // The marks of a row, all in one place under its pay and all alike: an icon and a word (the owner, 2026-12-01: "różni się
-    // to od zapisanej… trzeba to wszystko uspójnić"). Where the person stands with it first (applied and how far, or new, or
-    // looked at), then saved, then ending soon; two at most
-    const stand: Mark | null = sent
-      ? { id: "snt", word: appliedWord(o.id) || "aplikowano" }
-      : isFresh(o, back) && !marks.seen[o.id] && !on
-        ? { id: "new", word: "nowa" }
-        : marks.seen[o.id] || on
-          ? { id: "seen", word: "widziana" }
-          : null;
-    const rowMarks = [stand, marks.saved[o.id] ? { id: "sav", word: "zapisana" } : null, soon && !sent ? { id: "exp", word: expiry(o.left) } : null]
-      .filter((m): m is Mark => !!m)
-      .sort((a, b) => (a.id === "seen" ? 1 : 0) - (b.id === "seen" ? 1 : 0))
-      .slice(0, 2);
+    // Where the person stands with the offer, as one badge on its score (the owner, 2026-12-01: "zrób na ocenach jako badge",
+    // then "pokazuj max 1 ikonę"): the one that matters most, rejected > applied > saved > new > ending soon > looked at
+    const stand: Mark | null = marks.gone[o.id]
+      ? { id: "gone", word: "odrzucona" }
+      : sent
+        ? { id: "snt", word: appliedWord(o.id) || "aplikowano" }
+        : marks.saved[o.id]
+          ? { id: "sav", word: "zapisana" }
+          : isFresh(o, back) && !marks.seen[o.id] && !on
+            ? { id: "new", word: "nowa" }
+            : soon
+              ? { id: "exp", word: expiry(o.left) }
+              : marks.seen[o.id] || on
+                ? { id: "seen", word: "widziana" }
+                : null;
+    const rowMarks = stand ? [stand] : [];
     const isNew = stand?.id === "new";
     const pay = o.pay[0];
     items.push(
@@ -158,12 +168,12 @@ export function List(p: Props) {
             ref={(el) => p.rowRef(o.id, el)}
             style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.min(Math.max(0, i - p.from), STAGGER_ROWS) * 24}ms` }}
           >
-            <span className={`sc${sent ? " snt" : marks.saved[o.id] ? " sav" : ""}`} aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
+            <span className={`sc${stand && stand.id !== "seen" ? ` ${stand.id}` : ""}`} aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
               {score(o.s)}
-              {/* Applied or saved, said on the score too (the owner: "jakiś check albo zmień kolor… tak samo z zapisanym") */}
-              {sent || marks.saved[o.id] ? (
-                <i className="bd">
-                  <MarkIcon id={sent ? "snt" : "sav"} />
+              {/* Each badge has its own key, so one that comes in pops in like a new one */}
+              {stand ? (
+                <i key={stand.id} className={`bd ${stand.id}`} title={stand.word}>
+                  <MarkIcon id={stand.id} />
                 </i>
               ) : null}
             </span>
@@ -188,26 +198,13 @@ export function List(p: Props) {
                   <span className="un w-mono">{pay ? pay[4] : ""}</span>
                 </>
               ) : (
-                // A guess, not the advert's pay: quieter, marked "szacunek" (the owner: "pokaż ładniej szacunek a normalną cenę")
+                // A guess, not the advert's pay: quieter, "≈" and a dotted line (the owner: "pokaż ładniej szacunek a normalną cenę";
+                // then of the word "szacunek" beside it: "usuń")
                 <>
-                  <span className="am est" title={o.est[2]}>{o.est[3].replace(/^~/, "≈ ")}</span>
-                  <span className="un w-mono">
-                    <span className="eq">szacunek</span>
-                    {o.est[4].replace(/^szacunek/, "")}
-                  </span>
+                  <span className="am est" title={`Szacunek ${o.est[2]}`}>{o.est[3].replace(/^~/, "≈ ")}</span>
+                  <span className="un w-mono">{`zł ${o.est[4].endsWith("UoP") ? "brutto" : "netto"} · ${o.est[4].replace(/^szacunek · /, "")}`}</span>
                 </>
               )}
-              {rowMarks.length ? (
-                <span className="o-marks" aria-hidden="true">
-                  {/* Each mark has its own key, so one that comes in pops in like a new one */}
-                  {rowMarks.map((m) => (
-                    <span key={m.id} className={`o-pill ${m.id}`}>
-                      <MarkIcon id={m.id} />
-                      {m.word}
-                    </span>
-                  ))}
-                </span>
-              ) : null}
             </span>
           </button>
         </div>
@@ -233,7 +230,6 @@ export function List(p: Props) {
       <div className="list-head o-head">
         <div className="o-bar">
           <Tabs label="Które oferty pokazać" tab={p.tab} onTab={p.onTab} items={TABS.map(([id, name]) => [id, name, listOf(id, p.sort, back, marks).length])} />
-          <Order sort={p.sort} onSort={p.onSort} />
         </div>
       </div>
 
@@ -267,7 +263,7 @@ export function List(p: Props) {
 }
 
 /** The order of the list: a button that opens its own small menu (the owner, of the system's select: "ładniej select") */
-function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
+export function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -299,14 +295,28 @@ function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
   }, [open]);
   return (
     <div className={`o-sort${open ? " open" : ""}`} ref={box}>
-      <button type="button" className="o-sortb w-f" ref={btn} aria-haspopup="menu" aria-expanded={open} aria-label={`Kolejność ofert: ${SORTS.find((x) => x[0] === sort)?.[1]}`} onClick={() => setOpen(!open)}>
-        <span>kolejność</span>
-        <b>{SORTS.find((x) => x[0] === sort)?.[1]}</b>
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m6 9 6 6 6-6" />
+      {/* A button like the requirements' one beside it (the owner, 2026-12-01: "daj button filtr obok tych filtrów"); a dot on it
+          when the order is not the match */}
+      <button
+        type="button"
+        className="o-wantb o-sortb w-f"
+        ref={btn}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Kolejność ofert: ${SORTS.find((x) => x[0] === sort)?.[1]}`}
+        title={`Kolejność: ${SORTS.find((x) => x[0] === sort)?.[1]}`}
+        onClick={() => setOpen(!open)}
+      >
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 4v16 M3 16l4 4 4-4 M17 20V4 M13 8l4-4 4 4" />
         </svg>
+        {sort !== "match" ? <span className="dot" /> : null}
       </button>
       <div className="o-sortm" role="menu" aria-label="Kolejność ofert">
+        <div className="h">
+          <span className="t w-mono">KOLEJNOŚĆ</span>
+          <span className="ln" aria-hidden="true" />
+        </div>
         {SORTS.map(([id, name]) => (
           <button
             key={id}
@@ -321,8 +331,11 @@ function Order({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
               btn.current?.focus();
             }}
           >
+            <svg className="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d={SORT_ICON[id]} />
+            </svg>
             <span>{name}</span>
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="ok" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </button>
