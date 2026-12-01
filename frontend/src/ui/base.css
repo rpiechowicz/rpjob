@@ -28,11 +28,11 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
 @keyframes wBlur{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
 @keyframes wBlurB{from{opacity:0;filter:blur(12px);transform:translateY(-14px)}60%{opacity:.6;filter:blur(3px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
 .w-rt{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;box-sizing:content-box;overflow:hidden;white-space:pre;padding:.1em .28em;border-radius:.16em;background:#4460F0;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 34px rgba(68,96,240,.38)}
-.w-rt.live{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.w-rt.live{transition:width .4s cubic-bezier(.3,.9,.3,1)}
 .w-rt.live{transition-timing-function:linear(0,.231 10%,.55 20%,.771 30%,.894 40%,.955 50%,.982 60%,.994 70%,.998 80%,1)}
 .w-rin{display:flex;flex-shrink:0;white-space:pre}
 .w-rout{position:absolute;left:.28em;top:.1em;display:flex;white-space:pre;pointer-events:none}
-.w-rc{display:inline-block;animation-duration:.5s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
+.w-rc{display:inline-block;animation-duration:.4s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)}
 .w-rc{animation-timing-function:linear(0,.243 10%,.618 20%,.879 30%,1.003 40%,1.037 50%,1.032 60%,1.018 70%,1.006 80%,1.001 90%,1)}
 @keyframes wInA{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @keyframes wInB{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
@@ -341,3 +341,6 @@ html{scrollbar-color:#3A3731 transparent}
   .o-tools{margin:0 0 8px auto}
   .o-tool.ic > span{display:none}
 }
+
+/* The parts of the app's title keep their width: a squeezed pill would cut its letters off */
+.a-hero .a-h1 > *{flex-shrink:0}

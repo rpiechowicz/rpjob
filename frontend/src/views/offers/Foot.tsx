@@ -12,6 +12,8 @@ type Props = {
   noPrev: boolean;
   noNext: boolean;
   saved: boolean;
+  /** The rejected offers are shown: the reject button brings the open one back */
+  restore: boolean;
   /** The CV already went to the open offer: the button only leads to the advert */
   sent: boolean;
   /** The rejected offer's title while it can still be taken back; undoSeq's parity restarts the fuse */
@@ -91,12 +93,19 @@ export function Foot(p: Props) {
           </div>
         </div>
         <div className="o-acts" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: "10px 12px", minWidth: 0, marginLeft: "auto" }}>
-          <button type="button" className="o-act q w-f" aria-label="Odrzuć tę ofertę" onClick={p.onReject}>
-            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M6 6l12 12" />
-              <path d="M18 6 6 18" />
-            </svg>
-            <span className="tx">Odrzuć</span>
+          <button type="button" className="o-act q w-f" aria-label={p.restore ? "Przywróć tę ofertę" : "Odrzuć tę ofertę"} onClick={p.onReject}>
+            {p.restore ? (
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M6 6l12 12" />
+                <path d="M18 6 6 18" />
+              </svg>
+            )}
+            <span className="tx">{p.restore ? "Przywróć" : "Odrzuć"}</span>
           </button>
           <button type="button" className="o-act w-f" aria-pressed={p.saved} aria-label={p.saved ? "Zapisana. Usuń z zapisanych" : "Zapisz tę ofertę"} onClick={p.onSave}>
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">

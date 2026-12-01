@@ -93,6 +93,7 @@ function begin(back: boolean): State {
 /** The title: its words name the list you look at, its pill counts it */
 function titleOf(tab: Tab, back: boolean, n: number): { lead: string; pill: string } {
   if (tab === "new") return { lead: back ? "Od ostatniej wizyty" : "Od wczoraj", pill: `${fmt(n)} ${plural(n, ["nowa oferta", "nowe oferty", "nowych ofert"])}` };
+  if (tab === "gone") return { lead: "Odrzucone przez Ciebie", pill: `${fmt(n)} ${plural(n, ["oferta", "oferty", "ofert"])}` };
   if (tab === "saved") return { lead: plural(n, ["Na później czeka", "Na później czekają", "Na później czeka"]), pill: `${fmt(n)} ${plural(n, ["oferta", "oferty", "ofert"])}` };
   return { lead: "Dla Ciebie mamy", pill: `${fmt(n)} ${plural(n, ["ofertę", "oferty", "ofert"])}` };
 }
@@ -283,7 +284,8 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
   /** Another tab or order: the list starts again from its first page, and its rows spring in anew */
   const setList = (patch: Partial<State>) => set((s) => ({ page: PAGE, from: 0, listSeq: s.listSeq + 1, ...patch }));
 
-  // Rejecting: the row folds away, the next offer opens, and for a few seconds the foot lets you take it back
+  // Rejecting: the row folds away, the next offer opens, and for a few seconds the foot lets you take it back.
+  // In the tab of the rejected ones the same button brings one back: its row folds away from there
   const reject = () => {
     const id = st.sel;
     const o = offerById(id);
@@ -291,6 +293,18 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
     const nxt = order[idx + 1] || order[idx - 1];
     set({ leaving: id });
     clearTimeout(t.current.bye);
+    if (st.tab === "gone") {
+      t.current.bye = window.setTimeout(() => {
+        set((s) => {
+          const left = { ...s.gone };
+          delete left[id];
+          return { gone: left, leaving: -1, snap: true, open: false };
+        });
+        if (nxt) show(nxt.id);
+        if (isNarrow()) toY.current = backY.current;
+      }, BYE_MS);
+      return;
+    }
     clearTimeout(t.current.undo);
     t.current.bye = window.setTimeout(() => {
       set((s) => ({ gone: { ...s.gone, [id]: true }, leaving: -1, snap: true, undo: { id, t: o.t }, undoSeq: s.undoSeq + 1, open: false }));
@@ -402,6 +416,7 @@ function OffersView({ back, days }: { back: boolean; days: number }) {
           noPrev={idx <= 0}
           noNext={idx < 0 || idx >= count - 1}
           saved={!!st.saved[st.sel]}
+          restore={st.tab === "gone"}
           sent={!!st.sent[st.sel]}
           undoTitle={st.undo ? st.undo.t : null}
           undoSeq={st.undoSeq}

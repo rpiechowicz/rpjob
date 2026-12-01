@@ -2,12 +2,17 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { NBSP } from "@/ui/format";
 
-const STAGGER = 18;
+// A letter starts this long after the one before it (the owner, 2026-12-01: "ciut szybciej")
+const STAGGER = 12;
 
 type Roll = { text: string; prev: string; seq: number };
 
-// What the app's title last said, in each of its two parts: the title of the next view rolls on from it, as if it were one title
+// What the app's title last said, in each of its two parts, and how wide that was: the title of the next view rolls on from
+// it, as if it were one title, and its width grows or shrinks from there instead of jumping
 const said: Record<string, string> = {};
+const saidW: Record<string, number> = {};
+// However long a text, its letters are all on their way within this
+const SPREAD = 220;
 
 /**
  * Remembers the text before the current one, and counts the changes (their parity picks the keyframes, so the animation runs again).
@@ -24,10 +29,11 @@ function useRoll(text: string, carry?: string): Roll {
 }
 
 /** The width of what an element holds, kept up to date; `live` turns on once it was measured, so the first paint does not animate */
-function useWidth<T extends HTMLElement>(dep: unknown) {
+function useWidth<T extends HTMLElement>(dep: unknown, from = 0) {
   const ref = useRef<T>(null);
-  const [w, setW] = useState(0);
-  const [live, setLive] = useState(false);
+  // Carried on from another view's title: drawn at its width first, then the width follows with the transition
+  const [w, setW] = useState(from);
+  const [live, setLive] = useState(from > 0);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -47,12 +53,13 @@ function useWidth<T extends HTMLElement>(dep: unknown) {
 
 function Letters({ text, anim }: { text: string; anim: string }) {
   let n = 0;
+  const step = Math.min(STAGGER, SPREAD / Math.max(1, Array.from(text).length));
   return (
     <>
       {Array.from(text).map((ch, i) => {
         const gap = ch === " " || ch === NBSP;
         return (
-          <span key={i} className="w-rc" style={{ animationName: anim, animationDelay: `${gap ? 0 : n++ * STAGGER}ms` }}>
+          <span key={i} className="w-rc" style={{ animationName: anim, animationDelay: `${gap ? 0 : Math.round(n++ * step)}ms` }}>
             {gap ? NBSP : ch}
           </span>
         );
@@ -69,7 +76,9 @@ function Letters({ text, anim }: { text: string; anim: string }) {
  */
 export function Pill({ text, hold = 0, announce = true, carry }: { text: string; hold?: number; announce?: boolean; carry?: string }) {
   const roll = useRoll(text, carry);
-  const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text);
+  const [from] = useState(() => (carry && roll.prev ? (saidW[carry] ?? 0) : 0));
+  const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text, from);
+  if (carry && w) saidW[carry] = Math.max(w, hold);
   const odd = roll.seq % 2 === 1;
   const still = !roll.prev;
   return (
@@ -90,7 +99,9 @@ export function Pill({ text, hold = 0, announce = true, carry }: { text: string;
 /** The words before the pill. When they change, the old ones blur away downwards, the new ones drop in, and the width follows */
 export function Lead({ text, carry }: { text: string; carry?: string }) {
   const roll = useRoll(text, carry);
-  const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text);
+  const [from] = useState(() => (carry && roll.prev ? (saidW[carry] ?? 0) : 0));
+  const { ref, w, live } = useWidth<HTMLSpanElement>(roll.text, from);
+  if (carry && w) saidW[carry] = w;
   const odd = roll.seq % 2 === 1;
   return (
     <span className={`s-lead${live ? " live" : ""}`} style={{ width: w || "auto" }}>
@@ -130,9 +141,13 @@ export function Title({ lead, pill, hold, children }: { lead?: string; pill: str
         for (const other of Array.from(hero.children) as HTMLElement[]) if (other !== el && other.offsetWidth) room -= other.offsetWidth + gap;
         if (room > 0 && natural > room) k = Math.max(0.5, room / natural);
       }
+      // Laid out at its own width and drawn smaller; the negative margin gives back the room the scale took, so nothing in
+      // the title is squeezed (a squeezed pill cut its rolling letters off)
+      const natural = parts.length ? parts[parts.length - 1].offsetLeft + parts[parts.length - 1].offsetWidth - parts[0].offsetLeft : 0;
       el.style.transform = k < 1 ? `scale(${k})` : "";
       el.style.transformOrigin = k < 1 ? "left center" : "";
-      el.style.width = k < 1 ? `${room}px` : "";
+      el.style.width = k < 1 ? `${natural}px` : "";
+      el.style.marginRight = k < 1 ? `${-natural * (1 - k)}px` : "";
       el.style.flex = k < 1 ? "none" : "";
     };
     fit();

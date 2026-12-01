@@ -278,7 +278,6 @@
 .v-offers .o-pill.sav{color:#C9B8FF}
 .v-offers .o-pill.exp{color:#F0A35E}
 .v-offers .o-row.is-new::after{content:"";position:absolute;inset:4px -14px 3px;border:1px dashed rgba(124,207,164,.38);border-radius:10px;pointer-events:none}
-.v-offers .o-row .am.est{font-weight:500;color:#B5B0A6}
 .v-offers .o-title{font-size:22px;line-height:1.25}
 .v-offers .o-est{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .v-offers .o-est .o-amt{color:#C9D1FF}
@@ -311,3 +310,18 @@
   .v-offers .o-row,.v-offers .o-row .sc{transition:none}
   .v-offers .o-row:active{transform:none}
 }
+
+/* 2) The score and the pay stand in the middle of their row, however tall the row is */
+.v-offers .o-row{align-items:center}
+.v-offers .o-row .pr{align-self:center}
+/* 1) Applied or saved: a badge in the score's corner, the mark's colour */
+.v-offers .o-row .sc{position:relative}
+.v-offers .o-row .sc .bd{position:absolute;right:-7px;top:-7px;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #100F0D;border-radius:50%;color:#FFFFFF}
+.v-offers .o-row .sc .bd svg{width:9px;height:9px;stroke-width:3.6}
+.v-offers .o-row .sc.snt .bd{background:#6F86FF}
+.v-offers .o-row .sc.sav .bd{background:#9B7BFF}
+.v-offers .o-row .sc.snt{border-color:rgba(111,134,255,.55)}
+.v-offers .o-row .sc.sav{border-color:rgba(155,123,255,.5)}
+/* 3) A guessed pay: quieter than an advert's own, with a dotted line under it and "szacunek" as a small tag */
+.v-offers .o-row .am.est{font-weight:500;color:#B5B0A6;text-decoration:underline dotted #57534A;text-underline-offset:4px}
+.v-offers .o-row .un .eq{display:inline-block;padding:0 5px;border:1px solid #3A3731;border-radius:4px;color:#B5B0A6;line-height:1.35}

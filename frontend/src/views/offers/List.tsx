@@ -13,6 +13,7 @@ const TABS: [Tab, string][] = [
   ["all", "Wszystkie"],
   ["new", "Nowe"],
   ["saved", "Zapisane"],
+  ["gone", "Odrzucone"],
 ];
 const SORTS: [Sort, string][] = [
   ["match", "dopasowanie"],
@@ -98,7 +99,8 @@ export function List(p: Props) {
   const { order, marks, back } = p;
   const count = order.length;
   const visible = order.slice(0, p.page);
-  const grouped = p.tab === "all" && p.sort === "match";
+  // No headings of score bands over the list (the owner, 2026-12-01, of "Ocena 8 i więcej": "chyba niepotrzebne"): the score is on every row
+  const grouped = false;
   const idx = order.findIndex((o) => o.id === p.sel);
   const left = count - visible.length;
 
@@ -156,8 +158,14 @@ export function List(p: Props) {
             ref={(el) => p.rowRef(o.id, el)}
             style={{ animationName: p.listSeq % 2 ? "oInB" : "oInA", animationDelay: `${Math.min(Math.max(0, i - p.from), STAGGER_ROWS) * 24}ms` }}
           >
-            <span className="sc" aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
+            <span className={`sc${sent ? " snt" : marks.saved[o.id] ? " sav" : ""}`} aria-hidden="true" style={{ "--c": bandColor(o.s) } as React.CSSProperties}>
               {score(o.s)}
+              {/* Applied or saved, said on the score too (the owner: "jakiś check albo zmień kolor… tak samo z zapisanym") */}
+              {sent || marks.saved[o.id] ? (
+                <i className="bd">
+                  <MarkIcon id={sent ? "snt" : "sav"} />
+                </i>
+              ) : null}
             </span>
             <span style={{ display: "block", minWidth: 0 }}>
               <span className="tt">{o.t}</span>
@@ -174,8 +182,21 @@ export function List(p: Props) {
               </span>
             </span>
             <span className="pr">
-              <span className={`am${!pay && o.est ? " est" : ""}`}>{pay ? pay[3] : o.est ? o.est[3] : ""}</span>
-              <span className="un w-mono">{pay ? pay[4] : o.est ? o.est[4] : ""}</span>
+              {pay || !o.est ? (
+                <>
+                  <span className="am">{pay ? pay[3] : ""}</span>
+                  <span className="un w-mono">{pay ? pay[4] : ""}</span>
+                </>
+              ) : (
+                // A guess, not the advert's pay: quieter, marked "szacunek" (the owner: "pokaż ładniej szacunek a normalną cenę")
+                <>
+                  <span className="am est" title={o.est[2]}>{o.est[3].replace(/^~/, "≈ ")}</span>
+                  <span className="un w-mono">
+                    <span className="eq">szacunek</span>
+                    {o.est[4].replace(/^szacunek/, "")}
+                  </span>
+                </>
+              )}
               {rowMarks.length ? (
                 <span className="o-marks" aria-hidden="true">
                   {/* Each mark has its own key, so one that comes in pops in like a new one */}
@@ -195,7 +216,9 @@ export function List(p: Props) {
   });
 
   const emptyTxt =
-    p.tab === "saved"
+    p.tab === "gone"
+      ? "Nie odrzuciłeś żadnej oferty."
+      : p.tab === "saved"
       ? "Nic tu jeszcze nie ma. Zapisz ofertę, żeby do niej wrócić."
       : p.tab === "new"
         ? back

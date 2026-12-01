@@ -197,12 +197,15 @@ export function markOpened(): void {
   update({ seenAt: Date.now() });
 }
 
-export type Tab = "all" | "new" | "saved";
+export type Tab = "all" | "new" | "saved" | "gone";
 export type Sort = "match" | "pay" | "new";
 
 /** The offers of a tab, in its order (the data comes best match first) */
 export function listOf(tab: Tab, sort: Sort, back: boolean, m: Marks): Offer[] {
-  const list = getOffers().filter((o) => !m.gone[o.id] && (tab === "all" || (tab === "new" ? isFresh(o, back) : m.saved[o.id])));
+  // The rejected ones are in no list but their own (the owner, 2026-12-01: "pokaż też odrzucone")
+  const list = getOffers().filter((o) =>
+    tab === "gone" ? !!m.gone[o.id] : !m.gone[o.id] && (tab === "all" || (tab === "new" ? isFresh(o, back) : m.saved[o.id])),
+  );
   if (sort === "pay") list.sort((a, b) => b.top - a.top || b.s - a.s);
   else if (sort === "new") list.sort((a, b) => a.d - b.d || b.s - a.s);
   return list;
