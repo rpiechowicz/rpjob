@@ -436,3 +436,10 @@ html{scrollbar-color:#3A3731 transparent}
   .page.gate .w-lede,.page.w-welcome .w-lede{margin-top:16px!important}
   .page.gate .w-stage,.page.w-welcome .w-stage{margin-top:24px!important}
 }
+/* The tabs in the same material as the buttons beside the title (.o-wantb) and the menu (the owner, 2026-12-01: "czemu to inne
+   jest, popraw to"): the buttons' border, fill and corners, the menu's plate under the one picked, the counts in one colour */
+.o-head .o-tabs{border-color:#33312B;border-radius:11px;background:#151412;-webkit-backdrop-filter:none;backdrop-filter:none}
+.o-head .o-tabs button{border-radius:8px}
+.o-head .o-tabs .ind{border-radius:8px;background:#262521;box-shadow:none}
+.o-head .o-tabs button .k,.o-head .o-tabs button[aria-pressed="true"] .k{color:#8C877D}
+.o-head .o-tabs button[aria-pressed="true"] .k{color:#B5B0A6}
