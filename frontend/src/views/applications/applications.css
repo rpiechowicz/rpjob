@@ -1,147 +1,48 @@
-/* Applications. Taken rule for rule from design/boards/Aplikacje.dc.html, minus what ui/base.css already has.
-   The o-* rules are the offers board's (this board builds on them); they are repeated here so the view does not depend on the Offers view's files. */
-
-/* Another application: the page of the old one fades down, the new one comes up */
-.o-doc{overflow-wrap:anywhere;transition:opacity .16s,transform .16s;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
-.o-doc.out{opacity:0;transform:translateY(5px)}
-@keyframes oDocA{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@keyframes oDocB{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.o-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#EFECE5;text-wrap:balance}
-/* The score: a number only. Cobalt, because it is about you; the same tag marks the open application's row in the list */
-.o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 9px;border-radius:8px;background:#4460F0;color:#FFFFFF;font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
-.o-sec{display:flex;align-items:center;gap:10px;margin-top:24px}
-.o-sec .tx{font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
-.o-sec .ln{flex:1 1 auto;height:1px;background:#2B2924}
-.o-sec .mt{font-size:11.5px;color:#B5B0A6;white-space:nowrap}
-
-/* The list (Animated List, React Bits): rows spring in one after another, and one highlight glides to the row you open */
-.o-rows{position:relative;list-style:none;margin:0;padding:0}
-.o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.2,.4,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
-.o-grp{display:flex;align-items:center;gap:10px;padding:20px 0 9px}
-.o-grp.first{padding-top:6px}
-.o-li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .3s}
-.o-li > div{min-height:0}
-.o-li.bye{grid-template-rows:0fr;opacity:0}
-.o-li.bye > div{overflow:hidden}
-.snap .o-li,.snap .o-mark{transition:none}
-.o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.55s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
-@keyframes oInA{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
-@keyframes oInB{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
-.o-row .sc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 8px;border:1px solid #2B2924;border-radius:8px;color:var(--c);font-size:16px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
-.o-row.now .sc{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
-.o-row .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;transition:color .15s}
-.o-row.seen .tt{color:#B5B0A6}
-.o-row.now .tt,.o-row:hover .tt{color:#FFFFFF}
-.o-row.now .tt{color:#EFECE5}
-.o-row .me{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8C877D}
-.o-row .me b{font-weight:500;color:#B5B0A6}
-.o-row .ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;height:23px;margin-top:9px;overflow:hidden}
-.o-row .ch .mo{font-size:12px;color:#8C877D}
-.o-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:112px;padding-top:1px;text-align:right}
-.o-row .am{font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;white-space:nowrap}
-.o-row .un{font-size:11.5px;line-height:1.45;color:#8C877D;white-space:nowrap}
-.nomark .o-row.now::before{content:"";position:absolute;inset:6px -14px 5px;border-radius:10px;background:#1B1A17;z-index:-1}
-
-/* The foot belongs to the open application: which one it is, the way to its neighbours, and what to do with it */
-.o-cur{display:grid;min-width:0}
-.o-cur > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
-.o-cur .u{opacity:0;visibility:hidden;transform:translateY(6px)}
-.has-undo .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
-.has-undo .o-cur .u{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
-/* Fuse: the time left to take a change of stage back */
-.o-fuse{display:block;height:2px;margin-top:4px;border-radius:1px;background:#C98A52;transform-origin:left;animation-duration:6.2s;animation-timing-function:linear;animation-fill-mode:both}
-@keyframes oFuseA{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@keyframes oFuseB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.o-back{display:none!important}
-
-@media (max-width:940px){
-  /* One column. The list is the screen; an application you open takes its place, and the foot leads back */
-  .a-sheet{display:none;position:relative;top:0}
-  .a-sin{max-height:none;overflow:visible}
-  .a-foot{display:none}
-  .is-open .a-sheet{display:block;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
-  .is-open .a-foot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
-  .is-open .o-list,.is-open .o-top{display:none!important}
-  .is-open .a-work{margin-top:24px!important}
-  .o-back{display:inline-flex!important}
-  .o-nav .o-step{display:none}
-  .fresh .o-mark{display:none}
-  .fresh .o-row.now .sc{background:transparent;border-color:#2B2924;color:var(--c)}
-}
-@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
-@media (max-width:640px){
-  /* base.css only shrinks the title here; the board also stacks it. Scoped to this view's hero so other views' titles are left alone */
-  .o-top .a-h1{flex-direction:column;align-items:center;gap:.22em}
-  .a-hero{padding-top:36px!important}
-  .a-lede{margin-top:16px!important;font-size:15px!important}
-  .a-work{margin-top:28px!important}
-  .a-foot{margin-top:40px!important}
-  .a-sin{padding:17px 18px 22px}
-  .o-row{grid-template-columns:50px minmax(0,1fr);column-gap:12px;padding:15px 0 14px}
-  .o-row .pr{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin-top:9px;padding-top:0;text-align:left}
-  .o-mark{left:-10px;right:-10px}
-  .o-bar{flex-direction:column;align-items:stretch!important}
-  .o-bar .q-seg{display:flex;flex:1 1 auto}
-  .o-bar .q-seg button{flex:1 1 auto;justify-content:center;padding:0 8px}
-  .o-sortl{display:none}
-  .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
-  .o-cur{display:none}
-  .o-nav{flex:none!important}
-  .o-acts{flex:1 1 auto;flex-wrap:nowrap!important;gap:10px!important}
-  .o-act,.o-act.q{flex:none;width:46px;padding:0;border-color:#3A3731;color:#EFECE5}
-  .o-act .tx,.o-go .lg{display:none}
-  .o-go{flex:1 1 auto;justify-content:space-between;gap:12px!important}
-}
-@media (max-width:400px){
-  .q-seg button{font-size:13px}
-}
-@media (prefers-reduced-motion:reduce){
-  .o-row,.o-doc,.o-fuse,.is-open .a-sheet,.is-open .a-foot{animation:none}
-  .o-mark,.o-li,.o-doc,.o-cur > *{transition:none}
-}
+/* Applications: its own parts only (the stages, the history, the note, the how-to before any CV). The sheet, the rows, the
+   highlight, the sections and the phone's one column are the ones the offers have (ui/base.css, .f-queue). Every rule sits
+   under .v-apps, so nothing here reaches another view once its file is loaded too. */
 
 /* The sheet is the record of one application. Its stage is drawn the way the four steps of the first run were:
    a rule over each stage, white once it was reached, with the beacon on the one you are at */
-.p-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;list-style:none;margin:14px 0 0;padding:0}
-.p-step{position:relative;display:flex;flex-direction:column;gap:1px;padding-top:11px;color:#8C877D}
-.p-step .r{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
-.p-step .f{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.22,1,.36,1),background .3s}
-.p-step.done .f,.p-step.on .f{transform:scaleX(1)}
-.p-step.off .f{background:#57534A}
-.p-step .nm{display:flex;align-items:center;gap:9px;min-height:20px;font-size:14px;font-weight:600;transition:color .3s}
-.p-step.done .nm,.p-step.on .nm{color:#EFECE5}
-.p-step.off .nm{color:#B5B0A6}
-.p-ev{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:8px 0;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
-.p-ev + .p-ev{border-top:1px solid #22201C}
-.p-note{display:block;box-sizing:border-box;width:100%;min-height:88px;margin-top:10px;padding:10px 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14px;line-height:1.5;resize:vertical;transition:border-color .15s}
-.p-note::placeholder{color:#8C877D}
-.p-note:hover{border-color:#57534A}
-.p-note:focus{outline:none;border-color:#93A5FF}
-.p-in{box-sizing:border-box;width:100%;height:46px;padding:0 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14px;transition:border-color .15s}
-.p-in::placeholder{color:#8C877D}
-.p-in:hover{border-color:#57534A}
-.p-in:focus{outline:none;border-color:#93A5FF}
+.v-apps .p-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;list-style:none;margin:14px 0 0;padding:0}
+.v-apps .p-step{position:relative;display:flex;flex-direction:column;gap:1px;padding-top:11px;color:#8C877D}
+.v-apps .p-step .r{position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
+.v-apps .p-step .f{position:absolute;inset:0;background:#EFECE5;transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.22,1,.36,1),background .3s}
+.v-apps .p-step.done .f,.v-apps .p-step.on .f{transform:scaleX(1)}
+.v-apps .p-step.off .f{background:#57534A}
+.v-apps .p-step .nm{display:flex;align-items:center;gap:9px;min-height:20px;font-size:14px;font-weight:600;transition:color .3s}
+.v-apps .p-step.done .nm,.v-apps .p-step.on .nm{color:#EFECE5}
+.v-apps .p-step.off .nm{color:#B5B0A6}
+.v-apps .p-ev{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:8px 0;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+.v-apps .p-ev + .p-ev{border-top:1px solid #22201C}
+.v-apps .p-note{display:block;box-sizing:border-box;width:100%;min-height:88px;margin-top:10px;padding:10px 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14px;line-height:1.5;resize:vertical;transition:border-color .15s}
+.v-apps .p-note::placeholder{color:#8C877D}
+.v-apps .p-note:hover{border-color:#57534A}
+.v-apps .p-note:focus{outline:none;border-color:#93A5FF}
+.v-apps .p-in{box-sizing:border-box;width:100%;height:46px;padding:0 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14px;transition:border-color .15s}
+.v-apps .p-in::placeholder{color:#8C877D}
+.v-apps .p-in:hover{border-color:#57534A}
+.v-apps .p-in:focus{outline:none;border-color:#93A5FF}
 /* The stage as a word, on a row of the list */
-.p-st{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:23px;padding:0 8px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:12.5px;font-weight:600;white-space:nowrap}
-.p-st.s2{background:rgba(68,96,240,.22);color:#C9D1FF}
-.p-st.s3{background:rgba(124,207,164,.16);color:#A8E2C4}
-.p-st.q{background:rgba(240,163,94,.14);color:#F6C08A}
-.p-st.x{background:transparent;border:1px solid #2B2924;color:#8C877D}
-.p-go{animation:pGoA .4s cubic-bezier(.22,1,.36,1)}
+.v-apps .p-st{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:23px;padding:0 8px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:13px;font-weight:600;white-space:nowrap}
+.v-apps .p-st.s2{background:rgba(68,96,240,.22);color:#C9D1FF}
+.v-apps .p-st.s3{background:rgba(124,207,164,.16);color:#A8E2C4}
+.v-apps .p-st.q{background:rgba(240,163,94,.14);color:#F6C08A}
+.v-apps .p-st.x{background:transparent;border:1px solid #2B2924;color:#8C877D}
+.v-apps .p-go{animation:pGoA .4s cubic-bezier(.22,1,.36,1)}
 @keyframes pGoA{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes pGoB{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 /* What a change of stage rewrites comes up instead of being swapped: the next step, and the newest line of the history */
-.p-up{animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+.v-apps .p-up{animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
 @keyframes pUpA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pUpB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.p-how{counter-reset:how;list-style:none;margin:0;padding:0}
-.p-how li{counter-increment:how;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;align-items:baseline;padding:15px 0;border-top:1px solid #22201C}
-.p-how li::before{content:"0" counter(how);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;color:#8C877D}
+.v-apps .p-how{counter-reset:how;list-style:none;margin:0;padding:0}
+.v-apps .p-how li{counter-increment:how;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;align-items:baseline;padding:15px 0;border-top:1px solid #22201C}
+.v-apps .p-how li::before{content:"0" counter(how);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;color:#8C877D}
 @media (max-width:940px){
-  .is-empty .a-sheet{display:none!important}
+  .v-apps.is-empty .a-sheet{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){
-  .p-ev,.p-go,.p-up{animation:none!important}
-  .p-step .f{transition:none}
+  .v-apps .p-ev,.v-apps .p-go,.v-apps .p-up{animation:none!important}
+  .v-apps .p-step .f{transition:none}
 }

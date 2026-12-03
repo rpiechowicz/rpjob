@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty nagłówka i głowy listy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.doc{max-width:1340px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:760px;color:#B5B0A6;font-size:14.5px;line-height:1.55}
+.var{margin-top:44px}
+.var-h{display:flex;align-items:baseline;gap:14px}
+.var-h b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#4460F0;color:#fff;font-size:16px}
+.var-h h2{margin:0;font-size:19px;letter-spacing:-0.02em}
+.var-h span{color:#8C877D;font-size:13px}
+.var > p{margin:8px 0 14px;max-width:820px;color:#B5B0A6;font-size:14px;line-height:1.55}
+.var > p b{color:#EFECE5;font-weight:600}
+
+/* the mock window */
+.win{position:relative;height:430px;overflow:hidden;border:1px solid #2B2924;border-radius:12px;background:#100F0D}
+.win::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:radial-gradient(60% 120% at 45% -30%,rgba(68,96,240,.42),transparent 70%);pointer-events:none}
+.win::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;opacity:.55;pointer-events:none}
+.win > *{position:relative;z-index:1}
+.logo{display:inline-flex;align-items:center;gap:3px;font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
+.logo i{font-style:normal;padding:0 6px 1px;border-radius:6px;background:#4460F0;color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #3A3731;border-radius:50%;background:#1F1E1A;font-size:12.5px;font-weight:600}
+.rail{position:absolute;z-index:3;left:20px;top:50%;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);transform:translateY(-50%)}
+.rail a{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;color:#8C877D}
+.rail a.on{color:#fff;background:#262521}
+.rail a.on::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:#6F86FF}
+.rail hr{width:24px;height:1px;margin:4px auto;border:0;background:#2B2924}
+.body{position:absolute;left:92px;right:32px;display:grid;grid-template-columns:440px minmax(0,1fr);gap:40px}
+.sheet{border:1px solid #3A3731;border-radius:4px;background:#100F0D;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);padding:15px 22px;height:600px}
+.sheet .k{display:flex;gap:12px;font-size:11.5px;letter-spacing:.06em;color:#8C877D;padding-bottom:13px;border-bottom:1px solid #3A3731}
+.sheet .k span{letter-spacing:0;color:#B5B0A6;font-size:12px}
+.sheet h3{margin:18px 0 0;font-size:19px;letter-spacing:-0.01em}
+.sheet .c{margin:4px 0 0;font-size:13.5px;color:#B5B0A6}
+.sheet .a{margin:16px 0 0;font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.sheet .a small{font-size:13px;font-weight:400;letter-spacing:0;color:#B5B0A6;margin-left:8px}
+.tag{position:absolute;right:22px;top:58px;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:32px;border-radius:8px;background:#4460F0;font-size:17px;font-weight:700}
+.sheetw{position:relative}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:9px 0 8px;border-top:1px solid #22201C}
+.row.on{margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:10px;border-color:transparent;background:#191815}
+.row .sc{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:32px;border:1px solid #2B2924;border-radius:8px;color:#93A5FF;font-size:16px;font-weight:700}
+.row.on .sc{border-color:transparent;background:#4460F0;color:#fff}
+.row .tt{font-size:15.5px;font-weight:600}
+.row .me{margin-top:3px;font-size:13px;color:#8C877D}
+.row .me b{font-weight:500;color:#B5B0A6}
+.row .ch{display:flex;gap:6px;margin-top:6px}
+.tk{padding:1px 7px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:12.5px;line-height:1.6;font-weight:600}
+.tk.p{background:rgba(68,96,240,.26);color:#D2D9FF}
+.row .pr{text-align:right}
+.row .am{font-size:15.5px;font-weight:600}
+.row .un{font-size:11.5px;color:#8C877D}
+.grp{display:flex;align-items:center;gap:10px;padding:10px 0 5px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.grp i{flex:1;height:1px;background:#2B2924}
+.grp b{font-weight:400;letter-spacing:0;font-size:11.5px;color:#B5B0A6}
+.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid #2B2924;border-radius:10px}
+.seg span{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:7px;color:#8C877D;font-size:13px;font-weight:600}
+.seg span.on{background:#2B2924;color:#EFECE5}
+.seg small{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400}
+.lnk{color:#93A5FF;font-size:13px;font-weight:600;white-space:nowrap}
+.dim{color:#8C877D}
+.pill{display:inline-block;padding:.14em .5em;border-radius:.42em;background:#4460F0;color:#fff;font-weight:700}
+
+/* A: no header; the rail carries the mark and the account, the count heads the list */
+.A .rail{top:20px;bottom:20px;transform:none;justify-content:center}
+.A .rail .logo{position:absolute;top:12px;left:0;right:0;justify-content:center;flex-direction:column;gap:2px;font-size:13px}
+.A .rail .av{position:absolute;bottom:10px;left:50%;transform:translateX(-50%)}
+.A .body{top:20px}
+.A .lh1{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.A .lh1 h4{margin:0;font-size:26px;letter-spacing:-0.035em;font-weight:700}
+.A .lh1 h4 em{font-style:normal;color:#8C877D;font-weight:600;font-size:17px;letter-spacing:-0.01em;margin-left:8px}
+.A .q{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid #2B2924;border-radius:999px;font-size:12.5px;font-weight:600;color:#B5B0A6}
+.chip.add{border-style:dashed;color:#93A5FF;border-color:#2F3A66}
+.A .bar{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-bottom:10px}
+
+/* B: one thin line; the tabs with their counts are the title */
+.B .top{position:absolute;left:92px;right:32px;top:0;height:56px;display:flex;align-items:center;justify-content:space-between}
+.B .tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:26px;height:56px}
+.B .tabs span{position:relative;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#8C877D}
+.B .tabs span small{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:400}
+.B .tabs span.on{color:#fff}
+.B .tabs span.on small{padding:1px 7px;border-radius:6px;background:#4460F0;color:#fff;font-weight:500}
+.B .tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:2px;border-radius:1px;background:#EFECE5}
+.B .body{top:60px}
+.B .lh{display:flex;align-items:center;gap:14px;height:36px;margin-bottom:6px}
+.B .lh .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:#B5B0A6}
+.sort{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid #2B2924;border-radius:8px;font-size:13px;font-weight:600;color:#EFECE5}
+.sort i{font-style:normal;color:#8C877D;font-weight:400}
+
+/* C: logo and account float in the corners; a quiet heading over the list */
+.C .top{position:absolute;left:92px;right:32px;top:0;height:50px;display:flex;align-items:center;justify-content:space-between}
+.C .top .mid{position:absolute;left:480px;right:60px;display:flex;align-items:baseline;gap:12px}
+.C .top .mid h4{margin:0;font-size:21px;letter-spacing:-0.03em;font-weight:700;white-space:nowrap}
+.C .top .mid .s{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:#8C877D}
+.C .body{top:54px}
+.C .bar{display:flex;align-items:center;gap:22px;height:38px;border-bottom:1px solid #2B2924}
+.C .ut{position:relative;display:flex;align-items:center;gap:7px;height:38px;font-size:13.5px;font-weight:600;color:#8C877D}
+.C .ut small{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400}
+.C .ut.on{color:#EFECE5}
+.C .ut.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#EFECE5}
+.C .bar .r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.hint{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:999px;background:#141725;border:1px solid #2F3A66;color:#C9D2FF;font-size:12.5px;font-weight:600}
+.hint b{color:#fff}
+
+/* D: the bar is the search itself */
+.D .top{position:absolute;left:92px;right:32px;top:14px;height:50px;display:flex;align-items:center;gap:16px;padding:0 10px 0 18px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.8)}
+.D .field{flex:1;display:flex;align-items:center;gap:12px;height:34px;padding:0 6px 0 14px;border-radius:10px;background:#1B1A17;border:1px solid #2B2924;min-width:0}
+.D .field svg{flex:none;color:#8C877D}
+.D .field .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#EFECE5}
+.D .field .n{flex:none;padding:2px 9px;border-radius:7px;background:#4460F0;font-size:12.5px;font-weight:700}
+.D .body{top:78px}
+.D .bar{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:4px}
+.sort,.seg{flex:none;white-space:nowrap}
+.D .bar{gap:12px}
+.D .note{margin-left:auto;white-space:nowrap;font-size:12.5px;color:#8C877D}
+.D .note b{color:#EFECE5;font-weight:600}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Nagłówek i głowa listy: cztery warianty</h1>
+  <p>Ten sam ekran „Oferty" w czterech układach. W każdym menu zostaje wiszącym paskiem ikon po lewej. Różnią się tym, gdzie siedzi liczba ofert, opis szukania, zakładki i sortowanie, oraz ile miejsca zabiera góra okna.</p>
+  <div id="out"></div>
+</div>
+<script>
+const ICON = {
+  o: "M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 13h18",
+  a: "M22 2 11 13 M22 2l-7 20-4-9-9-4 20-7Z",
+  w: "M4 6h9 M17 6h3 M13 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 12h3 M11 12h9 M7 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 18h10 M18 18h2 M14 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z",
+  c: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z M14 3v5h5 M9 13h6 M9 17h4",
+  s: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3",
+};
+const svg = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const logo = `<span class="logo">rp<i>job</i></span>`;
+const av = `<span class="av">R</span>`;
+const rail = (extra = "", after = "") => `<nav class="rail">${extra}<a class="on">${svg(ICON.o)}</a><a>${svg(ICON.a)}</a><a>${svg(ICON.w)}</a><a>${svg(ICON.c)}</a>${after}</nav>`;
+const sheet = `<div class="sheetw"><div class="sheet"><div class="k mono">OFERTA <span>1 z 114 · JustJoin.it</span></div><h3>Senior React Developer</h3><p class="c">Altimetrik Poland</p><p class="a">23 520 – 26 040 zł<small>netto miesięcznie · B2B</small></p></div><span class="tag">9,5</span></div>`;
+const row = (on, s, t, c, tk, pay) => `<div class="row${on ? " on" : ""}"><span class="sc">${s}</span><div><div class="tt">${t}</div><div class="me"><b>${c}</b> · zdalnie</div><div class="ch">${tk.map((x, i) => `<span class="tk${i < 1 ? " p" : ""}">${x}</span>`).join("")}</div></div><div class="pr"><div class="am">${pay} tys.</div><div class="un mono">zł netto · B2B</div></div></div>`;
+const rows = `<div class="grp mono">Ocena 8 i więcej<i></i><b>19</b></div>` + row(1, "9,5", "Senior React Developer", "Altimetrik Poland", ["TypeScript", "React", "JavaScript"], "23,5–26") + row(0, "9,5", "Full Stack PHP and Vue Developer", "act digital", ["Vue.js", "PHP"], "18,5–26,9") + row(0, "9,5", "Senior Fullstack Developer (Node.js, React, AWS)", "Scalo", ["TypeScript", "Node.js", "React"], "21,8–25,2");
+const SEARCH = "Senior · Vue.js lub Nuxt lub TypeScript · zdalnie lub Kraków";
+const seg = (items, on) => `<span class="seg">${items.map((x, i) => `<span class="${i === on ? "on" : ""}">${x}</span>`).join("")}</span>`;
+const tabs = seg(["Wszystkie <small>114</small>", "Nowe <small>4</small>", "Zapisane <small>0</small>"], 0);
+const sortSeg = seg(["dopasowanie", "stawka", "najnowsze"], 0);
+const sortBtn = `<span class="sort"><i>kolejność</i> dopasowanie ▾</span>`;
+
+const V = [
+  ["A", "Bez nagłówka", "najwięcej miejsca",
+   "Góra okna znika całkiem. <b>Logo i konto przechodzą na pasek ikon</b> (logo u góry, awatar na dole). Liczba ofert jest nagłówkiem samej listy, a wymagania są pod nim jako klikalne etykiety. Kartka oferty zaczyna się 20 px od góry okna.",
+   `<div class="win A">${rail(logo, av)}<div class="body">${sheet}<div><div class="lh1"><h4>114 ofert<em>dla Ciebie</em></h4><span class="lnk">Zmień wymagania</span></div><div class="q"><span class="chip">Senior</span><span class="chip">Vue.js lub Nuxt lub TypeScript</span><span class="chip">zdalnie lub Kraków</span><span class="chip add">technologie: +99 ofert</span></div><div class="bar">${tabs}${sortBtn}</div>${rows}</div></div></div>`],
+  ["B", "Zakładki w nagłówku", "jedna cienka linia",
+   "Nagłówek to jedna linia bez tła i ramki. Zamiast zdania „Dla Ciebie mamy…” <b>środek zajmują zakładki listy z liczbami</b> (Wszystkie 114 · Nowe 4 · Zapisane 0), więc liczba i przełączanie są w jednym miejscu. Nad listą zostaje jeden wiersz: opis szukania, sortowanie i „Zmień”.",
+   `<div class="win B">${rail()}<div class="top">${logo}<div class="tabs"><span class="on">Wszystkie <small>114</small></span><span>Nowe <small>4</small></span><span>Zapisane <small>0</small></span></div>${av}</div><div class="body">${sheet}<div><div class="lh"><span class="s mono">${SEARCH}</span>${sortBtn}<span class="lnk">Zmień</span></div>${rows}</div></div></div>`],
+  ["C", "Tytuł nad listą", "spokojny, redakcyjny",
+   "Logo i konto wiszą w rogach bez belki. <b>Liczba ofert stoi nad kolumną listy</b>, w jednej linii z opisem szukania. Zakładki są podkreślane (bez ramek), sortowanie to jeden przycisk, a podpowiedź „poluzuj” jest małą etykietą w tym samym wierszu.",
+   `<div class="win C">${rail()}<div class="top">${logo}<div class="mid"><h4>114 ofert</h4><span class="s mono">${SEARCH}</span></div>${av}</div><div class="body">${sheet}<div><div class="bar"><span class="ut on">Wszystkie <small>114</small></span><span class="ut">Nowe <small>4</small></span><span class="ut">Zapisane <small>0</small></span><span class="r"><span class="hint">bez technologii <b>+99</b></span>${sortBtn}</span></div>${rows}</div></div></div>`],
+  ["D", "Belka jako wyszukiwarka", "nagłówek, który coś robi",
+   "Belka zostaje, ale jej środek to <b>pole z Twoim szukaniem i liczbą wyników</b>; kliknięcie otwiera wymagania. Zdanie „Dla Ciebie mamy…” znika. Nad listą jeden wiersz: zakładki i sortowanie, a podpowiedź „poluzuj” jest zwykłym zdaniem obok.",
+   `<div class="win D">${rail()}<div class="top">${logo}<div class="field">${svg(ICON.s, 16)}<span class="s mono">${SEARCH}</span><span class="n">114 ofert</span></div>${av}</div><div class="body">${sheet}<div><div class="bar">${tabs}<span class="note">bez technologii <b>+99</b> · <span class="lnk">Poluzuj</span></span>${sortBtn}</div>${rows}</div></div></div>`],
+];
+document.getElementById("out").innerHTML = V.map(([k, name, tagline, text, html]) => `<section class="var"><div class="var-h"><b>${k}</b><h2>${name}</h2><span>${tagline}</span></div><p>${text}</p>${html}</section>`).join("");
+</script>
+</body>
+</html>

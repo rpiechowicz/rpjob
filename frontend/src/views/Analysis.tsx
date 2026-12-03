@@ -6,7 +6,7 @@ import { useGaps } from "@/account";
 import { Page, StepsBar } from "@/ui/Shell";
 import { Pill, Title } from "@/ui/Title";
 
-import { checksNow, cvOnFile, dropNewCv, keepChecks, keepNewCv, keepPicks, MAX_FOCUS, type NewCv, NO_DIFF, picksNow, searchedNow, sendNewCv, TOTAL_MS } from "./analysis/data";
+import { checksNow, cvOnFile, dropNewCv, keepChecks, keepNewCv, keepPicks, MAX_FOCUS, type NewCv, NO_DIFF, picksNow, searchedNow, sendNewCv, TOTAL_MS, TOTAL_TEXT } from "./analysis/data";
 import { AppFoot, StartFoot } from "./analysis/Foot";
 import { Beyond, Confirm, Diff, Gaps, Missing, Profile, Technologies } from "./analysis/Results";
 import { Rules, stepAt } from "./analysis/Rules";
@@ -152,7 +152,7 @@ function View({ mode }: { mode: Mode }) {
 
   const state = app ? `an ${busy ? "ph-busy" : phase === "new" ? "ph-new" : "ph-rest"}` : "an";
   return (
-    <Page mode={mode} className={state}>
+    <Page mode={mode} fit className={state}>
       <main>
         <div className="w-wrap">
           {app ? null : <StepsBar at={2} />}
@@ -163,13 +163,13 @@ function View({ mode }: { mode: Mode }) {
             ) : (
               <h1 className="a-h1">
                 <span className="w-bl">Z CV wychodzi</span>
-                <span className="w-bl" style={{ animationDelay: "110ms" }}>
+                <span className="w-bl" style={{ animationDelay: "60ms" }}>
                   <Pill text={role} hold={hold} />
                 </span>
               </h1>
             )}
             {app ? (
-              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "380ms" }}>
+              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
                 <span className="r">
                   <Line>Z tym CV porównujemy każdą ofertę: stąd oceny i braki.</Line>
                   <Line>Czytamy je regułami, bez AI, i pokazujemy, skąd co wiemy.</Line>
@@ -184,13 +184,13 @@ function View({ mode }: { mode: Mode }) {
                 </span>
               </p>
             ) : (
-              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "380ms" }}>
+              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
                 Czytamy je regułami, bez AI. Każdy wynik ma swoje miejsce w CV, a wszystko poprawisz, zanim pójdziesz dalej.
               </p>
             )}
           </section>
 
-          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "480ms" }}>
+          <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
             <Sheet
               fileText={sending ? `${newName} · wgrywam` : two ? `${newName} · ${cv.file.pages}` : `${stored.file.name} · ${stored.file.pages}`}
               head={cv.head}
@@ -217,16 +217,16 @@ function View({ mode }: { mode: Mode }) {
                 busy={busy}
                 busyText={app ? (sending ? "Wgrywam nowe CV" : "Czytam nowe CV") : "Czytam CV"}
                 percent={shown}
-                doneText={app ? (two ? newName : stored.file.name) : "Przeczytane w 4,7 s"}
+                doneText={app ? (two ? newName : stored.file.name) : `Przeczytane w ${TOTAL_TEXT}`}
                 open={rulesOpen}
                 onToggle={() => setRulesOpen((v) => !v)}
                 onReplay={app ? undefined : replay}
                 sub={
                   app
                     ? {
-                        rest: `W aplikacji od ${stored.file.since} · ${stored.file.pages} · przeczytane w 4,7 s`,
+                        rest: `W aplikacji od ${stored.file.since} · ${stored.file.pages} · przeczytane w ${TOTAL_TEXT}`,
                         busy: two ? `${newName} · ${cv.file.pages}` : newName,
-                        fresh: `${newer ? newer.reading.file.pages : stored.file.pages} · przeczytane w 4,7 s`,
+                        fresh: `${newer ? newer.reading.file.pages : stored.file.pages} · przeczytane w ${TOTAL_TEXT}`,
                       }
                     : undefined
                 }

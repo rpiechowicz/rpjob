@@ -27,7 +27,7 @@ function toggled(m: Picked, name: string): Picked {
 const BODY: React.CSSProperties = { borderTop: "1px solid #2B2924", paddingTop: 18, display: "flex", flexDirection: "column", gap: 22 };
 const LIST: React.CSSProperties = { borderBottom: "1px solid #22201C" };
 const EMPTY: React.CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 36, fontSize: 14, color: "#8C877D" };
-const MORE: React.CSSProperties = { minHeight: 36, padding: "0 6px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const MORE: React.CSSProperties = { minHeight: 36, padding: "0 6px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" };
 
 function Technologies({ s, set, ui, setUi, app, dir }: EditorProps) {
   const add = (t: string) => () => {
@@ -262,7 +262,7 @@ function Language({ s, set, dir }: EditorProps) {
             <span style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
               <span className="nm">{cap(LANG_NAME[l])}</span>
               {cvLangs[l] === s.langs[l] ? (
-                <span className="w-mono" style={{ fontSize: 11.5, color: "#8C877D", whiteSpace: "nowrap" }}>
+                <span className="w-mono" style={{ fontSize: 12, color: "#8C877D", whiteSpace: "nowrap" }}>
                   z CV
                 </span>
               ) : null}

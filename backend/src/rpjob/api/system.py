@@ -16,6 +16,19 @@ def health():
     return {"ok": True, "version": __version__}
 
 
+def last_fetch_hour(now: datetime) -> datetime:
+    """The latest of the worker's hours (FETCH_HOURS) at or before `now`."""
+    s = get_settings()
+    tz = ZoneInfo(s.timezone)
+    local = now.astimezone(tz)
+    for days in (0, 1):
+        for h in sorted(s.fetch_hours, reverse=True):
+            t = (local - timedelta(days=days)).replace(hour=h, minute=0, second=0, microsecond=0)
+            if t <= local:
+                return t
+    return local - timedelta(days=1)
+
+
 def next_fetch(now: datetime) -> datetime:
     """The next of the worker's hours (FETCH_HOURS) after `now`."""
     s = get_settings()

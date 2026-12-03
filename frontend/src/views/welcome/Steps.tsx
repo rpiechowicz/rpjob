@@ -5,9 +5,9 @@ import { Tick } from "@/ui/Shell";
 import { STEPS } from "./data";
 
 const STEP: React.CSSProperties = { position: "relative", display: "flex", flexDirection: "column", gap: 8, paddingTop: 18 };
-const NUM: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12, minHeight: 18, fontSize: 12.5, lineHeight: "18px" };
+const NUM: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12, minHeight: 18, fontSize: 13, lineHeight: "18px" };
 const TITLE: React.CSSProperties = { margin: 0, fontSize: 17, lineHeight: 1.3, fontWeight: 600, letterSpacing: "-0.01em" };
-const TEXT: React.CSSProperties = { margin: 0, fontSize: 14.5, lineHeight: 1.55, textWrap: "pretty" };
+const TEXT: React.CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.55, textWrap: "pretty" };
 const FLAG: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 9, color: "#93A5FF" };
 
 /** True once the steps came into view; never before the title has had its second, and never later than eight seconds in */

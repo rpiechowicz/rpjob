@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from rpjob.api.dev import SAMPLE_CV
 from rpjob.services.cv import _one, analyze, clean_lines, extract_text, find_range, fold, heading_of, union_months
 
-SAMPLE = (Path(__file__).parent / "fixtures" / "cv_sample.txt").read_text(encoding="utf-8")
+SAMPLE = SAMPLE_CV.read_text(encoding="utf-8")
 TODAY = date(2026, 11, 6)
 
 

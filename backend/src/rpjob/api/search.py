@@ -16,11 +16,11 @@ from rpjob.models import Search
 from rpjob.services.matching import score
 from rpjob.services.search import Criteria, funnel, load_facts
 from rpjob.services.users import offers_by_id, search_of, skills_of
+from rpjob.sources import SOURCES
 from rpjob.taxonomy import canonical
 
 router = APIRouter(prefix="/search", tags=["search"])
 
-SOURCE = "No Fluff Jobs, branża IT"
 
 
 class SearchIn(BaseModel):
@@ -85,7 +85,7 @@ def run_search(s: DbSession, user: CurrentUser) -> dict[str, Any]:
     s.commit()
     remote = sum(1 for f in left if f.mode == "remote")
     return {
-        "source": SOURCE,
+        "source": ", ".join(p.NAME for p in SOURCES.values()) + " · branża IT",
         "funnel": counts,
         "scores": scores,
         "companies": len({f.company_id for f in left}),

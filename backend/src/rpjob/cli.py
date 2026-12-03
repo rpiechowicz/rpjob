@@ -21,23 +21,41 @@ def fetch(
     skip_details: bool = typer.Option(False, help="Only the list, no detail pages"),
     max_details: int | None = typer.Option(None, help="At most this many detail pages"),
     list_file: Path | None = typer.Option(None, help="Read the NFJ list from a saved /api/posting JSON instead"),
+    source: str | None = typer.Option(None, help="Only this portal (nfj, ...); every one when left out"),
 ) -> None:
     """Fetch the offers now (what the worker does at 7:00 and 15:00)."""
-    from rpjob.services.ingest import run_nfj
+    from rpjob.services.ingest import run_source
+    from rpjob.sources import SOURCES
 
+    if source is not None and source not in SOURCES:
+        raise typer.BadParameter(f"no such portal; there are: {', '.join(SOURCES)}")
     postings = json.loads(list_file.read_text(encoding="utf-8"))["postings"] if list_file else None
     with get_sessionmaker()() as s:
-        run = run_nfj(s, max_details=max_details, skip_details=skip_details, postings=postings)
-        typer.echo(f"{run.status}: {run.stats}{' ' + run.error if run.error else ''}")
+        for key in [source or "nfj"] if (source or list_file) else list(SOURCES):
+            run = run_source(s, key, max_details=max_details, skip_details=skip_details, postings=postings)
+            typer.echo(f"{key} {run.status}: {run.stats}{' ' + run.error if run.error else ''}")
 
 
 @app.command()
-def details(max_details: int | None = typer.Option(None, "--max", help="At most this many")) -> None:
+def details(
+    max_details: int | None = typer.Option(None, "--max", help="At most this many in one round"),
+    source: str | None = typer.Option(None, help="Only this portal; every one when left out"),
+    until_done: bool = typer.Option(False, help="Round after round (each as big as a run takes) until none is left to read"),
+) -> None:
     """Fetch the detail pages that are missing or stale."""
     from rpjob.services.ingest import fetch_details
+    from rpjob.sources import SOURCES
 
+    if source is not None and source not in SOURCES:
+        raise typer.BadParameter(f"no such portal; there are: {', '.join(SOURCES)}")
     with get_sessionmaker()() as s:
-        typer.echo(fetch_details(s, max_details=max_details))
+        for key in [source] if source else list(SOURCES):
+            while True:
+                got = fetch_details(s, max_details=max_details, source=key)
+                typer.echo(f"{key}: {got}")
+                # A round that read nothing ends it: none is left, or every page failed
+                if not until_done or not got["details"]:
+                    break
 
 
 @app.command()
@@ -47,6 +65,36 @@ def reparse() -> None:
 
     with get_sessionmaker()() as s:
         typer.echo(f"re-parsed {do_reparse(s)} details")
+
+
+@app.command()
+def repay() -> None:
+    """Read the stored pays again (after changing how an amount's period is read). Not a change of pay: no history."""
+    from rpjob.models import Offer
+    from rpjob.services.ingest import PAY_FIELDS
+    from rpjob.services.normalize import pay_from_types
+
+    n = 0
+    with get_sessionmaker()() as s:
+        for o in s.scalars(select(Offer).where(Offer.pay_raw.is_not(None))):
+            raw = dict(o.pay_raw or {})
+            if not raw or any(isinstance(r, dict) and "said" in r for r in raw.values()):
+                continue
+            pay: dict = {"pay_raw": {}}
+            for kind, r in raw.items():
+                if not isinstance(r, dict):
+                    continue
+                one = pay_from_types({kind: {"period": r.get("period"), "range": [r.get("min"), r.get("max")]}}, r.get("currency") or "PLN")
+                pay["pay_raw"] |= one["pay_raw"]
+                pay |= {k: v for k, v in one.items() if k in PAY_FIELDS}
+            if pay["pay_raw"] == raw:
+                continue
+            for k in PAY_FIELDS:
+                setattr(o, k, pay.get(k))
+            o.pay_raw = pay["pay_raw"]
+            n += 1
+        s.commit()
+    typer.echo(f"read {n} pays again")
 
 
 @app.command()

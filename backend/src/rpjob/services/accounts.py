@@ -204,8 +204,8 @@ def create_invite(
 
 
 def invite_url(token: str) -> str:
-    """The link to send: the app's own page for an invite (frontend: /zaproszenie/:token)."""
-    return f"{get_settings().app_url.rstrip('/')}/zaproszenie/{token}"
+    """The link to send: the app's own page for an invite (frontend: /invite/:token)."""
+    return f"{get_settings().app_url.rstrip('/')}/invite/{token}"
 
 
 def valid_invite(s: Session, token: str | None, email: str | None = None) -> Invite | None:

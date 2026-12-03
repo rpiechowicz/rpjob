@@ -1,0 +1,173 @@
+[
+ {
+  "id": 36117,
+  "jobOfferKey": "b0a74a30-27b9-496c-9698-35a49749af54",
+  "division": "IT",
+  "mainCategory": "Pozostali specjaliści IT",
+  "subCategory": "ERP",
+  "jobTitle": "SAP ABAP Developer / SAP Consultant (HCM)",
+  "experienceLevel": "Senior",
+  "minimalExperienceInField": 0,
+  "salaryRange": {
+   "lowerBound": 25000.0,
+   "upperBound": 30000.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "normalizedSalaryRange": {
+   "lowerBound": 25000.0,
+   "upperBound": 30000.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "isSalaryNormalized": false,
+  "workload": "100%",
+  "remotePossible": "W całości",
+  "requiredSkills": [
+   {
+    "name": "SAP",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "ABAP",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "SAP HCM",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   }
+  ],
+  "requiredLanguages": [
+   {
+    "name": "Polski",
+    "skillType": "expert",
+    "skillLevel": "Expert"
+   },
+   {
+    "name": "Angielski",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   }
+  ],
+  "validFrom": "2026-07-30T08:46:25.8050024+02:00",
+  "validTo": "2027-01-01T10:30:11.8837168+01:00",
+  "billingProfileKey": "46d843e9-3f31-4169-a666-910738edbace",
+  "companyName": "TeamQuest",
+  "companyAddress": "Centrum, Poznań",
+  "companyCity": "Poznań",
+  "companyLogoUrl": "https://cdn.solid.jobs/companies/logos/55c1bdeef5500657f1a3ecb4a373ecc98c9ac59fd6d0c7b658f7e5d4fc3f15db.png",
+  "jobOfferUrl": "teamquest-sap-abap-developer-sap-consultant-hcm",
+  "jobOfferShortUrl": "phh5l8gj",
+  "officeLatitude": 52.4093634,
+  "officeLongitude": 16.9317991,
+  "isPremium": false
+ },
+ {
+  "id": 40478,
+  "jobOfferKey": "417e17ec-099f-4741-8083-23c8f7341292",
+  "division": "IT",
+  "mainCategory": "Programista",
+  "subCategory": "Pozostali programiści",
+  "jobTitle": "Senior Backend Engineer (Cloud / Microservices)",
+  "experienceLevel": "Senior",
+  "minimalExperienceInField": 5,
+  "salaryRange": {
+   "lowerBound": 25200.0,
+   "upperBound": 28600.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "normalizedSalaryRange": {
+   "lowerBound": 25200.0,
+   "upperBound": 28600.0,
+   "currency": "PLN",
+   "employmentType": "B2B",
+   "salaryPeriod": "Month"
+  },
+  "isSalaryNormalized": true,
+  "workload": "100%",
+  "remotePossible": "Możliwa częściowo",
+  "requiredSkills": [
+   {
+    "name": "Kubernetes",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "SQL",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "Microservices",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "Cloud",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "PostgreSQL",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   },
+   {
+    "name": "Docker",
+    "skillType": "nice-to-have",
+    "skillLevel": "NiceToHave"
+   },
+   {
+    "name": "CI/CD",
+    "skillType": "nice-to-have",
+    "skillLevel": "NiceToHave"
+   },
+   {
+    "name": "AWS",
+    "skillType": "nice-to-have",
+    "skillLevel": "NiceToHave"
+   },
+   {
+    "name": "Azure",
+    "skillType": "nice-to-have",
+    "skillLevel": "NiceToHave"
+   },
+   {
+    "name": "Golang",
+    "skillType": "nice-to-have",
+    "skillLevel": "NiceToHave"
+   }
+  ],
+  "requiredLanguages": [
+   {
+    "name": "Polski",
+    "skillType": "expert",
+    "skillLevel": "Expert"
+   },
+   {
+    "name": "Angielski",
+    "skillType": "advanced",
+    "skillLevel": "Advanced"
+   }
+  ],
+  "validFrom": "2026-12-01T10:16:01.8672829+01:00",
+  "validTo": "2027-01-01T10:16:01.8672829+01:00",
+  "billingProfileKey": "496a53d8-be7d-43d4-b8fe-3ccdfe514757",
+  "companyName": "PTT Consulting",
+  "companyAddress": "Centrum, Warszawa",
+  "companyCity": "Warszawa",
+  "companyLogoUrl": "https://cdn.solid.jobs/companies/logos/b8f697c5dba54a89b211dd634bf1007b.jpg",
+  "jobOfferUrl": "ptt-consulting-senior-backend-engineer-cloud-microservices",
+  "jobOfferShortUrl": "wjlf4edm",
+  "officeLatitude": 52.2302091,
+  "officeLongitude": 21.0113922,
+  "isPremium": false
+ }
+]

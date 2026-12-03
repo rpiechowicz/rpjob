@@ -55,6 +55,8 @@ class Offer(TimestampMixin, Base):
     pay_raw: Mapped[dict[str, Any]] = mapped_column(JsonB, default=dict)
     #: True / False / None (the advert does not say)
     paid_leave: Mapped[bool | None] = mapped_column(Boolean)
+    #: What it paid before each change, oldest first: [{"at": ISO moment of the change, "b2b_min": ..., "uop_max": ...}]
+    pay_history: Mapped[list[dict[str, Any]]] = mapped_column(JsonB, default=list, server_default="[]")
 
     #: remote | hybrid | office
     mode: Mapped[str] = mapped_column(String(10), default="office")

@@ -2,14 +2,20 @@
 a whole (stage, days, what comes next, the note, the history) and sends it whole when it changes;
 the list itself comes with the app's first answer (api.app)."""
 
+import csv
+import io
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import joinedload, selectinload
 
 from rpjob.api.deps import CurrentUser, DbSession
 from rpjob.models import Application, Offer
+from rpjob.services.offerview import _pay_short
+from rpjob.services.users import CLOSED, STAGE
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -28,6 +34,36 @@ class ApplicationIn(BaseModel):
     note: str = Field("", max_length=8000)
     #: History, newest first: [day, what happened, a word more]
     ev: list[tuple[date, str, str]] = Field(default_factory=list, max_length=200)
+
+
+def _safe(text: str) -> str:
+    """A cell a spreadsheet will not run as a formula."""
+    # A spreadsheet looks past the spaces before a formula, and a tab or a line's end can start one too
+    return "'" + text if text[:1] in ("\t", "\r", "\n") or text.lstrip()[:1] in ("=", "+", "-", "@") else text
+
+
+@router.get("/export.csv")
+def export_csv(s: DbSession, user: CurrentUser) -> Response:
+    """Every application as a spreadsheet's row: the advert, how it stands, the days, the note."""
+    mine = select(Application).where(Application.user_id == user.id).order_by(Application.sent_on.desc(), Application.offer_id)
+    rows = list(s.scalars(mine))
+    with_all = select(Offer).options(joinedload(Offer.company), selectinload(Offer.sources)).where(Offer.id.in_([a.offer_id for a in rows] or [0]))
+    offers = {o.id: o for o in s.scalars(with_all)}
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=";", lineterminator="\r\n")
+    w.writerow(["Firma", "Stanowisko", "Stawka", "Etap", "Zakończenie", "CV wysłane", "Rozmowa", "Oferta", "Zamknięta",
+                "Co dalej", "Termin", "Notatka", "Ogłoszenie", "Historia"])
+    for a in rows:
+        o = offers[a.offer_id]
+        url = next((x.url for x in sorted(o.sources, key=lambda x: (not x.active, x.id))), "")
+        days = [d.isoformat() if d else "" for d in (a.sent_on, a.talk_on, a.offer_on, a.closed_on)]
+        story = " | ".join(" ".join(x for x in e if x) for e in reversed(a.events or []))
+        w.writerow([_safe(str(x)) for x in (o.company.name, o.title, _pay_short(o), STAGE[min(a.reach, 2)], CLOSED.get(a.closed or "", ""),
+                                            *days, a.next or "", a.term or a.answer_by or "", a.note or "", url, story)])
+    # The BOM lets Excel read the Polish letters
+    body = ("\ufeff" + out.getvalue()).encode("utf-8")
+    return Response(body, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="rpjob-aplikacje-{date.today().isoformat()}.csv"'})
 
 
 @router.put("/{offer_id}", status_code=204)

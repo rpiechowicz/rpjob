@@ -1,26 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { getAccount, signOut } from "@/account";
+import { leaveGate, sheetShape, useSheetWidth } from "@/ui/continuity";
 import { Arrow, PATHS } from "@/ui/Shell";
 
 import { checkCode, CODE_LEN, LIFE_S, RESEND_S, sendCode, type Trouble } from "./data";
 
-// The least time each "working" state stays on screen, so that none flashes by
-const SEND_MS = 1000;
-const CHECK_MS = 1150;
-// A step of the code field: a slot and the gap after it, px
-const PITCH = 40.33;
+// The least time each "working" state stays on screen, so that none flashes by. Short (the owner, 2026-12-01:
+// "dopracuj czas animacji, aby działało to płynniej i szybciej"): long enough for the light to start round the sheet
+const SEND_MS = 420;
+const CHECK_MS = 460;
 
-const OUTLINE = "M4.5.5H245.5L271.5 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z";
 
-const CAP: React.CSSProperties = { fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" };
+const CAP: React.CSSProperties = { fontSize: 12, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" };
 const INNER: React.CSSProperties = { position: "absolute", inset: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", padding: "17px 18px 8px", textAlign: "left" };
 const HEAD: React.CSSProperties = { marginTop: 44, display: "flex", flexDirection: "column", gap: 6 };
 const TITLE: React.CSSProperties = { fontSize: 17, lineHeight: "22px", fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
 const SUB: React.CSSProperties = { fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 const FOOT: React.CSSProperties = { marginTop: "auto", display: "flex", flexDirection: "column", gap: 2 };
-const SMALL: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 11.5, lineHeight: 1.2, color: "#8C877D" };
+const SMALL: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 12, lineHeight: 1.2, color: "#8C877D" };
 const DARK_BTN: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box", width: "100%", height: 46, padding: "0 14px 0 16px", borderRadius: 10, background: "#15140F", color: "#F1EEE6", fontSize: 15, fontWeight: 600, textDecoration: "none" };
 
 function clock(s: number): string {
@@ -85,6 +84,12 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
   const focusNext = useRef<"email" | "code" | null>(null);
   // Each call gets a number; an answer that comes after "Zmień adres" (or after leaving) is dropped
   const run = useRef(0);
+  const navigate = useNavigate();
+  const W = useSheetWidth();
+  const shape = sheetShape(W);
+  const OUTLINE = shape.outline;
+  // A step of the code field: a slot and the gap after it, px (six slots and five 6 px gaps between the sheet's 18 px margins)
+  const PITCH = (W - 30) / 6;
 
   useEffect(() => {
     const want = focusNext.current;
@@ -141,6 +146,13 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
       return;
     }
     if (answer === "in") {
+      // Someone let in for the first time has no CV yet, and nothing to choose here: Welcome carries on from this sheet,
+      // with no page in between. An account with a CV gets the paper that leads to its offers
+      if (!getAccount()?.cv) {
+        leaveGate();
+        void navigate(PATHS.welcome);
+        return;
+      }
       setSt((s) => ({ ...s, checking: false, step: "done" }));
       return;
     }
@@ -185,19 +197,17 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
   const dead = life <= 0;
   const bad = st.wrong > 0 || dead || !!st.trouble;
   const error = broken || (step === "code" && bad) || (step === "email" && (st.emailErr || !!st.trouble));
-  // Someone let in for the first time has no CV yet: the way on leads there, not to offers there are none of
-  const fresh = step === "done" && !getAccount()?.cv;
   const stepAnim = !st.stepSeq ? "none" : `${st.back ? "gBack" : "gFwd"}${st.stepSeq % 2 ? "A" : "B"}`;
   const cap = invite ? "ZAPROSZENIE" : "WEJŚCIE";
 
   return (
-    <div className={`w-sw form${step === "done" ? " done" : ""}${error ? " error" : ""}`}>
-      <svg className="w-sl" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none">
+    <div className={`w-sw form${step === "done" ? " done" : ""}${error ? " error" : ""}`} style={{ "--sw": `${W}px`, "--pitch": `${PITCH}px` } as React.CSSProperties}>
+      <svg className="w-sl" aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} fill="none">
         <path className="o" d={OUTLINE} />
-        <path className="f" d="M245.5.5v22a4 4 0 0 0 4 4h22" />
+        <path className="f" d={shape.fold} />
       </svg>
       {st.sending || st.checking ? (
-        <svg className="w-star" aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" fill="none">
+        <svg className="w-star" aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} fill="none">
           <path className="t3" pathLength="100" d={OUTLINE} />
           <path className="t2" pathLength="100" d={OUTLINE} />
           <path className="t1" pathLength="100" d={OUTLINE} />
@@ -286,7 +296,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
             </span>
             <label className="g-lab" htmlFor="g-code" style={{ marginTop: 16 }}>
               <span>Kod z maila</span>
-              <span className="w-mono" style={{ fontSize: 11.5 }}>
+              <span className="w-mono" style={{ fontSize: 12 }}>
                 {dead ? "wygasł" : `ważny ${clock(life)}`}
               </span>
             </label>
@@ -362,7 +372,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
             </span>
           </span>
           <span style={{ display: "block", flex: "none", height: 1, marginTop: 18, background: "#8A6238" }} />
-          <p style={{ margin: "16px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Link działa raz i przez 7 dni. Poproś osobę, która Cię zaprosiła, o nowy.</p>
+          <p style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Link działa raz i przez 7 dni. Poproś osobę, która Cię zaprosiła, o nowy.</p>
           <span style={FOOT}>
             <Link to={PATHS.gate} className="g-btn w-f" style={{ textDecoration: "none" }}>
               <span>Mam już konto</span>
@@ -377,9 +387,9 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
 
       {step === "done" ? (
         <div className="w-rev">
-          <div className="w-paper">
-            <svg aria-hidden="true" width="272" height="385" viewBox="0 0 272 385" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-              <path d="M246 0v22a4 4 0 0 0 4 4h22Z" fill="#D9D5CA" />
+          <div className="w-paper" style={{ clipPath: shape.paper }}>
+            <svg aria-hidden="true" width={W} height="385" viewBox={`0 0 ${W} 385`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+              <path d={shape.paperFold} fill="#D9D5CA" />
             </svg>
             <div style={INNER}>
               <span className="w-mono" style={{ ...CAP, color: "#5F5B52" }}>
@@ -398,18 +408,18 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
                 <span style={{ display: "block", width: "56%", height: 5, borderRadius: 3, background: "rgba(21,20,15,.09)" }} />
               </div>
               <div className="w-pin" style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
-                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13.5, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
+                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 14, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
                   <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
-                  {fresh ? "Teraz Twoje CV" : "Oferty czekają"}
+                  Oferty czekają
                 </span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <Link to={fresh ? PATHS.welcome : PATHS.offers} className="w-b2 w-f" style={DARK_BTN}>
-                    {fresh ? "Zaczynamy od CV" : "Przejdź do ofert"}
+                  <Link to={PATHS.offers} className="w-b2 w-f" style={DARK_BTN}>
+                    Przejdź do ofert
                     <Arrow />
                   </Link>
-                  <button type="button" className="w-tx w-f" onClick={change} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+                  <button type="button" className="w-tx w-f" onClick={change} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
                     To nie ten adres
                   </button>
                 </div>

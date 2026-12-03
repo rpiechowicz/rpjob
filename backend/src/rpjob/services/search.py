@@ -194,5 +194,18 @@ def funnel(c: Criteria, facts: list[Facts]) -> tuple[list[int], list[Facts]]:
     return counts, left
 
 
+def loosen(c: Criteria, facts: list[Facts]) -> list[dict[str, Any]]:
+    """Which requirement holds back the most: for each one, how many more adverts would pass if it
+    alone were let go. The ones that hold back nothing are left out; the tightest comes first."""
+    tests = _tests(c)
+    more = [0] * len(tests)
+    for f in facts:
+        failed = [i for i, test in enumerate(tests) if not test(f)]
+        if len(failed) == 1:
+            more[failed[0]] += 1
+    out = [{"key": STEPS[i], "more": n} for i, n in enumerate(more) if n]
+    return sorted(out, key=lambda x: -x["more"])
+
+
 def matches(c: Criteria, facts: list[Facts]) -> list[Facts]:
     return funnel(c, facts)[1]

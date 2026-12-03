@@ -23,6 +23,9 @@ router = APIRouter(prefix="/cv", tags=["cv"])
 log = logging.getLogger(__name__)
 
 MAX_BYTES = 5 * 1024 * 1024
+TOO_BIG = "Plik jest większy niż 5 MB"
+#: The longest request the API reads at all (main.py): a CV of the full size in its form wrapping
+MAX_BODY = MAX_BYTES + 64 * 1024
 KINDS = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 #: Less text than this and the file is a scan, or not a CV
 MIN_CHARS = 120
@@ -36,7 +39,7 @@ async def _read(file: UploadFile) -> dict[str, Any]:
         raise HTTPException(422, "Obsługujemy PDF i DOCX")
     data = await file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise HTTPException(413, "Plik jest większy niż 5 MB")
+        raise HTTPException(413, TOO_BIG)
     try:
         text, pages, analysis = read_cv(data, name)
     except ValueError as e:

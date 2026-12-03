@@ -1,0 +1,470 @@
+{
+ "data": [
+  {
+   "guid": "62ed9515-b30b-4b24-ad3d-4773bc71a928",
+   "slug": "arval-competence-centre-warsaw-tech-lead-warszawa-java",
+   "title": "Tech Lead",
+   "workplaceType": "hybrid",
+   "workingTime": "full_time",
+   "experienceLevel": "senior",
+   "category": {
+    "key": "java",
+    "parentKey": null
+   },
+   "city": "Warszawa",
+   "street": "Wołoska 24",
+   "latitude": 52.1857317,
+   "longitude": 21.0036851,
+   "isRemoteInterview": false,
+   "companyName": "Arval Competence Centre Warsaw",
+   "companyLogoThumbUrl": "https://imgproxy.justjoinit.tech/MiYCxPxjFzufC3Cf3cJOVqT6oY-RjCcuUmRmUoDqMX0/h:200/w:200/plain/https://s3.eu-west-1.amazonaws.com/images.justjoin.it/organization-units/e8a041c332a646928248ce213fd6ee8a/logos/1792681411_01a16423836676778a0748f5e113932c.png",
+   "publishedAt": "2026-12-01T09:45:01.8Z",
+   "isOpenToHireUkrainians": false,
+   "locations": [
+    {
+     "city": "Warszawa",
+     "street": "Wołoska 24",
+     "latitude": 52.1857317,
+     "longitude": 21.0036851,
+     "slug": "arval-competence-centre-warsaw-tech-lead-warszawa-java"
+    }
+   ],
+   "employmentTypes": [
+    {
+     "from": null,
+     "fromPerUnit": null,
+     "to": null,
+     "toPerUnit": null,
+     "currency": "USD",
+     "currencySource": "conversion",
+     "type": "permanent",
+     "unit": "month",
+     "gross": true
+    },
+    {
+     "from": null,
+     "fromPerUnit": null,
+     "to": null,
+     "toPerUnit": null,
+     "currency": "GBP",
+     "currencySource": "conversion",
+     "type": "permanent",
+     "unit": "month",
+     "gross": true
+    },
+    {
+     "from": null,
+     "fromPerUnit": null,
+     "to": null,
+     "toPerUnit": null,
+     "currency": "EUR",
+     "currencySource": "conversion",
+     "type": "permanent",
+     "unit": "month",
+     "gross": true
+    },
+    {
+     "from": null,
+     "fromPerUnit": null,
+     "to": null,
+     "toPerUnit": null,
+     "currency": "CHF",
+     "currencySource": "conversion",
+     "type": "permanent",
+     "unit": "month",
+     "gross": true
+    },
+    {
+     "from": null,
+     "fromPerUnit": null,
+     "to": null,
+     "toPerUnit": null,
+     "currency": "PLN",
+     "currencySource": "original",
+     "type": "permanent",
+     "unit": "month",
+     "gross": true
+    }
+   ],
+   "requiredSkills": [
+    {
+     "skillId": "e39c51fe-9b8d-489b-9306-2d587387f8b6",
+     "name": "Test & learn",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "1034603d-9678-4671-9903-a09797089fda",
+     "name": "DevOps",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "56bb0a1c-c185-4210-a688-064a9ae7a3f1",
+     "name": "Scrum",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "c1de3825-a114-42b7-8645-3db0ccdcc5fe",
+     "name": "Agile",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "6b3e392b-d82b-46c1-ac92-28423fb05fbd",
+     "name": "Kanban",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "0fecf5a8-4014-484e-9917-480934df3c59",
+     "name": "Agile@scale",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "e1e6246f-e1c0-4c07-a32b-fe0134a21ad7",
+     "name": "Design Thinking",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "efc71435-8d0e-48e6-ae29-2a91c27b1c93",
+     "name": "Analytical Thinking",
+     "level": 5,
+     "group": null
+    },
+    {
+     "skillId": "c7fe4cf1-6da4-4a99-abb1-6bec33ec5dc1",
+     "name": "Java",
+     "level": 5,
+     "group": null
+    }
+   ],
+   "niceToHaveSkills": [],
+   "languages": [
+    {
+     "code": "en",
+     "level": "C1"
+    }
+   ],
+   "isPromoted": false,
+   "isSuperOffer": false,
+   "applyMethod": "external",
+   "applyUrl": "https://bwelcome.hr.bnpparibas/externalcareers/JobDetails?jobId=113800&source=JustJoinIT",
+   "lastPublishedAt": "2026-11-13T12:08:58.358283Z",
+   "expiredAt": "2027-02-11T22:59:59.999999Z",
+   "companyProfileSlug": "arval-tech-centre-bnp-paribas-group",
+   "hybridWorkSchedule": null
+  },
+  {
+   "guid": "02b90bf1-8f67-44e5-98ce-1d33c6f47a3b",
+   "slug": "gft-polska-data-solutions-architect-krakow-data",
+   "title": "Data Solutions Architect",
+   "workplaceType": "hybrid",
+   "workingTime": "b2b_contract",
+   "experienceLevel": "manager",
+   "category": {
+    "key": "data",
+    "parentKey": null
+   },
+   "city": "Kraków",
+   "street": "-",
+   "latitude": 50.06465009999999,
+   "longitude": 19.9449799,
+   "isRemoteInterview": false,
+   "companyName": "GFT Polska",
+   "companyLogoThumbUrl": "https://imgproxy.justjoinit.tech/gntAmnQrTSXi7XOBycyBz4-dwAppBjf-jyOD1je6gks/h:200/w:200/plain/https://s3.eu-west-1.amazonaws.com/public.justjoin.com/justjoinit/hiring-company-logos/01a20cbe-2c88-77b3-91fd-968e876beafa.jpg",
+   "publishedAt": "2026-12-01T09:40:14.1728108Z",
+   "isOpenToHireUkrainians": false,
+   "locations": [
+    {
+     "city": "Kraków",
+     "street": "-",
+     "latitude": 50.06465009999999,
+     "longitude": 19.9449799,
+     "slug": "gft-polska-data-solutions-architect-krakow-data"
+    },
+    {
+     "city": "Warszawa",
+     "street": "-",
+     "latitude": 52.2296756,
+     "longitude": 21.0122287,
+     "slug": "gft-polska-data-solutions-architect-warszawa-data"
+    },
+    {
+     "city": "Łódź",
+     "street": "-",
+     "latitude": 51.7592924,
+     "longitude": 19.4558778,
+     "slug": "gft-polska-data-solutions-architect-lodz-data"
+    },
+    {
+     "city": "Poznań",
+     "street": "-",
+     "latitude": 52.40567859999999,
+     "longitude": 16.9312766,
+     "slug": "gft-polska-data-solutions-architect-poznan-data"
+    },
+    {
+     "city": "Wrocław",
+     "street": "-",
+     "latitude": 51.10929480000001,
+     "longitude": 17.0386019,
+     "slug": "gft-polska-data-solutions-architect-wroclaw-data"
+    }
+   ],
+   "employmentTypes": [
+    {
+     "from": 33600.0,
+     "fromPerUnit": 200.0,
+     "to": 45360.0,
+     "toPerUnit": 270.0,
+     "currency": "PLN",
+     "currencySource": "original",
+     "type": "b2b",
+     "unit": "Hour",
+     "gross": false
+    },
+    {
+     "from": 8202.0,
+     "fromPerUnit": 48.8209734902114,
+     "to": 11073.0,
+     "toPerUnit": 65.9083142117854,
+     "currency": "USD",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Hour",
+     "gross": false
+    },
+    {
+     "from": 7498.0,
+     "fromPerUnit": 44.6338905130666,
+     "to": 10123.0,
+     "toPerUnit": 60.25575219263991,
+     "currency": "EUR",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Hour",
+     "gross": false
+    },
+    {
+     "from": 6845.0,
+     "fromPerUnit": 40.7439851691894,
+     "to": 9241.0,
+     "toPerUnit": 55.00437997840569,
+     "currency": "CHF",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Hour",
+     "gross": false
+    },
+    {
+     "from": 6281.0,
+     "fromPerUnit": 37.389467387037,
+     "to": 8480.0,
+     "toPerUnit": 50.47578097249995,
+     "currency": "GBP",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Hour",
+     "gross": false
+    }
+   ],
+   "requiredSkills": [
+    {
+     "skillId": "b7d649ad-3944-42b1-8f55-e17ceaa0fc8c",
+     "name": "LakeHouse",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "6b1f4a97-7f55-4333-997c-1117bf40c176",
+     "name": "Data architecture",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "bc3fa3d7-6d41-49e7-ab9e-56b1d53b7869",
+     "name": "Databricks",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "bd60c023-37d8-436b-81ba-1e2a635a24d9",
+     "name": "Delta Lake",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "938672e2-f630-4956-9ecc-c7335ee09b9b",
+     "name": "Unity",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "217a5dcd-d0a0-4420-b6be-fa1b67607a8e",
+     "name": "Cloud",
+     "level": 3,
+     "group": null
+    },
+    {
+     "skillId": "4895711f-9a55-4045-98b3-63bbaf9ccd84",
+     "name": "AI",
+     "level": 3,
+     "group": null
+    }
+   ],
+   "niceToHaveSkills": [],
+   "languages": [],
+   "isPromoted": false,
+   "isSuperOffer": false,
+   "applyMethod": "external",
+   "applyUrl": "https://jobs.gft.com/Poland/job/Warszawa-Data-Solutions-Architect-00-839/1458422933/",
+   "lastPublishedAt": "2026-11-26T09:35:41.725683Z",
+   "expiredAt": "2027-02-24T22:59:59.999999Z",
+   "companyProfileSlug": null,
+   "hybridWorkSchedule": null
+  },
+  {
+   "guid": "261017bd-c5cf-40d7-a840-2afe1b7f8e06",
+   "slug": "astek-polska-frontend-developer-k-m--warszawa-javascript",
+   "title": "Frontend Developer (K/M)",
+   "workplaceType": "remote",
+   "workingTime": "full_time",
+   "experienceLevel": "mid",
+   "category": {
+    "key": "javascript",
+    "parentKey": null
+   },
+   "city": "Warszawa",
+   "street": "Warszawa",
+   "latitude": 52.2296756,
+   "longitude": 21.0122287,
+   "isRemoteInterview": false,
+   "companyName": "ASTEK Polska",
+   "companyLogoThumbUrl": "https://imgproxy.justjoinit.tech/txB4nAubzaGIA0dczsm4FLpPWYgJafoHBaVwynrGkVk/h:200/w:200/plain/https://public.justjoin.it/companies/logos/original/3de9aa63e2331cebd70d66e2b523fa1560bdd100.png",
+   "publishedAt": "2026-12-01T09:39:31.895386Z",
+   "isOpenToHireUkrainians": false,
+   "locations": [
+    {
+     "city": "Warszawa",
+     "street": "Warszawa",
+     "latitude": 52.2296756,
+     "longitude": 21.0122287,
+     "slug": "astek-polska-frontend-developer-k-m--warszawa-javascript"
+    },
+    {
+     "city": "Kraków",
+     "street": "Kraków",
+     "latitude": 50.06465009999999,
+     "longitude": 19.9449799,
+     "slug": "astek-polska-frontend-developer-k-m--krakow-javascript"
+    },
+    {
+     "city": "Gdańsk",
+     "street": "Gdańsk",
+     "latitude": 54.35202520000001,
+     "longitude": 18.6466384,
+     "slug": "astek-polska-frontend-developer-k-m--gdansk-javascript"
+    },
+    {
+     "city": "Poznań",
+     "street": "Poznań",
+     "latitude": 52.40567859999999,
+     "longitude": 16.9312766,
+     "slug": "astek-polska-frontend-developer-k-m--poznan-javascript"
+    },
+    {
+     "city": "Wrocław",
+     "street": "Wrocław",
+     "latitude": 51.10929480000001,
+     "longitude": 17.0386019,
+     "slug": "astek-polska-frontend-developer-k-m--wroclaw-javascript"
+    }
+   ],
+   "employmentTypes": [
+    {
+     "from": 120.0,
+     "fromPerUnit": 120.0,
+     "to": 150.0,
+     "toPerUnit": 150.0,
+     "currency": "PLN",
+     "currencySource": "original",
+     "type": "b2b",
+     "unit": "Month",
+     "gross": false
+    },
+    {
+     "from": 29.0,
+     "fromPerUnit": 29.24617971777432,
+     "to": 37.0,
+     "toPerUnit": 36.5577246472179,
+     "currency": "USD",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Month",
+     "gross": false
+    },
+    {
+     "from": 27.0,
+     "fromPerUnit": 26.82643297862832,
+     "to": 34.0,
+     "toPerUnit": 33.5330412232854,
+     "currency": "EUR",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Month",
+     "gross": false
+    },
+    {
+     "from": 25.0,
+     "fromPerUnit": 24.55443923799396,
+     "to": 31.0,
+     "toPerUnit": 30.69304904749245,
+     "currency": "CHF",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Month",
+     "gross": false
+    },
+    {
+     "from": 22.0,
+     "fromPerUnit": 22.3826310782832,
+     "to": 28.0,
+     "toPerUnit": 27.978288847854,
+     "currency": "GBP",
+     "currencySource": "conversion",
+     "type": "b2b",
+     "unit": "Month",
+     "gross": false
+    }
+   ],
+   "requiredSkills": [
+    {
+     "skillId": "c509ac0f-846f-4fdd-a0e1-2f9200f18827",
+     "name": "React",
+     "level": 4,
+     "group": null
+    },
+    {
+     "skillId": "2b7f4a32-9da5-4312-984c-4197135052f5",
+     "name": "TypeScript",
+     "level": 4,
+     "group": null
+    }
+   ],
+   "niceToHaveSkills": [],
+   "languages": [],
+   "isPromoted": false,
+   "isSuperOffer": false,
+   "applyMethod": "form",
+   "applyUrl": null,
+   "lastPublishedAt": "2026-12-01T09:39:31.895386Z",
+   "expiredAt": "2026-12-17T22:59:59.999Z",
+   "companyProfileSlug": null,
+   "hybridWorkSchedule": null
+  }
+ ]
+}

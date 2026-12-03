@@ -3,19 +3,19 @@ state, the search and its offers, the marks, the applications."""
 
 import io
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import select
 
+from rpjob.api.dev import SAMPLE_CV
 from rpjob.config import get_settings
 from rpjob.main import create_app
 from rpjob.models import Company, CvDocument, Offer, OfferSource, User
 from rpjob.services import accounts
 
-SAMPLE = (Path(__file__).parent / "fixtures" / "cv_sample.txt").read_text(encoding="utf-8")
+SAMPLE = SAMPLE_CV.read_text(encoding="utf-8")
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 JAN = "jan@example.com"
 #: The sample CV's search: what its reading hands to the requirements
@@ -161,7 +161,7 @@ def test_running_the_search_counts_the_funnel_and_gives_the_offers(ola, db):
     run = ola.post("/api/search/run").json()
     assert run["funnel"] == [5, 4, 3, 3, 3, 3, 3, 2, 2]
     assert run["scores"] == [10.0, 6.2]
-    assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, branża IT")
+    assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT")
     s = state(ola)
     assert s["searchedAt"] > 0 and s["last"] == {"left": 2, "of": 5} and s["adverts"] == 5
     assert s["techs"][:2] == ["React", "Docker"]  # what the adverts name most often comes first
@@ -198,6 +198,17 @@ def test_marks_are_left_on_offers_one_by_one(ola, db):
     # Only what is given changes
     ola.post("/api/offers/marks", json={"changes": [{"id": a.id, "saved": False}, {"id": b.id, "gone": False, "seen": True}]})
     assert {k: sorted(v) for k, v in marks().items()} == {"seen": [a.id, b.id], "saved": [], "gone": []}
+
+
+def test_an_open_offer_gets_its_whole_description(ola, db):
+    text = "\n".join(f"Akapit {i}: " + "słowo " * 30 for i in range(20))
+    o = add_offer(db, 1, description=text)
+    ola.put("/api/search", json=SEARCH)
+    ola.post("/api/search/run")
+    view = ola.get("/api/offers").json()["offers"][0]
+    assert view["dx"] == 1 and len("\n".join(view["de"])) < len(text)  # the list sends only the start
+    assert ola.get(f"/api/offers/{o.id}/about").json() == {"text": text}
+    assert ola.get("/api/offers/999999/about").status_code == 404
 
 
 def test_opening_the_list_is_remembered_for_the_next_visit(ola):
@@ -341,6 +352,13 @@ def test_the_local_tools_put_the_sample_account_in_place(db, _clean_tables, monk
     assert browser.post("/api/dev/demo", json={}).status_code == 204
     assert state(browser)["search"] is None
     assert db.scalar(select(User).where(User.email == "rafal@example.com")) is not None
+    # The signed-in account can be set back to its first day: still there and signed in, with nothing of its own
+    browser.put("/api/search", json=SEARCH)
+    assert state(browser)["search"] is not None
+    assert browser.post("/api/dev/reset", json={}).status_code == 204
+    s = state(browser)
+    assert s["user"]["email"] == "rafal@example.com" and s["cv"] is None and s["search"] is None and s["applications"] == []
+    assert browser.post("/api/dev/demo", json={}).status_code == 204
     # A made-up account can be taken away whole; a real address is never touched
     assert browser.post("/api/dev/forget", json={"email": "someone@elsewhere.org"}).status_code == 422
     assert browser.post("/api/dev/forget", json={}).status_code == 204
@@ -353,3 +371,120 @@ def test_the_local_tools_put_the_sample_account_in_place(db, _clean_tables, monk
     assert browser.post("/api/auth/email/start", json={"email": "rafal@example.com"}).status_code == 429
     assert browser.post("/api/dev/unlimit", json={}).status_code == 204
     assert browser.post("/api/auth/email/start", json={"email": "rafal@example.com"}).status_code == 204
+
+
+# --- what the offers say beyond the advert ----------------------------------------------------
+
+
+def test_the_offers_say_which_requirement_holds_back_the_most(ola, db):
+    add_offer(db, 1)
+    add_offer(db, 2, b2b_min=9_000, b2b_max=11_000)
+    add_offer(db, 3, b2b_min=9_000, b2b_max=12_000)
+    add_offer(db, 4, seniority=["Junior"], b2b_min=5_000, b2b_max=6_000)
+    ola.put("/api/search", json={**SEARCH, "minPay": 18_000})
+    got = ola.get("/api/offers").json()
+    assert len(got["offers"]) == 1
+    # Two adverts fail on pay alone; the junior one fails twice, so letting one requirement go would not bring it
+    assert got["loosen"] == [{"key": "pay", "more": 2}]
+
+
+def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
+    from rpjob.services.ingest import _apply_pay
+
+    offer = add_offer(db, 1)
+    other = add_offer(db, 2, title="Backend Developer")
+    other.company_id = offer.company_id
+    # The company's advert the search does not find is not shown
+    outside = add_offer(db, 3, title="Java Developer", category="backend")
+    outside.company_id = offer.company_id
+    now = datetime.now(UTC)
+    offer.first_seen_at, offer.posted_at, offer.renewed_at = now - timedelta(days=20), now - timedelta(days=20), now - timedelta(days=3)
+    _apply_pay(offer, {"b2b_min": 22_000, "b2b_max": 30_000}, override=True)
+    db.add(OfferSource(offer_id=offer.id, source="jjit", external_id="jj-1", url="https://example.com/jj/1", last_seen_at=now))
+    db.commit()
+    ola.put("/api/search", json=SEARCH)
+    sent = {"reach": 1, "d": ["2026-11-03", "2026-11-09", None], "closed": "", "dc": None, "next": "", "term": "", "short": "", "when": "",
+            "note": "", "ev": []}
+    assert ola.put(f"/api/applications/{other.id}", json=sent).status_code == 204
+    view = next(v for v in ola.get("/api/offers").json()["offers"] if v["id"] == offer.id)
+    assert view["src"] == [["No Fluff Jobs", "https://example.com/job/1"], ["JustJoin.it", "https://example.com/jj/1"]]
+    assert view["hist"][0].startswith("U nas od") and "(20 dni)" in view["hist"][0]
+    assert view["hist"][1].startswith("Odnowione") and view["hist"][2].startswith("Stawka podniesiona")
+    assert "było 20–28 tys. B2B" in view["hist"][2]
+    assert view["de"] == [] and view["dx"] == 0
+    assert view["co"]["n"] == 1 and view["co"]["of"][0][:2] == [other.id, "Backend Developer"]
+    assert view["co"]["ap"] == [["Backend Developer", "rozmowy · 3.11.2026"]]
+
+
+def test_the_applications_come_out_as_a_spreadsheet(ola, as_user, db):
+    offer = add_offer(db, 1)
+    sent = {"reach": 0, "d": ["2026-11-03", None, None], "closed": "", "dc": None, "next": "", "term": "", "short": "", "when": "",
+            "note": "=1+1; pytać o zespół", "ev": [["2026-11-03", "Wysłano CV", ""]]}
+    assert ola.put(f"/api/applications/{offer.id}", json=sent).status_code == 204
+    r = ola.get("/api/applications/export.csv")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert "attachment" in r.headers["content-disposition"]
+    head, row = r.content.decode("utf-8-sig").strip().split("\r\n")
+    assert head.startswith("Firma;Stanowisko;Stawka;Etap")
+    assert row.startswith("Firma 1;Fullstack Developer 1;20–28 tys. B2B;CV wysłane;;2026-11-03;")
+    # A note that looks like a formula is not one in the spreadsheet
+    assert "\"'=1+1; pytać o zespół\"" in row and "https://example.com/job/1" in row
+    # Another person's export has the heading only
+    assert as_user(JAN).get("/api/applications/export.csv").content.decode("utf-8-sig").strip().count("\n") == 0
+
+
+def test_a_formula_behind_a_space_or_a_tab_is_no_formula_either():
+    from rpjob.api.applications import _safe
+
+    tab = chr(9)
+    assert _safe(" =1+1") == "' =1+1" and _safe(tab + "=1+1") == "'" + tab + "=1+1" and _safe(tab + "x") == "'" + tab + "x"
+    assert _safe("Firma 1") == "Firma 1" and _safe("2026-11-03") == "2026-11-03" and _safe("") == ""
+
+
+def test_each_change_of_pay_is_told_against_the_pay_that_followed():
+    from zoneinfo import ZoneInfo
+
+    from rpjob.services.offerview import history
+
+    now = datetime.now(UTC)
+    offer = Offer(first_seen_at=now - timedelta(days=12), b2b_min=24_000, b2b_max=30_000, pay_history=[
+        {"at": (now - timedelta(days=9)).isoformat(), "b2b_min": 20_000, "b2b_max": 25_000},
+        {"at": (now - timedelta(days=4)).isoformat(), "b2b_min": 16_000, "b2b_max": 20_000},
+    ])
+    lines = history(offer, now, ZoneInfo("Europe/Warsaw"))
+    # 25 -> 20 -> 30: the first change took pay down, though the advert pays more now than it did at the start
+    assert lines[1].startswith("Stawka obniżona") and "było 20–25 tys. B2B" in lines[1]
+    assert lines[2].startswith("Stawka podniesiona") and "było 16–20 tys. B2B" in lines[2]
+
+
+def test_an_advert_with_no_pay_gets_a_guess_from_similar_ones(ola, db):
+    from rpjob.services import payguess
+
+    for n in range(1, payguess.MIN_SAMPLE + 1):
+        add_offer(db, n, b2b_min=18_000 + n * 100, b2b_max=24_000 + n * 100)
+    bare = add_offer(db, 99, b2b_min=None, b2b_max=None, pay_raw={})
+    ola.put("/api/search", json=SEARCH)
+    views = {v["id"]: v for v in ola.get("/api/offers").json()["offers"]}
+    est = [x.replace(chr(160), " ") for x in views[bare.id]["est"]]
+    # The medians of the twelve lower and upper bounds, to the nearest 500 zł
+    assert views[bare.id]["pay"] == [] and views[bare.id]["top"] == 0
+    assert est[0] == "18 500 – 24 500 zł" and est[1] == "szacunek · netto miesięcznie · B2B"
+    assert est[2] == "z 12 podobnych ofert: Fullstack, Senior" and est[3:] == ["~18,5–24,5 tys.", "szacunek · B2B", "≈ 110–146 zł / h"]
+    # An advert that names its pay gets no guess
+    assert all(v["est"] is None for i, v in views.items() if i != bare.id)
+
+
+def test_too_few_similar_adverts_make_no_guess(ola, db):
+    add_offer(db, 1)
+    bare = add_offer(db, 2, b2b_min=None, b2b_max=None, pay_raw={})
+    ola.put("/api/search", json=SEARCH)
+    assert next(v for v in ola.get("/api/offers").json()["offers"] if v["id"] == bare.id)["est"] is None
+
+
+def test_the_sheet_gets_the_start_of_the_adverts_description():
+    from rpjob.services.offerview import ABOUT_CHARS, about
+
+    assert about(None) == ([], 0)
+    assert about("Pierwszy akapit.\n\nDrugi akapit.") == (["Pierwszy akapit.", "Drugi akapit."], 0)
+    lines, more = about("słowo " * 400)
+    assert more == 1 and lines[0].endswith("…") and len(lines[0]) <= ABOUT_CHARS + 1

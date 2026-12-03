@@ -22,7 +22,7 @@ from rpjob.models import User
 from rpjob.services import accounts, limits
 from rpjob.services.accounts import Client
 
-__all__ = ["PUBLIC_PATHS", "CurrentUser", "OriginCheck", "SecurityHeaders", "client_of", "current_user", "router"]
+__all__ = ["PUBLIC_PATHS", "BodyLimit", "CurrentUser", "OriginCheck", "SecurityHeaders", "client_of", "current_user", "router"]
 
 log = logging.getLogger(__name__)
 
@@ -132,6 +132,41 @@ class SecurityHeaders:
             await send(message)
 
         await self.app(scope, receive, with_headers)
+
+
+class BodyLimit:
+    """Nothing longer than the longest thing the app takes is read. A route sees an upload only
+    after all of it was received and put on the disk, whoever sent it, so a size checked in the
+    route is checked too late; here the reading stops at the limit, whether the length was
+    declared or not."""
+
+    def __init__(self, app: ASGIApp, max_bytes: int, detail: str) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+        self.detail = detail
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        declared = Headers(scope=scope).get("content-length", "")
+        if declared.isascii() and declared.isdigit() and int(declared) > self.max_bytes:
+            response = JSONResponse({"detail": self.detail}, 413)
+            await response(scope, receive, send)
+            return
+        read = 0
+
+        async def counted() -> Message:
+            nonlocal read
+            message = await receive()
+            if message["type"] == "http.request":
+                read += len(message.get("body", b""))
+                if read > self.max_bytes:
+                    # Raised where the route reads its body: it becomes the answer, like a route's own refusal
+                    raise HTTPException(413, self.detail)
+            return message
+
+        await self.app(scope, counted, send)
 
 
 # --- helpers ----------------------------------------------------------------------------------

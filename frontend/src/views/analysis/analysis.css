@@ -5,13 +5,13 @@
 /* The CV sheet, open: the same sheet as on Welcome, with what the rules found marked in its text */
 .an .a-sin{max-height:calc(100vh - 50px);overscroll-behavior:auto;padding:19px 26px 30px}
 .an .a-bar{transition:width .12s linear,opacity .6s .4s}
-.an .a-cv{position:relative;font-size:12.5px;line-height:1.65;color:#B5B0A6}
+.an .a-cv{position:relative;font-size:14px;line-height:1.85;color:#B5B0A6}
 .an .a-beam{position:absolute;left:-26px;right:-26px;height:72px;pointer-events:none;background:linear-gradient(180deg,rgba(68,96,240,0),rgba(68,96,240,.14));border-bottom:1px solid #93A5FF;transition:top .1s linear,opacity .5s}
 .an .a-sech .ln{transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.22,1,.36,1)}
 .an .a-sech .tx{transition:color .5s}
 .an .a-sech.on .ln{transform:scaleX(1)}
 .an .a-sech.on .tx{color:#EFECE5}
-.an .mk{border-radius:3px;padding:0 3px;margin:0 -3px;transition:background-color .45s,color .45s,box-shadow .3s,opacity .3s}
+.an .mk{border-radius:4px;padding:1px 4px;margin:0 -2px;transition:background-color .45s,color .45s,box-shadow .3s,opacity .3s}
 .an .mk.t{background-color:rgba(68,96,240,.26);color:#D2D9FF}
 .an .mk.t.p{background-color:#4460F0;color:#FFFFFF}
 .an .mk.hl{box-shadow:0 0 0 1px #93A5FF}
@@ -65,8 +65,8 @@
 .an .c-res.dim{opacity:.3;pointer-events:none}
 .an .a-cv{transition:opacity .45s;animation-duration:.6s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
 .an .a-cv.up{opacity:.4}
-@keyframes aSwapA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes aSwapB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes aSwapA{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes aSwapB{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 /* What the new CV says that the old one did not */
 .an .mk.t.n{background-color:rgba(124,207,164,.2);color:#C9F0DC}
 .an .c-diff{display:grid;grid-template-columns:22px 150px minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:13px 0;border-top:1px solid #22201C}

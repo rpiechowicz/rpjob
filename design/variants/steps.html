@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty paska kroków</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.doc{max-width:1240px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:780px;color:#B5B0A6;font-size:14.5px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px;margin-top:36px}
+.var-h{display:flex;align-items:center;gap:12px}
+.var-h b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#4460F0;color:#fff;font-size:16px}
+.var-h h2{margin:0;font-size:18px;letter-spacing:-0.02em}
+.var > p{margin:8px 0 14px;min-height:66px;color:#B5B0A6;font-size:13.5px;line-height:1.55}
+.win{position:relative;height:430px;overflow:hidden;border:1px solid #2B2924;border-radius:12px;background:#100F0D}
+.win::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;opacity:.5}
+/* A hint of the page behind: the edge of the sheet */
+.win .pg{position:absolute;left:-60px;top:70px;bottom:60px;width:150px;border:1px dashed #3A3731;border-radius:4px;opacity:.7}
+.hold{position:absolute;right:22px;top:50%;transform:translateY(-50%)}
+.cap{border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dim{color:#8C877D}
+.tick{width:12px;height:12px;fill:none;stroke:#7CCFA4;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.beacon{width:6px;height:6px;border-radius:50%;background:#93A5FF;box-shadow:0 0 0 4px rgba(147,165,255,.18)}
+
+/* A: now */
+.a{width:224px;padding:16px 18px 10px}
+.a .h{display:flex;align-items:baseline;justify-content:space-between}
+.a .h span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.a .h b{font-size:26px;line-height:1;letter-spacing:-0.02em}
+.a .h b i{margin-left:5px;font-style:normal;font-size:12px;font-weight:400;color:#8C877D}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 16px}
+.bar i{height:3px;border-radius:2px;background:#2B2924}
+.bar i.bd{background:#B5B0A6}.bar i.bo{background:#6F86FF}
+.st{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.st:not(:last-child)::before{content:"";position:absolute;left:11px;top:27px;bottom:3px;width:1px;background:#2B2924}
+.st.d:not(:last-child)::before{background:#B5B0A6}
+.nd{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #2B2924;border-radius:50%;font-size:10.5px;color:#8C877D}
+.st.o .nd{border-color:#4460F0;background:rgba(68,96,240,.16)}
+.st .t{display:block;padding-top:2px;font-size:14px;font-weight:600;color:#8C877D}
+.st.d .t{color:#B5B0A6}.st.o .t{color:#fff}
+.st .x{display:block;margin-top:4px;font-size:12.5px;line-height:1.5;font-weight:400;color:#B5B0A6}
+
+/* B: icons only, like the menu */
+.b{display:flex;flex-direction:column;gap:4px;padding:6px}
+.b a{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;color:#8C877D;font-size:12.5px}
+.b a.o{background:#262521;color:#fff}
+.b a.o::before{content:"";position:absolute;right:-7px;top:11px;bottom:11px;width:3px;border-radius:2px 0 0 2px;background:#6F86FF}
+.b .tip{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);width:190px;padding:10px 12px;border:1px solid #2B2924;border-radius:10px;background:#1B1A17;text-align:left}
+.b .tip b{display:block;font-family:'Schibsted Grotesk';font-size:14px;color:#fff}
+.b .tip span{display:block;margin-top:3px;font-family:'Schibsted Grotesk';font-size:12.5px;line-height:1.5;color:#B5B0A6}
+
+/* C: a ring and the step you are on */
+.c{width:216px;padding:18px 18px 14px}
+.c .top{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:54px;height:54px;flex:none}
+.ring svg{width:54px;height:54px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:-0.02em}
+.ring b i{font-style:normal;font-size:11px;font-weight:400;color:#8C877D}
+.c .top .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.c .top .n{display:block;margin-top:2px;font-size:16px;font-weight:600;color:#fff}
+.c .x{margin:12px 0 14px;font-size:12.5px;line-height:1.5;color:#B5B0A6}
+.c .nx{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #22201C;font-size:13px;font-weight:600;color:#8C877D}
+.c .nx .mono{font-size:11px;font-weight:400}
+.c .nx.d{color:#B5B0A6}
+
+/* D: no box, a line down the edge */
+.d{width:190px;text-align:right}
+.d .st2{position:relative;padding:0 26px 22px 0}
+.d .st2::before{content:"";position:absolute;right:5px;top:14px;bottom:-6px;width:1px;background:#2B2924}
+.d .st2:last-child::before{content:none}
+.d .st2.dn::before{background:#B5B0A6}
+.d .st2::after{content:"";position:absolute;right:1px;top:5px;width:9px;height:9px;border-radius:50%;border:1px solid #57534A;background:#100F0D}
+.d .st2.dn::after{border-color:#7CCFA4;background:#7CCFA4}
+.d .st2.o::after{border-color:#6F86FF;background:#6F86FF;box-shadow:0 0 0 4px rgba(111,134,255,.2)}
+.d .n{font-size:11px;color:#8C877D}
+.d .t{display:block;font-size:14.5px;font-weight:600;color:#8C877D}
+.d .st2.dn .t{color:#B5B0A6}.d .st2.o .t{font-size:17px;color:#fff}
+.d .x{display:block;margin-top:4px;font-size:12.5px;line-height:1.5;color:#B5B0A6}
+
+/* E: a small sheet, as the CV's */
+.e{position:relative;width:212px;padding:16px 18px 12px;background:#EFECE5;color:#15140F;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.e::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 0 22px 22px;border-color:transparent transparent #CFCABD transparent}
+.e .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B665C}
+.e h3{margin:22px 0 2px;font-size:17px;letter-spacing:-0.01em}
+.e .x{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #CFCABD;font-size:12.5px;line-height:1.5;color:#4A463E}
+.e .li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;font-weight:600;color:#8C877D}
+.e .li .mono{font-size:11px;font-weight:400}
+.e .li.o{color:#15140F}
+.e .li.dn{color:#1F7A4D}
+.e .li .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#4460F0}
+
+/* F: a bar along the foot of the window */
+.f{position:absolute;left:14px;right:14px;bottom:20px;display:flex;align-items:center;gap:2px;padding:5px;border-radius:14px}
+.f .s{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:9px;font-size:12.5px;font-weight:600;color:#8C877D;white-space:nowrap}
+.f .s .mono{font-size:11px;font-weight:400}
+.f .s.o{flex:1.5 1 0;background:rgba(239,236,229,.09);box-shadow:inset 0 0 0 1px rgba(239,236,229,.07);color:#fff}
+.f .s.dn{color:#B5B0A6}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Pasek kroków: warianty</h1>
+  <p>Każdy wariant pokazuje ten sam moment: krok 2 z 4 (CV wgrane, trwa analiza). Prawa krawędź ramki to prawa krawędź okna. A jest tym, co działa teraz w aplikacji.</p>
+  <div class="grid">
+
+    <section class="var">
+      <div class="var-h"><b>A</b><h2>Kapsuła z licznikiem (teraz)</h2></div>
+      <p>Duży numer, pasek z czterech odcinków, lista kroków z linią. Bieżący krok rozwija swój opis.</p>
+      <div class="win"><i class="pg"></i><div class="hold"><div class="cap a">
+        <div class="h"><span class="mono">Krok</span><b>2<i class="mono">z 4</i></b></div>
+        <div class="bar"><i class="bd"></i><i class="bo"></i><i></i><i></i></div>
+        <div class="st d"><span class="nd"><svg class="tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t">Twoje CV</span></div>
+        <div class="st o"><span class="nd"><span class="beacon"></span></span><span class="t">Analiza<span class="x">Słownik technologii, lata z dat w doświadczeniu, poziom ze stanowisk.</span></span></div>
+        <div class="st"><span class="nd mono">03</span><span class="t">Wymagania</span></div>
+        <div class="st"><span class="nd mono">04</span><span class="t">Oferty</span></div>
+      </div></div></div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>B</b><h2>Same numery, jak menu</h2></div>
+      <p>Lustro lewego menu: wąska kapsuła z czterema polami. Opis bieżącego kroku wisi obok jak podpowiedź; reszta nazw po najechaniu. Zabiera najmniej miejsca.</p>
+      <div class="win"><i class="pg"></i><div class="hold"><div class="cap b">
+        <a><svg class="tick" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></a>
+        <a class="o mono">02<span class="tip"><b>Analiza</b><span>Słownik technologii, lata z dat, poziom ze stanowisk.</span></span></a>
+        <a class="mono">03</a>
+        <a class="mono">04</a>
+      </div></div></div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>C</b><h2>Pierścień postępu</h2></div>
+      <p>Na górze pierścień „2/4” i nazwa bieżącego kroku z opisem; pozostałe kroki to krótka lista pod spodem.</p>
+      <div class="win"><i class="pg"></i><div class="hold"><div class="cap c">
+        <div class="top">
+          <span class="ring"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="#2B2924" stroke-width="3"/><circle cx="27" cy="27" r="23" fill="none" stroke="#6F86FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="72"/></svg><b>2<i class="mono">/4</i></b></span>
+          <span><span class="k mono">Teraz</span><span class="n">Analiza</span></span>
+        </div>
+        <p class="x">Słownik technologii, lata z dat w doświadczeniu, poziom ze stanowisk.</p>
+        <div class="nx d"><svg class="tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Twoje CV</div>
+        <div class="nx"><span class="mono">03</span>Wymagania</div>
+        <div class="nx"><span class="mono">04</span>Oferty</div>
+      </div></div></div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>D</b><h2>Sama linia, bez ramki</h2></div>
+      <p>Najlżejszy: żadnego pudełka, tylko linia z punktami przy krawędzi okna i podpisy wyrównane do niej. Bieżący krok większy, z opisem.</p>
+      <div class="win"><i class="pg"></i><div class="hold"><div class="d">
+        <div class="st2 dn"><span class="n mono">01</span><span class="t">Twoje CV</span></div>
+        <div class="st2 o"><span class="n mono">02 · teraz</span><span class="t">Analiza</span><span class="x">Słownik technologii, lata z dat, poziom ze stanowisk.</span></div>
+        <div class="st2"><span class="n mono">03</span><span class="t">Wymagania</span></div>
+        <div class="st2"><span class="n mono">04</span><span class="t">Oferty</span></div>
+      </div></div></div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>E</b><h2>Mała kartka</h2></div>
+      <p>Ten sam papier co kartka CV, z zagiętym rogiem: jasna, więc od razu widać ją na ciemnym tle. Najmocniejszy akcent ze wszystkich.</p>
+      <div class="win"><i class="pg"></i><div class="hold"><div class="e">
+        <span class="k mono">Krok 2 z 4</span>
+        <h3>Analiza</h3>
+        <p class="x">Słownik technologii, lata z dat, poziom ze stanowisk.</p>
+        <div class="li dn"><svg class="tick" style="stroke:#1F7A4D" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Twoje CV</div>
+        <div class="li o"><span class="mono">02</span>Analiza<i class="dot"></i></div>
+        <div class="li"><span class="mono">03</span>Wymagania</div>
+        <div class="li"><span class="mono">04</span>Oferty</div>
+      </div></div></div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>F</b><h2>Pływający pasek na dole</h2></div>
+      <p>Zamiast boku: jedna kapsuła przyklejona do dołu okna, w stylu nowych zakładek. Zawsze widoczna, nie zwęża treści; bez opisów kroków.</p>
+      <div class="win"><i class="pg"></i><div class="cap f">
+        <span class="s dn"><svg class="tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Twoje CV</span>
+        <span class="s o"><span class="beacon"></span>Analiza</span>
+        <span class="s"><span class="mono">03</span>Wymagania</span>
+        <span class="s"><span class="mono">04</span>Oferty</span>
+      </div></div>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>
