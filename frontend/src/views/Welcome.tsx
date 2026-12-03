@@ -65,7 +65,7 @@ function MarginNote({ note, side }: { note: Note; side: "w-nl" | "w-nr" }) {
         <h2 id={note.id} style={{ margin: 0, fontSize: 15, lineHeight: "20px", fontWeight: 600, color: "#EFECE5" }}>
           {note.title}
         </h2>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 14.5, lineHeight: 1.5, color: "#B5B0A6" }}>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 15, lineHeight: 1.5, color: "#B5B0A6" }}>
           {note.items.map((item) => (
             <li key={item}>{item}</li>
           ))}

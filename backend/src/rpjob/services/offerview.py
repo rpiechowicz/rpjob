@@ -7,7 +7,7 @@ The keys are short because a result is a few hundred of these in one answer:
     pay lines [amount, terms, note, short amount, short terms], top (upper bound in zł, 0 = other currency),
     leave, mode, rd remote days, place, cities, lv seniority, yrs years asked for, la languages,
     src the portals it is on [name, address], hist its history in words, co its company (see company_of),
-    est a guess at the pay of an advert that names none [amount, terms, where from, short amount, short terms] or null,
+    est a guess at the pay of an advert that names none [amount, terms, where from, short amount, short terms, per hour] or null,
     start, exp / left (valid until, days left), eq equipment, d / ago / nw (days since posted, the same in
     words, 1 when that was in the last day), g requirement groups [name, items, how many more],
     ta / tx tasks and how many more, be / bx benefits and how many more, u the advert's address
@@ -58,6 +58,13 @@ def _range(lo: float | None, hi: float | None, f) -> str:
     return f"{f(lo)}–{f(hi)}" if lo and hi and lo != hi else f(hi or lo or 0)
 
 
+def per_hour(lo: float | None, hi: float | None, unit: str = "zł") -> str:
+    """A monthly range as an hourly one (a month is 168 h, as everywhere we count pay): shown beside every pay
+    whose advert names no hourly rate, so offers can be compared by the hour. Marked as counted, not given."""
+    h = _range(round(lo / 168) if lo else None, round(hi / 168) if hi else None, fmt)
+    return f"≈ {h} {unit} / h" if (lo or hi) else ""
+
+
 def day(dt: datetime, tz: ZoneInfo) -> str:
     local = dt.astimezone(tz)
     return f"{local.day}{NB}{MONTHS[local.month - 1]}"
@@ -93,7 +100,8 @@ def pay_lines(o: Offer) -> list[dict[str, Any]]:
         lo, hi = getattr(o, f"{kind}_min"), getattr(o, f"{kind}_max")
         if currency == "PLN" and (lo or hi):
             given = _range(r.get("min"), r.get("max"), fmt)
-            note = f"{given} zł / h" if period == "hour" else f"{given} zł / dzień" if period == "day" else ""
+            # The hourly rate is always there: the advert's own, or counted from the monthly amount
+            note = f"{given} zł / h" if period == "hour" else per_hour(lo, hi) + (f" · {given} zł / dzień" if period == "day" else "")
             said = SAID.get(str(r.get("said") or "").lower())
             if said:
                 note = (note + " · " if note else "") + f"ogłoszenie podaje to jako stawkę {said}"
@@ -103,7 +111,8 @@ def pay_lines(o: Offer) -> list[dict[str, Any]]:
             per = PERIOD.get(period, "mies.")
             short = _range(r.get("min"), r.get("max"), lambda v: f"{_thousands(v)} tys." if v >= 1000 else fmt(v))
             lines.append({"kind": kind, "main": _range(r.get("min"), r.get("max"), fmt).replace("–", " – ") + f" {currency}",
-                          "sub": f"{tax} / {per} · {label}", "note": "", "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
+                          "sub": f"{tax} / {per} · {label}",
+                          "note": per_hour(r.get("min"), r.get("max"), currency) if period == "month" else "", "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
     return lines
 
 
@@ -118,6 +127,7 @@ def guess_line(g: dict[str, Any] | None) -> list[str] | None:
         f"z {fmt(g['n'])} podobnych ofert" + (f": {g['of']}" if g["of"] else ""),
         "~" + _range(g["lo"], g["hi"], _thousands) + " tys.",
         f"szacunek · {label}",
+        per_hour(g["lo"], g["hi"]),
     ]
 
 

@@ -141,7 +141,7 @@ export default function Account() {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead="Twoje" pill="konto" />
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
+            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
               <span style={{ display: "block", textWrap: "balance" }}>Twoje dane, zaproszenia dla znajomych</span>
               <span style={{ display: "block", textWrap: "balance" }}>i to, skąd bierzemy oferty.</span>
             </p>
@@ -149,8 +149,17 @@ export default function Account() {
 
           <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
             <section className="a-sheet k-sheet" aria-label="Konto">
-              <p className="k-lab">Zalogowano jako</p>
-              <p className="k-mail">{account?.email}</p>
+              {/* The bar on top of the sheet, as every sheet of the app has one: who is signed in, and the way out */}
+              <div className="k-bar">
+                <div className="k-who">
+                  <p className="k-lab w-mono">Zalogowano jako</p>
+                  <p className="k-mail">{account?.email}</p>
+                </div>
+                <button type="button" className="o-act k-btn w-f" onClick={() => { signOut(); void navigate(PATHS.gate); }}>
+                  Wyloguj się
+                </button>
+              </div>
+              <div className="k-body">
               {page ? (
                 <p className="k-facts">
                   <span>Konto od {dayLong(dayNo(page.since))} {new Date(page.since).getFullYear()}</span>
@@ -159,11 +168,8 @@ export default function Account() {
                   </span>
                 </p>
               ) : null}
-              <div className="k-row">
-                <button type="button" className="o-act k-btn main w-f" onClick={() => { signOut(); void navigate(PATHS.gate); }}>
-                  Wyloguj się
-                </button>
-                {others > 0 ? (
+              {others > 0 ? (
+                <div className="k-row">
                   <button
                     type="button"
                     className="o-act k-btn w-f"
@@ -172,8 +178,8 @@ export default function Account() {
                   >
                     Wyloguj pozostałe ({others})
                   </button>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
               {said ? <p className="k-ok" role="status">{said}</p> : null}
               {error ? <p className="k-err" role="alert">{error}</p> : null}
 
@@ -201,6 +207,7 @@ export default function Account() {
                   busy={busy === "account"}
                   onYes={() => run("account", deleteAccount, () => { signOut(); void navigate(PATHS.gate); })}
                 />
+              </div>
               </div>
             </section>
 

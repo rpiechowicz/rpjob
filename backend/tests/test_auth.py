@@ -688,7 +688,7 @@ def test_the_commands_make_an_account_and_an_invite(client, db, mailbox):
     invited = runner.invoke(cli, ["invite", "--email", JAN, "--note", "kolega z pracy", "--days", "3"])
     assert invited.exit_code == 0, invited.output
     link = invited.output.strip().splitlines()[-1]
-    assert link.startswith(f"{get_settings().app_url}/zaproszenie/")
+    assert link.startswith(f"{get_settings().app_url}/invite/")
     token = link.rsplit("/", 1)[-1]
     assert client.get(f"/api/auth/invite/{token}").json()["email"] == JAN
     email, note, lasts, by = db.execute(select(Invite.email, Invite.note, Invite.expires_at - Invite.created_at, Invite.created_by)).one()

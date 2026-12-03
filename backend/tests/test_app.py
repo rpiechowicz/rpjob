@@ -200,6 +200,17 @@ def test_marks_are_left_on_offers_one_by_one(ola, db):
     assert {k: sorted(v) for k, v in marks().items()} == {"seen": [a.id, b.id], "saved": [], "gone": []}
 
 
+def test_an_open_offer_gets_its_whole_description(ola, db):
+    text = "\n".join(f"Akapit {i}: " + "słowo " * 30 for i in range(20))
+    o = add_offer(db, 1, description=text)
+    ola.put("/api/search", json=SEARCH)
+    ola.post("/api/search/run")
+    view = ola.get("/api/offers").json()["offers"][0]
+    assert view["dx"] == 1 and len("\n".join(view["de"])) < len(text)  # the list sends only the start
+    assert ola.get(f"/api/offers/{o.id}/about").json() == {"text": text}
+    assert ola.get("/api/offers/999999/about").status_code == 404
+
+
 def test_opening_the_list_is_remembered_for_the_next_visit(ola):
     ola.put("/api/search", json=SEARCH)
     assert state(ola)["seenAt"] == 0
@@ -458,7 +469,7 @@ def test_an_advert_with_no_pay_gets_a_guess_from_similar_ones(ola, db):
     # The medians of the twelve lower and upper bounds, to the nearest 500 zł
     assert views[bare.id]["pay"] == [] and views[bare.id]["top"] == 0
     assert est[0] == "18 500 – 24 500 zł" and est[1] == "szacunek · netto miesięcznie · B2B"
-    assert est[2] == "z 12 podobnych ofert: Fullstack, Senior" and est[3:] == ["~18,5–24,5 tys.", "szacunek · B2B"]
+    assert est[2] == "z 12 podobnych ofert: Fullstack, Senior" and est[3:] == ["~18,5–24,5 tys.", "szacunek · B2B", "≈ 110–146 zł / h"]
     # An advert that names its pay gets no guess
     assert all(v["est"] is None for i, v in views.items() if i != bare.id)
 

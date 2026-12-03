@@ -9,7 +9,7 @@ export function Unreachable({ onRetry }: { onRetry: () => void }) {
           <h1 className="w-fade" style={{ margin: 0, fontSize: 28, lineHeight: 1.2, fontWeight: 700, letterSpacing: "-0.02em", color: "#EFECE5" }}>
             Nie możemy połączyć się z rpjob
           </h1>
-          <p className="w-fade" style={{ margin: "16px 0 0", maxWidth: 440, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "120ms" }}>
+          <p className="w-fade" style={{ margin: "16px 0 0", maxWidth: 440, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "120ms" }}>
             Twoje oferty i CV są bezpieczne. Sprawdź połączenie i spróbuj jeszcze raz.
           </p>
           <button

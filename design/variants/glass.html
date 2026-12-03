@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rpjob · warianty szkła</title>
+<!-- Four variants of the containers' glass (the owner, 2026-12-03: "pokaż warianty"), on a stand-in for the app's background:
+     drifting indigo and cyan streaks over the app's ground. Keys 1-4 switch, L toggles straight test lines behind the glass
+     (real refraction bends them, blur alone does not). Variant B bends the backdrop with a map drawn from each pane's own
+     shape; that needs backdrop-filter:url(), which only Chromium has (elsewhere it falls back to its blur). -->
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#100F0D;color:#EFECE5;font:15px/1.4 'Schibsted Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.bg{position:fixed;inset:0;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.75;mix-blend-mode:screen}
+.bg .a{left:-10%;top:8%;width:75%;height:150px;background:linear-gradient(90deg,transparent,#06b6d4 30%,#6366f1 70%,transparent);transform:rotate(-14deg);animation:d1 16s ease-in-out infinite alternate}
+.bg .b{left:25%;top:52%;width:85%;height:120px;background:linear-gradient(90deg,transparent,#6366f1 35%,#8b5cf6 60%,transparent);transform:rotate(-22deg);animation:d2 20s ease-in-out infinite alternate}
+.bg .c{left:-15%;top:78%;width:60%;height:110px;background:linear-gradient(90deg,transparent,#4460F0,#06b6d4,transparent);transform:rotate(-8deg);animation:d1 24s ease-in-out infinite alternate-reverse}
+.bg .dots{position:absolute;inset:0;background-image:radial-gradient(circle,#6F86FF 1px,transparent 1.5px);background-size:22px 22px;opacity:.35;-webkit-mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 75%);mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 75%)}
+.bg .lines{position:absolute;inset:0;display:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 40px)}
+body.lines .bg .lines{display:block}
+@keyframes d1{to{transform:rotate(-10deg) translate(160px,60px)}}
+@keyframes d2{to{transform:rotate(-26deg) translate(-180px,-50px)}}
+
+.pick{position:fixed;z-index:9;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;background:rgba(14,13,12,.9);border:1px solid #33312B;font-size:13px}
+.pick button{height:34px;padding:0 13px;border:0;border-radius:10px;background:transparent;color:#B5B0A6;font:inherit;font-weight:600;cursor:pointer}
+.pick button[aria-pressed=true]{background:#4460F0;color:#fff}
+.pick .sep{width:1px;margin:6px 4px;background:#33312B}
+.note{position:fixed;z-index:9;left:50%;bottom:70px;transform:translateX(-50%);max-width:760px;padding:8px 14px;border-radius:10px;background:rgba(14,13,12,.9);border:1px solid #33312B;font-size:13px;color:#B5B0A6;text-align:center}
+.note b{color:#fff}
+
+.stage{position:fixed;inset:0;display:grid;grid-template-columns:64px 432px minmax(0,1fr);gap:28px;padding:74px 36px 142px 30px}
+h1{position:fixed;left:122px;top:18px;margin:0;font-size:30px;letter-spacing:-.03em;font-weight:600;color:#B5B0A6}
+h1 span{padding:.14em .46em;border-radius:.42em;background:#4460F0;color:#fff;font-weight:700}
+.g{position:relative;isolation:isolate;border-radius:18px}
+.g > .in{position:relative;z-index:2;height:100%;overflow:hidden;border-radius:inherit}
+.g::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rail{align-self:center;padding:7px;display:flex;flex-direction:column;gap:6px}
+.rail b{display:block;width:40px;height:40px;border-radius:11px}
+.rail b.on{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.rail b::after{content:"";display:block;width:18px;height:18px;margin:11px;border:1.8px solid #8C877D;border-radius:5px}
+.rail b.on::after{border-color:#fff}
+.field{height:42px;margin:14px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);display:flex;align-items:center;padding:0 14px;color:#8C877D}
+.sh{display:flex;align-items:center;gap:9px;height:40px;padding:0 14px;font:11.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#B5B0A6}
+.sh::before{content:"";width:6px;height:6px;border-radius:50%;background:#7CCFA4}
+.row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;margin:0 14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.06)}
+.row.now{margin:0;padding:13px 14px;background:rgba(255,255,255,.055);border-radius:10px;border-top-color:transparent}
+.sc{height:26px;border:1px solid #3A3731;border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:13.5px;color:#93A5FF}
+.now .sc{background:#4460F0;border-color:#4460F0;color:#fff}
+.row > div:nth-child(2){min-width:0}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:13px;color:#B5B0A6}
+.p{text-align:right;font-weight:600;white-space:nowrap}.p small{display:block;font:11px ui-monospace,monospace;color:#8C877D;font-weight:400}
+.bar{display:flex;align-items:center;gap:8px;min-height:62px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.btn{height:38px;padding:0 13px;border-radius:9px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:#EFECE5;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+.btn.go{margin-left:0;background:#F1EEE6;color:#15140F;border-color:transparent}.sp{flex:1}
+.doc{padding:22px 30px}.doc h2{margin:0;font-size:23px;letter-spacing:-.02em}.doc p{max-width:560px;color:#B5B0A6;line-height:1.55}
+.doc .pay{margin-top:18px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.chips span{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.07);font-size:13px;font-weight:600}
+.chips span.y{background:rgba(68,96,240,.35);color:#D2D9FF}
+
+/* A: what the app has now. Blur, a thin dark tint, a rim, a noise bend near the edges */
+.vA .g{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.018) 26%,transparent 50%,rgba(255,255,255,.022)),rgba(21,20,18,.5);backdrop-filter:blur(20px) saturate(185%) brightness(.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.4),0 30px 70px -26px rgba(0,0,0,.68)}
+.vA .g::before{background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 18%,rgba(255,255,255,.02) 46%,rgba(140,210,255,.09) 72%,rgba(205,160,255,.18) 90%,rgba(255,255,255,.26))}
+.vA .g::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;backdrop-filter:url(#noise) blur(2px) brightness(1.22) saturate(1.6);-webkit-mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000);mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000)}
+
+/* B: a lens. The backdrop is bent by a map drawn from the pane's own shape (JS below), a little blur, a thin tint,
+   a bright bevel on the rim. Straight lines behind it visibly curve at the edge */
+.vB .g{background:linear-gradient(160deg,rgba(255,255,255,.06),transparent 40%),rgba(16,15,13,.42);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.04),inset 0 -10px 22px -14px rgba(160,180,255,.22),inset 0 14px 22px -16px rgba(255,255,255,.2),0 30px 70px -26px rgba(0,0,0,.7)}
+.vB .g.lensed{backdrop-filter:var(--lens) blur(5px) saturate(170%) brightness(.94)}
+.vB .g::before{background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 22%,rgba(255,255,255,.03) 50%,rgba(160,200,255,.2) 80%,rgba(255,255,255,.45))}
+
+/* C: frosted. Deep blur, a milky veil a little lighter than the ground, no bend; the same in every browser */
+.vC .g{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)),rgba(30,29,27,.5);backdrop-filter:blur(40px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px -24px rgba(0,0,0,.6)}
+.vC .g::before{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06))}
+
+/* D: clear. Almost no tint and little blur, so the background is plainly there; strong highlights say "glass".
+   The lightest of the four: text has the least ground under it */
+.vD .g{background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.01) 30%,transparent 60%,rgba(255,255,255,.05)),rgba(14,13,12,.28);backdrop-filter:blur(9px) saturate(200%) brightness(.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 1px 0 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 30px 50px -34px rgba(255,255,255,.2),0 30px 70px -26px rgba(0,0,0,.7)}
+.vD .g::before{background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.12) 20%,rgba(255,255,255,.04) 50%,rgba(120,220,255,.25) 78%,rgba(220,160,255,.4) 92%,rgba(255,255,255,.5))}
+</style>
+</head>
+<body class="vA">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+  <filter id="noise" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<div class="bg"><i class="a"></i><i class="b"></i><i class="c"></i><div class="dots"></div><div class="lines"></div></div>
+<h1>Dla Ciebie mamy <span>212 ofert</span></h1>
+<div class="stage">
+  <nav class="g rail"><div class="in"><b class="on"></b><b></b><b></b><b></b></div></nav>
+  <section class="g"><div class="in">
+    <div class="field">Zawęź: zdalnie, react, 25k, kraków…</div>
+    <div class="sh">NOWE OD WCZORAJ&nbsp; 4</div>
+    <div class="row now"><span class="sc">7</span><div><div class="t">Expert Fullstack Developer</div><div class="s">Clurgo · hybrydowo, Kraków</div></div><div class="p">25,2 – 27,7 tys.<small>zł netto · B2B</small></div></div>
+    <div class="row"><span class="sc">5,6</span><div><div class="t">Senior Fullstack Developer | TypeScript</div><div class="s">GS Services · zdalnie</div></div><div class="p">21,8 – 26,9 tys.<small>zł netto · B2B</small></div></div>
+    <div class="row"><span class="sc">5,1</span><div><div class="t">Fullstack Developer (Vue.js, .Net)</div><div class="s">Zaven · zdalnie</div></div><div class="p">24,4 – 28,6 tys.<small>zł netto · B2B</small></div></div>
+    <div class="row"><span class="sc">4,5</span><div><div class="t">Senior Software Developer</div><div class="s">Rits Center · zdalnie</div></div><div class="p">20,2 – 26,9 tys.<small>zł netto · B2B</small></div></div>
+    <div class="sh">ZAPISANE&nbsp; 2</div>
+    <div class="row"><span class="sc">9,5</span><div><div class="t">Senior Fullstack Developer</div><div class="s">Link Group · zdalnie</div></div><div class="p">18,5 – 21,8 tys.<small>zł netto · B2B</small></div></div>
+    <div class="row"><span class="sc">9,5</span><div><div class="t">Senior Frontend Engineer (React)</div><div class="s">CodiLime · zdalnie</div></div><div class="p">16 – 25 tys.<small>zł netto · B2B</small></div></div>
+  </div></section>
+  <article class="g"><div class="in">
+    <div class="bar"><span class="btn">‹</span><span class="btn">›</span><span class="s" style="font:12px ui-monospace,monospace">Nowe · 1 z 4</span><span class="sp"></span><span class="btn">Odrzuć</span><span class="btn">Zapisz</span><span class="btn go">Aplikuj w JustJoin.it ↗</span></div>
+    <div class="doc">
+      <h2>Expert Fullstack Developer</h2><div class="s" style="margin-top:4px">Clurgo</div>
+      <div class="pay">25 200 – 27 720 zł <span class="s" style="font-weight:400">netto miesięcznie · B2B</span></div>
+      <div class="sh" style="padding:0;margin-top:14px">TECHNOLOGIE</div>
+      <div class="chips"><span class="y">TypeScript</span><span class="y">React</span><span>Next.js</span><span>Java</span><span>Spring</span></div>
+      <div class="sh" style="padding:0;margin-top:10px">OPIS</div>
+      <p>Clurgo to firma stworzona przez developerów dla developerów. Nasze zespoły łączą pełne spektrum kompetencji – od rozwoju oprogramowania i infrastruktury, przez analizę oraz testy, aż po strategiczne zarządzanie produktem i procesami.</p>
+    </div>
+  </div></article>
+</div>
+<p class="note" id="note"></p>
+<div class="pick" role="group" aria-label="Wariant szkła">
+  <button data-v="A">A · obecne</button><button data-v="B">B · soczewka</button><button data-v="C">C · mrożone</button><button data-v="D">D · przejrzyste</button>
+  <span class="sep"></span><button id="lines" aria-pressed="false">L · linie testowe</button>
+</div>
+<script>
+const NOTES = {
+  A: "<b>A · obecne.</b> To, co jest teraz w aplikacji: rozmycie, cienki ciemny odcień, przy krawędziach tło lekko pofalowane szumem.",
+  B: "<b>B · soczewka.</b> Tło ugina się przy krawędzi według kształtu panelu, jak w szkle Apple; włącz linie testowe (L), żeby to zobaczyć. Ugięcie działa tylko w Chrome i Edge, gdzie indziej zostaje samo rozmycie.",
+  C: "<b>C · mrożone.</b> Mocne rozmycie i mleczna zasłona, bez ugięcia. Najspokojniejsze pod tekst i takie samo w każdej przeglądarce.",
+  D: "<b>D · przejrzyste.</b> Prawie bez odcienia, tło widać wyraźnie, mocne odblaski na krawędzi. Najbardziej efektowne, ale tekst ma najmniej oparcia."
+};
+// Variant B: a displacement map per pane, drawn from its rounded shape. Within EDGE px of the border each pixel samples
+// the backdrop from further inside, more the nearer the border, so what is behind is squeezed toward the rim as by a bevel
+const EDGE = 30, SCALE = 90;
+function lens(el, id) {
+  const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight), r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
+  const hx = w / 2 - r, hy = h / 2 - r;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + .5 - w / 2, py = y + .5 - h / 2, qx = Math.abs(px) - hx, qy = Math.abs(py) - hy;
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), ol = Math.hypot(ox, oy);
+    const inside = -(ol + Math.min(Math.max(qx, qy), 0) - r);
+    let nx = 0, ny = 0;
+    if (ol > 0) { nx = ox / ol * Math.sign(px); ny = oy / ol * Math.sign(py); } else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+    const t = Math.max(0, 1 - inside / EDGE), m = t * t * t * .5;
+    const i = (y * w + x) * 4;
+    d[i] = 128 - nx * m * 255; d[i + 1] = 128 - ny * m * 255; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  document.getElementById(id)?.remove();
+  const f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+  f.setAttribute("id", id); f.setAttribute("x", "0"); f.setAttribute("y", "0"); f.setAttribute("width", w); f.setAttribute("height", h);
+  f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("primitiveUnits", "userSpaceOnUse"); f.setAttribute("color-interpolation-filters", "sRGB");
+  f.innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G"/>`;
+  document.getElementById("defs").appendChild(f);
+  el.style.setProperty("--lens", `url(#${id})`); el.classList.add("lensed");
+}
+const chromium = CSS.supports("backdrop-filter", "url(#x)") && !!window.chrome;
+function lenses() { if (chromium) document.querySelectorAll(".g").forEach((el, i) => lens(el, "lens" + i)); }
+function pick(v) {
+  document.body.className = "v" + v + (document.body.classList.contains("lines") ? " lines" : "");
+  document.querySelectorAll(".pick [data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  document.getElementById("note").innerHTML = NOTES[v];
+  history.replaceState(null, "", "#" + v);
+}
+function lines() { const on = document.body.classList.toggle("lines"); document.getElementById("lines").setAttribute("aria-pressed", on); }
+document.querySelectorAll(".pick [data-v]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.v)));
+document.getElementById("lines").addEventListener("click", lines);
+addEventListener("keydown", (e) => { const v = "ABCD"["1234".indexOf(e.key)]; if (v) pick(v); if (e.key.toLowerCase() === "l") lines(); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(lenses, 150); });
+lenses();
+const h = location.hash.slice(1).split("+");
+pick("ABCD".includes(h[0]) && h[0] ? h[0] : "A"); if (h[1] === "L") lines();
+</script>
+</body>
+</html>

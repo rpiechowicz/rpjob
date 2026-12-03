@@ -13,13 +13,13 @@ const SEND_MS = 420;
 const CHECK_MS = 460;
 
 
-const CAP: React.CSSProperties = { fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" };
+const CAP: React.CSSProperties = { fontSize: 12, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" };
 const INNER: React.CSSProperties = { position: "absolute", inset: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", padding: "17px 18px 8px", textAlign: "left" };
 const HEAD: React.CSSProperties = { marginTop: 44, display: "flex", flexDirection: "column", gap: 6 };
 const TITLE: React.CSSProperties = { fontSize: 17, lineHeight: "22px", fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
 const SUB: React.CSSProperties = { fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 const FOOT: React.CSSProperties = { marginTop: "auto", display: "flex", flexDirection: "column", gap: 2 };
-const SMALL: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 11.5, lineHeight: 1.2, color: "#8C877D" };
+const SMALL: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 12, lineHeight: 1.2, color: "#8C877D" };
 const DARK_BTN: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box", width: "100%", height: 46, padding: "0 14px 0 16px", borderRadius: 10, background: "#15140F", color: "#F1EEE6", fontSize: 15, fontWeight: 600, textDecoration: "none" };
 
 function clock(s: number): string {
@@ -296,7 +296,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
             </span>
             <label className="g-lab" htmlFor="g-code" style={{ marginTop: 16 }}>
               <span>Kod z maila</span>
-              <span className="w-mono" style={{ fontSize: 11.5 }}>
+              <span className="w-mono" style={{ fontSize: 12 }}>
                 {dead ? "wygasł" : `ważny ${clock(life)}`}
               </span>
             </label>
@@ -372,7 +372,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
             </span>
           </span>
           <span style={{ display: "block", flex: "none", height: 1, marginTop: 18, background: "#8A6238" }} />
-          <p style={{ margin: "16px 0 0", fontSize: 13.5, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Link działa raz i przez 7 dni. Poproś osobę, która Cię zaprosiła, o nowy.</p>
+          <p style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Link działa raz i przez 7 dni. Poproś osobę, która Cię zaprosiła, o nowy.</p>
           <span style={FOOT}>
             <Link to={PATHS.gate} className="g-btn w-f" style={{ textDecoration: "none" }}>
               <span>Mam już konto</span>
@@ -408,7 +408,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
                 <span style={{ display: "block", width: "56%", height: 5, borderRadius: 3, background: "rgba(21,20,15,.09)" }} />
               </div>
               <div className="w-pin" style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
-                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13.5, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
+                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 14, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
                   <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
@@ -419,7 +419,7 @@ export function Pass({ invite, broken, until, token, email: invited }: PassProps
                     Przejdź do ofert
                     <Arrow />
                   </Link>
-                  <button type="button" className="w-tx w-f" onClick={change} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+                  <button type="button" className="w-tx w-f" onClick={change} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
                     To nie ten adres
                   </button>
                 </div>

@@ -36,6 +36,15 @@ def list_offers(s: DbSession, user: CurrentUser) -> dict[str, Any]:
     }
 
 
+@router.get("/{offer_id}/about")
+def about(offer_id: int, s: DbSession, _: CurrentUser) -> dict[str, str]:
+    """The advert's whole description, as its portal gives it. The list sends only its start; the open offer asks for the rest."""
+    row = s.execute(select(Offer.id, Offer.description).where(Offer.id == offer_id)).first()
+    if row is None:
+        raise HTTPException(404, "Nie ma takiej oferty")
+    return {"text": row.description or ""}
+
+
 class Mark(BaseModel):
     id: int
     seen: bool | None = None

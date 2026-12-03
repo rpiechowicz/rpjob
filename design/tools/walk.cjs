@@ -67,6 +67,16 @@ function makeCvs() {
   const asked = (r) => (r.status() === 401 && /\/api\/app$/.test(r.url())) || /\/auth\/email\/verify$/.test(r.url()) || (r.status() === 422 && /\/api\/cv(\?|$)/.test(r.url()));
   p.on("response", (r) => { if (r.url().includes("/api/") && r.status() >= 400 && !asked(r)) refused.push(r.status() + " " + r.request().method() + " " + new URL(r.url()).pathname); });
   const at = () => new URL(p.url()).pathname;
+  // The offers' own address names the open offer: / or /offers/:id
+  const isOffers = (path) => /^\/(offers\/\d+)?$/.test(path);
+  // The saved search, as the filters' panel beside the field shows it on its second tab
+  const wants = async () => {
+    await p.locator(".of-top .o-want .o-wantb").click(); await p.waitForTimeout(250);
+    await p.locator(".of-top .o-want [role=tab]").nth(1).click(); await p.waitForTimeout(250);
+    const t = flat((await p.locator(".of-top .o-wantp").textContent()) || "");
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+    return t;
+  };
   const text = async (sel) => flat(await p.locator(sel).first().innerText().catch(() => ""));
   const shot = (name) => p.screenshot({ path: path.join(out, name + ".png") });
   const signOut = async () => { await p.evaluate(() => fetch("/api/auth/logout", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: "{}" })); };
@@ -81,16 +91,16 @@ function makeCvs() {
 
   // 1. Nobody signed in: every place leads to the gate
   await p.goto(base + "/"); await p.waitForTimeout(700);
-  ok(at() === "/wejscie", "signed out, / leads to the gate", at());
-  await p.goto(base + "/aplikacje"); await p.waitForTimeout(500);
-  ok(at() === "/wejscie", "signed out, /aplikacje leads to the gate", at());
+  ok(at() === "/login", "signed out, / leads to the gate", at());
+  await p.goto(base + "/applications"); await p.waitForTimeout(500);
+  ok(at() === "/login", "signed out, /applications leads to the gate", at());
 
   // 2. The gate: an address nobody invited gets a code screen like any other, and no way in; a wrong code is a wrong code
   await p.fill("#g-email", "obca@example.com");
   await p.getByText("Wyślij kod").click();
   await p.waitForSelector("#g-code", { timeout: 8000 });
   await p.fill("#g-code", CODE); await p.waitForTimeout(1800);
-  ok(at() === "/wejscie" && !(await p.getByText("Jesteś w środku").count()), "an address without an account does not get in", at());
+  ok(at() === "/login" && !(await p.getByText("Jesteś w środku").count()), "an address without an account does not get in", at());
   await p.getByText("Zmień adres").click(); await p.waitForTimeout(700);
   await p.fill("#g-email", mail);
   await p.getByText("Wyślij kod").click();
@@ -106,8 +116,8 @@ function makeCvs() {
   ok(((await p.locator("header .account").getAttribute("aria-label")) || "").includes(mail), "the header names the signed-in address", await text("header"));
 
   // 3. Guards of the first run
-  await p.goto(base + "/analiza"); await p.waitForTimeout(500);
-  ok(at() === "/start", "no CV yet: /analiza leads to Welcome", at());
+  await p.goto(base + "/analysis"); await p.waitForTimeout(500);
+  ok(at() === "/start", "no CV yet: /analysis leads to Welcome", at());
   await p.goto(base + "/cv"); await p.waitForTimeout(500);
   ok(at() === "/start", "no CV yet: the tab CV leads to Welcome", at());
 
@@ -121,7 +131,7 @@ function makeCvs() {
   await p.waitForTimeout(900);
   await shot("w2-welcome-cv");
   await p.getByText("Analizuj CV").click(); await p.waitForTimeout(600);
-  ok(at() === "/analiza", "the CV leads to the analysis", at());
+  ok(at() === "/analysis", "the CV leads to the analysis", at());
   await p.getByText("Przeczytane w 2,4 s").waitFor({ timeout: 12000 });
   await p.waitForTimeout(1500);
   const work4 = await text(".a-work");
@@ -135,14 +145,14 @@ function makeCvs() {
   ok((await text(".a-foot")).includes("React, TypeScript, Node.js"), "the foot lists the picked technologies", await text(".a-foot"));
   await shot("w3-analysis");
   await p.getByText("Dalej: czego szukasz").click(); await p.waitForTimeout(900);
-  ok(at() === "/wymagania", "on to the requirements", at());
+  ok(at() === "/requirements", "on to the requirements", at());
   const sheet5 = await text(".a-sheet");
   ok(sheet5.includes("React lub TypeScript lub Node.js"), "the requirements start from the picked technologies", sheet5.slice(0, 160));
   ok(sheet5.includes("Fullstack, Frontend") && sheet5.includes("Senior") && sheet5.includes("Kraków") && sheet5.includes("angielski C1"), "and from what the CV said: roles, level, city, languages", sheet5);
 
   // 6. Back to the analysis after a reload (the server remembers), a pick taken away: the technologies start again, the rest of the walk stays
   await p.locator(".a-foot .w-b1").click(); await p.waitForTimeout(900); // Dalej: Stanowisko
-  await p.goto(base + "/analiza");
+  await p.goto(base + "/analysis");
   await p.getByText("Przeczytane w 2,4 s").waitFor({ timeout: 12000 });
   ok(await p.getByLabel("Nie szukam w Node.js").count() === 1, "the analysis remembers the picks across a reload", null);
   await p.getByLabel("Nie szukam w Node.js").click(); await p.waitForTimeout(300);
@@ -154,9 +164,9 @@ function makeCvs() {
   // 7. Not searched yet: the app's places lead back to the step reached
   await p.waitForTimeout(700);
   await p.goto(base + "/"); await p.waitForTimeout(600);
-  ok(at() === "/wymagania", "requirements under way: / leads to them", at());
-  await p.goto(base + "/szukanie"); await p.waitForTimeout(600);
-  ok(at() === "/wymagania", "nothing saved yet: /szukanie leads to the requirements", at());
+  ok(at() === "/requirements", "requirements under way: / leads to them", at());
+  await p.goto(base + "/search"); await p.waitForTimeout(600);
+  ok(at() === "/requirements", "nothing saved yet: /search leads to the requirements", at());
 
   // 8. The walk through the points, one changed on the way (remote only), then the search
   for (let i = 0; i < 12; i++) {
@@ -181,7 +191,7 @@ function makeCvs() {
   ok((await text(".a-foot .w-b1")).includes("Szukaj ofert"), "all eight points seen: the button searches", await text(".a-foot"));
   await shot("w4-requirements");
   await p.getByText("Szukaj ofert").click(); await p.waitForTimeout(1200);
-  ok(at() === "/szukanie", "the search starts", at());
+  ok(at() === "/search", "the search starts", at());
   const sheet9 = await text(".a-sheet");
   ok(sheet9.includes("Senior · React, TypeScript"), "the search sheet names the saved search", sheet9.slice(0, 80));
   const where = (sheet8.match(/Gdzie\s*(.*?)\s*(z CV\s*)?Stawka/) || [])[1];
@@ -198,23 +208,23 @@ function makeCvs() {
   const sheetDone = await text(".a-sheet");
   ok(/1[\s ]?982/.test(sheetDone) || /\d{3,}/.test(sheetDone), "the sheet counts from all the adverts", sheetDone.slice(0, 200));
   await p.locator("a.s-cta").click(); await p.waitForTimeout(1500);
-  ok(at() === "/", "the result leads to the offers", at());
+  ok(isOffers(at()), "the result leads to the offers", at());
   // The search is behind the button beside the title
-  const head = flat((await p.locator(".o-wantp").first().textContent()) || "");
+  const head = await wants();
   ok(/React\s+lub\s+TypeScript/.test(head) && head.includes("Senior") && head.includes(where),"the offers say what is searched for", head.slice(0, 120));
   ok(flat(await text("h1")).includes("Dla Ciebie mamy " + found), "a first visit, with as many offers as the search left", await text("h1"));
-  ok(/Sprawdzone .* następne o \d+:00\./.test(await text(".o-list")), "the list says when the adverts were fetched", ((await text(".o-list")).match(/Sprawdzone[^.]*\./) || [""])[0]);
+  ok(/Sprawdzone .+\s+następne o \d+:\d\d/.test(await text(".of-end")), "the list says when the adverts were fetched", await text(".of-end"));
   await shot("w6-offers");
 
   // 10. From now on the app opens on the offers
   await p.goto(base + "/"); await p.waitForTimeout(900);
-  ok(at() === "/", "a return opens on the offers", at());
+  ok(isOffers(at()), "a return opens on the offers", at());
 
   // 11. Aplikuj → the question → the application
-  const title = await text(".a-foot .o-cur .n span:nth-child(2)");
-  await p.locator(".o-rows .o-row").nth(1).click(); await p.waitForTimeout(700);
-  const picked = await text(".a-foot .o-cur .n span:nth-child(2)");
-  const [pop] = await Promise.all([ctx.waitForEvent("page"), p.locator("a.o-go").click()]);
+  const title = await text(".of-sheet .o-title");
+  await p.locator(".of-rows .o-row").nth(1).click(); await p.waitForTimeout(700);
+  const picked = await text(".of-sheet .o-title");
+  const [pop] = await Promise.all([ctx.waitForEvent("page"), p.locator(".of-bar a.o-go").click()]);
   await p.evaluate(() => window.dispatchEvent(new Event("blur")));
   await pop.close();
   await p.bringToFront();
@@ -223,39 +233,44 @@ function makeCvs() {
   await p.waitForTimeout(700);
   await shot("w7-ask");
   await p.getByText("Tak, wysłane").click(); await p.waitForTimeout(700);
-  ok((await text(".a-foot")).includes("ma już kartkę w Aplikacjach"), "the foot thanks for the answer", await text(".a-foot"));
+  ok((await text(".of-qfoot")).includes("ma już kartkę w Aplikacjach"), "the queue's foot thanks for the answer", await text(".of-qfoot"));
   ok(title !== picked, "another offer was picked than the first", picked);
-  await p.getByText("Zobacz kartkę").click(); await p.waitForTimeout(1200);
-  ok(at() === "/aplikacje", "on to the applications", at());
+  await p.locator(".of-qfoot").getByText("Zobacz kartkę").click(); await p.waitForTimeout(1200);
+  ok(at() === "/applications", "on to the applications", at());
   ok((await text("h1")).includes("W toku masz 1 aplikację"), "one application under way", await text("h1"));
   ok((await text(".a-sheet")).includes(picked), "its sheet is the offer the CV went to", (await text(".a-sheet")).slice(0, 120));
   // The tabs count the one under way; the export names since when (in its hint)
-  const exportHint = (await p.locator(".list-head .o-tool[download]").getAttribute("title")) || "";
-  ok(/W toku\s*1/.test(await text(".list-head")) && /1 od \d+ \p{L}+/u.test(exportHint), "the list counts from today", `${(await text(".list-head")).slice(0, 60)} | ${exportHint}`);
+  const exportHint = (await p.locator(".t-ib[download]").getAttribute("title")) || "";
+  ok(/W toku\s*1/.test(await text(".of-qfoot")) && /1 od \d+ \p{L}+/u.test(exportHint), "the list counts from today", `${(await text(".of-qfoot")).slice(0, 60)} | ${exportHint}`);
   await shot("w8-applications");
 
   // 12. A stage reached stays after a reload: it is the server's
-  await p.locator(".a-foot .w-b1").click(); await p.waitForTimeout(900);
+  await p.locator(".of-bar .o-go").click(); await p.waitForTimeout(900);
   await p.reload(); await p.waitForTimeout(1500);
-  ok((await text(".o-rows")).includes("Rozmowa"), "the stage is kept across a reload", (await text(".o-rows")).slice(0, 120));
+  ok(/rozmowa/i.test(await text(".of-rows")) && /Rozmowy/i.test(await text(".of-sht")), "the stage is kept across a reload, in its section", (await text(".of-rows")).slice(0, 120));
 
   // 13. The offers remember: the row says the CV went out, the opened one stays seen
   await p.goto(base + "/"); await p.waitForTimeout(1200);
   // The badge on its score says how far the application went (step 12 took it to the talks)
-  const sentMark = (await p.locator(".o-rows .o-row .sc .bd.snt").evaluateAll((els) => els.map((e) => e.getAttribute("title")))).join(", ");
+  const sentMark = (await p.locator(".of-rows .o-row .sc .bd.snt").evaluateAll((els) => els.map((e) => e.getAttribute("title")))).join(", ");
   ok(/rozmowa/.test(sentMark), "the offer's row says the CV went out, and how far it went", sentMark || null);
-  await p.locator(".o-rows .o-row").nth(1).click(); await p.waitForTimeout(600);
-  ok((await text(".a-foot")).includes("CV wysłane dziś"), "the foot says when", await text(".a-foot .o-cur"));
+  // It sits in the section of the applications, and its sheet says when the CV went
+  const sec = (name) => p.locator(".of-sec", { has: p.locator(".of-sht", { hasText: name }) });
+  const sentHead = flat(await sec("Wysłane CV").locator(".of-sht").textContent());
+  ok(/Wysłane CV\s*1/.test(sentHead), "the applications have their own section", sentHead);
+  await sec("Wysłane CV").locator(".o-row").first().click(); await p.waitForTimeout(700);
+  ok(/CV poszło dziś/.test(await text(".of-side")) && /Rozmowa/.test(await text(".of-side")), "beside the advert: when the CV went and how far it got", (await text(".of-side")).slice(0, 120));
   // A saved offer and the mail switch are the server's too
-  await p.locator(".o-rows .o-row").nth(2).click(); await p.waitForTimeout(600);
-  await p.locator(".a-foot").getByText("Zapisz", { exact: false }).first().click(); await p.waitForTimeout(400);
+  await sec("Pozostałe").locator(".o-row").first().click(); await p.waitForTimeout(600);
+  await p.locator(".of-bar").getByText("Zapisz", { exact: false }).first().click(); await p.waitForTimeout(400);
   await p.locator("button[role=switch]").click(); await p.waitForTimeout(900);
   await p.reload(); await p.waitForTimeout(1500);
-  ok(/Zapisane\s*1/.test(await text(".o-bar")), "a saved offer is kept across a reload", await text(".o-bar"));
+  const savedHead = flat(await sec("Zapisane").locator(".of-sht").textContent());
+  ok(/Zapisane\s*1/.test(savedHead), "a saved offer is kept across a reload", savedHead);
   ok((await p.locator("button[role=switch]").getAttribute("aria-checked")) === "false", "and so is the mail switch", await p.locator("button[role=switch]").getAttribute("aria-checked"));
 
   // 14. The tabs read the same account
-  await p.goto(base + "/moje-wymagania"); await p.waitForTimeout(1200);
+  await p.goto(base + "/my-requirements"); await p.waitForTimeout(1200);
   ok(flat(await text("h1")).includes("Te wymagania dają " + found), "the requirements tab has nothing to save, and counts the same offers", await text("h1"));
   ok((await text(".a-sheet")).includes(where), "and shows the saved place", null);
   ok(/Ostatnie szukanie: (dziś|wczoraj|\d+ \p{L}+) o \d+:\d\d\. Z [\d\s ]+ ogłoszeń/u.test(await text(".a-sheet")), "and when it last searched", ((await text(".a-sheet")).match(/Ostatnie szukanie[^.]*\.[^.]*\./) || [""])[0]);
@@ -275,7 +290,7 @@ function makeCvs() {
   ok(diffTxt.includes("Moje_CV_v2.docx") && diffTxt.includes("GraphQL"), "the newer CV is on the sheet, and what it adds is named", diffTxt.slice(0, 160));
   await shot("w10a-tab-cv-newer");
   await p.getByText("Zapisz i przelicz oferty").click(); await p.waitForTimeout(900);
-  ok(at() === "/szukanie-ponowne", "saving the new CV searches again", at());
+  ok(at() === "/search-again", "saving the new CV searches again", at());
   await p.locator(".searching.is-done").waitFor({ timeout: 30000 });
   await p.goto(base + "/cv"); await p.waitForTimeout(1500);
   const cv2 = await text(".a-work");
@@ -286,25 +301,26 @@ function makeCvs() {
   await p.waitForURL(base + "/", { timeout: 30000 }); await p.waitForTimeout(1800);
   // What counts as new depends on how fresh the adverts are: with none put up in the last three days the list opens whole
   const came = await p.evaluate(() => fetch("/api/offers", { credentials: "include" }).then((r) => r.json()).then((j) => j.offers.filter((o) => o.d < 3).length));
-  ok((await text("h1")).includes(came ? "Od ostatniej wizyty" : "Dla Ciebie mamy"), "the sample account opens on the offers, as a return (" + came + " new since)", await text("h1"));
-  ok((await text(".a-lede")).includes("Ostatnia wizyta 3 dni temu"), "three days later", await text(".a-lede"));
+  ok((await text("h1")).includes("Dla Ciebie mamy"), "the sample account opens on the offers (" + came + " put up in the last three days)", await text("h1"));
+  const newHead = flat(await p.locator(".of-sec").first().locator(".of-sht").textContent());
+  ok(/^Nowe od ostatniej wizyty/.test(newHead), "as a return: the new ones since the last visit lead the list", newHead);
   ok(((await p.locator("header .account").getAttribute("aria-label")) || "").includes("rafal@example.com"), "under the sample address", await text("header"));
   await shot("w11-demo-offers");
-  await p.goto(base + "/aplikacje"); await p.waitForTimeout(1500);
+  await p.goto(base + "/applications"); await p.waitForTimeout(1500);
   ok((await text("h1")).includes("W toku masz 6 aplikacji"), "with the sample's six applications under way", await text("h1"));
   await shot("w12-demo-applications");
 
   await signOut();
-  await p.goto(base + "/wejscie"); await p.waitForTimeout(600);
+  await p.goto(base + "/login"); await p.waitForTimeout(600);
   await signIn(mail, "Jesteś w środku");
   await p.getByText("Przejdź do ofert").click(); await p.waitForTimeout(1500);
-  ok(at() === "/", "the first address is past the first run", at());
-  ok(flat((await p.locator(".o-wantp").first().textContent()) || "").includes(where), "and has its own search back", (await text(".a-hero")).slice(0, 120));
-  await p.goto(base + "/aplikacje"); await p.waitForTimeout(1200);
+  ok(isOffers(at()), "the first address is past the first run", at());
+  ok((await wants()).includes(where), "and has its own search back", (await text(".a-hero")).slice(0, 120));
+  await p.goto(base + "/applications"); await p.waitForTimeout(1200);
   ok((await text("h1")).includes("1 aplikację"), "and its own one application", await text("h1"));
 
   // 17. An invitation, a third address: a new account starts at the CV. The link works once
-  const link = (rpjob("invite", "--email", invited).match(/\/zaproszenie\/[\w-]+/) || [])[0];
+  const link = (rpjob("invite", "--email", invited).match(/\/invite\/[\w-]+/) || [])[0];
   ok(!!link, "the command line makes an invitation link", link);
   await signOut();
   await p.goto(base + link); await p.waitForTimeout(900);

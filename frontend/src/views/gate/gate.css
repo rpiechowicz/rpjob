@@ -73,7 +73,7 @@
   .w-h1{font-size:30px}
   .w-l2{flex-wrap:wrap;gap:6px 12px}
   .w-hero{padding-top:44px!important}
-  .w-lede{margin-top:20px!important;font-size:16.5px!important}
+  .w-lede{margin-top:20px!important;font-size:17px!important}
   .w-stage{margin-top:36px!important}
   .page.gate > main{padding-bottom:48px}
 }
@@ -100,13 +100,13 @@
 @keyframes gFwdB{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 @keyframes gBackA{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @keyframes gBackB{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-.g-lab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;line-height:18px;color:#8C877D}
+.g-lab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;line-height:18px;color:#8C877D}
 .g-in{box-sizing:border-box;width:100%;height:46px;margin-top:6px;padding:0 13px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;transition:border-color .15s}
 .g-in::placeholder{color:#8C877D}
 .g-in:hover{border-color:#57534A}
 .g-in:focus{outline:none;border-color:#93A5FF}
 .g-in.bad,.g-in.bad:focus{border-color:#C98A52}
-.g-err{min-height:36px;margin:8px 0 0;font-size:12.5px;line-height:18px;color:#F0A35E}
+.g-err{min-height:36px;margin:8px 0 0;font-size:13px;line-height:18px;color:#F0A35E}
 .g-err span{display:block;animation:wSwap .24s cubic-bezier(.22,1,.36,1) both}
 /* The code: one field, drawn as six places. A line marks the place you are on and slides to the next as you type */
 /* clip, not hidden as on the board: a hidden box is still scrollable, and the browser scrolls it sideways to the caret
@@ -167,7 +167,7 @@ a.g-btn:hover{color:#15140F}
   .gate .w-hero{padding-top:34px!important}
   .gate .w-stage{margin-top:30px!important}
   /* Under 16 px a phone zooms the page in when the field is touched */
-  .gate .g-in{font-size:16px}
+  .gate .g-in{font-size:17px}
 }
 @media (max-width:560px){
   /* The notes under the sheet: its width, parted from it by a rule */

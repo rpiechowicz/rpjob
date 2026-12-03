@@ -70,10 +70,13 @@ export function useSheetWidth(): number {
 
 /** The shapes of a sheet this wide (385 px tall): its outline with the folded corner, the fold's inner edge, and the same two filled, for the paper */
 export function sheetShape(w: number) {
+  // One rounded pane of glass, as every container of the app (the owner, 2026-12-03: "dopracuj te widoki do aktualnego
+  // designu na ofertach"): the sheet lost its folded corner, so the fold's paths are empty
+  const r = 14;
   return {
-    outline: `M4.5.5H${w - 26.5}L${w - 0.5} 26.5V380.5a4 4 0 0 1-4 4H4.5a4 4 0 0 1-4-4V4.5a4 4 0 0 1 4-4Z`,
-    fold: `M${w - 26.5}.5v22a4 4 0 0 0 4 4h22`,
-    paper: `path('M4 0H${w - 26}L${w} 26V381a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z')`,
-    paperFold: `M${w - 26} 0v22a4 4 0 0 0 4 4h22Z`,
+    outline: `M${r + 0.5}.5H${w - r - 0.5}a${r} ${r} 0 0 1 ${r} ${r}V${384.5 - r}a${r} ${r} 0 0 1-${r} ${r}H${r + 0.5}a${r} ${r} 0 0 1-${r}-${r}V${r + 0.5}a${r} ${r} 0 0 1 ${r}-${r}Z`,
+    fold: "",
+    paper: `inset(0 round ${r}px)`,
+    paperFold: "",
   };
 }

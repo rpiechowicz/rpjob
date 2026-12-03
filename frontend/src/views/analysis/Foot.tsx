@@ -24,7 +24,7 @@ export function StartFoot({ picked }: { picked: string[] }) {
   return (
     <div className="a-foot" style={{ marginTop: 56 }}>
       <div className="w-wrap f-wrap" style={WRAP}>
-        <Link to={PATHS.welcome} className="w-f f-bk" aria-label="Wgraj inne CV" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 14.5, fontWeight: 600, textDecoration: "none" }}>
+        <Link to={PATHS.welcome} className="w-f f-bk" aria-label="Wgraj inne CV" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 15, fontWeight: 600, textDecoration: "none" }}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5" />
             <path d="m11 6-6 6 6 6" />
@@ -32,7 +32,7 @@ export function StartFoot({ picked }: { picked: string[] }) {
           <span className="tx">Wgraj inne CV</span>
         </Link>
         <div className="f-r" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: "10px 24px", minWidth: 0, marginLeft: "auto" }}>
-          <span className="f-s" style={{ fontSize: 13.5, lineHeight: 1.5, color: "#8C877D" }}>
+          <span className="f-s" style={{ fontSize: 14, lineHeight: 1.5, color: "#8C877D" }}>
             Szukasz w: <span style={{ color: "#EFECE5", fontWeight: 600 }}>{picked.length ? picked.join(", ") : "jeszcze nic"}</span>
           </span>
           <Link to={PATHS.requirements} className="w-b1 w-f f-go" style={GO}>

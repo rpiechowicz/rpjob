@@ -178,7 +178,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                 <Pill text={m.pill} />
               </span>
             </h1>
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
+            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
               Każda kropka to jedno ogłoszenie. Im bliżej środka, tym lepiej pasuje do Twoich wymagań i CV.
             </p>
           </section>
@@ -186,20 +186,31 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
           <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
             <section className="a-sheet" aria-label="Twoje wyszukiwanie i co po nim zostaje">
               <span className="a-fold" aria-hidden="true" />
-              <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-                <span className="w-mono" style={{ fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
-                  SZUKAM
+              {/* The same head the requirements' sheet has: an icon, a caption, the search in a few words */}
+              <div className="q-top">
+                <span className="ic" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
                 </span>
-                <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {title}
+                <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                  <span className="w-mono" style={{ fontSize: 12, lineHeight: "14px", letterSpacing: "0.08em", color: "#8C877D" }}>
+                    SZUKASZ
+                  </span>
+                  <span style={{ minWidth: 0, fontSize: 15, lineHeight: "20px", fontWeight: 600, color: "#EFECE5", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {title.split(" · ")[0]}
+                    {title.includes(" · ") ? <span style={{ fontWeight: 400, color: "#B5B0A6" }}>{` · ${title.split(" · ").slice(1).join(" · ")}`}</span> : null}
+                  </span>
                 </span>
               </div>
-              <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
+              <span style={{ display: "block", height: 1, marginTop: 14, background: "rgba(255,255,255,.1)" }} />
 
               <div className={`s-row ${srcCls}`}>
-                <span className="n" aria-hidden="true" />
+                {/* The adverts are a line like the others: ticked once they are all in */}
+                <span className="n w-mono">{m.src ? <Tick size={14} label="pobrane" /> : null}</span>
                 <span className="lb">Ogłoszenia</span>
-                <span className="vl" style={{ minWidth: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.35, color: m.src ? "#B5B0A6" : "#EFECE5" }}>
+                <span className="vl" style={{ minWidth: 0, fontSize: 13, fontWeight: 500, lineHeight: 1.4, color: m.src ? "#B5B0A6" : "#EFECE5" }}>
                   {RESULT.source}
                 </span>
                 <span className="ct w-mono" style={{ fontSize: 15, textAlign: "right", color: "#B5B0A6" }}>
@@ -242,22 +253,13 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                 })}
               </ol>
 
-              <div className={`s-sumf${step >= 8 ? " on" : ""}`}>
-                <div>
-                  <div className="s-sum" style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "4px 16px", padding: "20px 0 0 40px" }}>
-                    <span className="tot" style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                      <span style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 700, letterSpacing: "-0.02em", color: "#EFECE5" }}>{fmt(nums.sum)}</span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{plural(LEFT, ["oferta pasuje", "oferty pasują", "ofert pasuje"])}</span>
-                    </span>
-                    <span className="fac w-mono" style={{ fontSize: 12, color: "#8C877D" }}>
-                      {`${RESULT.companies} ${plural(RESULT.companies, ["firma", "firmy", "firm"])} · ${RESULT.remotePct}% zdalnie`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <p className="w-mono s-note" aria-live="polite" style={{ margin: "14px 0 0", paddingLeft: 40, minHeight: 18, fontSize: 12, lineHeight: 1.5, color: "#8C877D", animationName: noteKey % 2 ? "sTxtB" : "sTxtA" }}>
+              {/* While the search runs the note says what is being checked; once it is done the total above is the last word
+                  (the owner, of the line about the best and the median score: "tego tu nie potrzeba") */}
+              {done ? null : (
+              <p className="w-mono s-note" aria-live="polite" style={{ margin: "10px 0 0", paddingLeft: 40, minHeight: 18, fontSize: 12, lineHeight: 1.5, color: "#8C877D", animationName: noteKey % 2 ? "sTxtB" : "sTxtA" }}>
                 {sheetNote(m)}
               </p>
+              )}
             </section>
 
             <div className="s-col" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
@@ -282,7 +284,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                       type="button"
                       className="a-lnk w-f"
                       onClick={skip}
-                      style={{ minHeight: 44, padding: "0 2px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}
+                      style={{ minHeight: 44, padding: "0 2px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
                     >
                       Pomiń
                     </button>
@@ -336,7 +338,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
               to={app ? PATHS.myRequirements : PATHS.requirements}
               className="w-f f-bk"
               aria-label="Zmień wymagania"
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 14.5, fontWeight: 600, textDecoration: "none" }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 15, fontWeight: 600, textDecoration: "none" }}
             >
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 12H5" />
@@ -349,7 +351,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                 type="button"
                 className="a-lnk w-f f-s s-again"
                 onClick={replay}
-                style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "0 8px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}
+                style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "0 8px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" }}
               >
                 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -375,7 +377,7 @@ function View({ mode, onFailed }: { mode: "start" | "app"; onFailed: () => void 
                     <span className="b">{`Zobacz ${fmt(LEFT)} ${plural(LEFT, ["ofertę", "oferty", "ofert"])}`}</span>
                   </span>
                   <span className="r">
-                    <span className="a w-mono" style={{ fontSize: 12.5, fontWeight: 400, color: "#B5B0A6" }}>
+                    <span className="a w-mono" style={{ fontSize: 13, fontWeight: 400, color: "#B5B0A6" }}>
                       {pct}
                     </span>
                     <svg className="b w-arr" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

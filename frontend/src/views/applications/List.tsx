@@ -92,7 +92,7 @@ function Rows({ apps, list, tab, sel, listSeq, mark, rowsRef, rowRef, onPick, on
                 <li className={`o-grp${first ? " first" : ""}`}>
                   <span className="w-mono" style={{ fontSize: 11, lineHeight: 1.5, letterSpacing: "0.08em", textTransform: "uppercase", color: grp.fg }}>{grp.title}</span>
                   <span aria-hidden="true" style={{ flex: "1 1 auto", height: 1, background: "#2B2924" }} />
-                  <span className="w-mono" style={{ fontSize: 11.5, color: "#B5B0A6" }}>{list.filter((x) => groupOf(x) === g).length}</span>
+                  <span className="w-mono" style={{ fontSize: 12, color: "#B5B0A6" }}>{list.filter((x) => groupOf(x) === g).length}</span>
                 </li>
               ) : null}
               <li className="o-li">
@@ -135,7 +135,7 @@ function Rows({ apps, list, tab, sel, listSeq, mark, rowsRef, rowRef, onPick, on
         })}
       </ol>
       {list.length ? null : (
-        <p className="w-fade" style={{ margin: 0, padding: "28px 0", borderTop: "1px solid #22201C", fontSize: 14.5, lineHeight: 1.55, color: "#B5B0A6" }}>
+        <p className="w-fade" style={{ margin: 0, padding: "28px 0", borderTop: "1px solid #22201C", fontSize: 15, lineHeight: 1.55, color: "#B5B0A6" }}>
           {tab === "closed" ? "Nic tu jeszcze nie ma. Tu trafią aplikacje, które się skończą." : "Wszystkie aplikacje są zamknięte. Nowe pojawią się, gdy wyślesz kolejne CV."}
         </p>
       )}
@@ -165,7 +165,7 @@ function HowItWorks() {
           <li key={head}>
             <span>
               <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{head}</span>
-              <span style={{ display: "block", marginTop: 2, fontSize: 13.5, lineHeight: 1.5, color: "#B5B0A6" }}>{body}</span>
+              <span style={{ display: "block", marginTop: 2, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6" }}>{body}</span>
             </span>
           </li>
         ))}

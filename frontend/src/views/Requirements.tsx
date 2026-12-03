@@ -159,7 +159,7 @@ function View({ mode }: { mode: Mode }) {
               </h1>
             )}
             {app ? (
-              <p className="w-fade a-lede q-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
+              <p className="w-fade a-lede q-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
                 <span className="a">
                   <span style={{ display: "block", textWrap: "balance" }}>Według tych ośmiu punktów dobieramy Twoje oferty.</span>
                   <span style={{ display: "block", textWrap: "balance" }}>Zmień dowolny z nich, a poszukamy jeszcze raz.</span>
@@ -170,7 +170,7 @@ function View({ mode }: { mode: Mode }) {
                 </span>
               </p>
             ) : (
-              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
+              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
                 Zaczęliśmy od tego, co wyszło z Twojego CV. Przejdź przez osiem punktów i popraw, co trzeba. Ofert poszukamy dopiero na końcu.
               </p>
             )}

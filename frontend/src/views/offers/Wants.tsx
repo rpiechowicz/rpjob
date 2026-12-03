@@ -1,7 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-
-import { PATHS } from "@/ui/Shell";
+import { Fragment } from "react";
 
 import { loosenLine, type SearchFact, searchFacts } from "./data";
 
@@ -17,84 +14,46 @@ const ICON: Record<SearchFact["id"], string> = {
 };
 
 /**
- * What is searched for, behind one button beside the title (the owner, 2026-12-01, of five drawn heads of the list: "B mi się
- * podoba"). The requirements are set seldom and the offers are looked at all the time, so the list keeps the room: the button
- * says how many requirements are set, and opens a small sheet with them and what loosening the tightest would bring; the way
- * to change them is the pencil in its corner (the owner, 2026-12-01: "może daj ikonę w prawym górnym rogu"; of a first, colourful
- * try: "zrób to minimalistyczne, zgodne z resztą aplikacji"). It closes on Escape and on a click outside.
+ * What is searched for: the saved requirements, read only, with what loosening the tightest would bring. It is one tab of the
+ * filters' panel (the owner, 2026-12-03: "wymagania to co innego, może jako osobny case w filtrach"); the way to change
+ * them is the pencil in the panel's head.
  */
-export function Wants() {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+export function Requirements() {
   const facts = searchFacts();
   const loose = loosenLine();
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", key);
-    };
-  }, [open]);
-
   return (
-    <div className={`o-want${open ? " open" : ""}`} ref={box}>
-      <button type="button" className="o-wantb w-f" aria-expanded={open} aria-controls="o-wantp" aria-label={`Wymagania, ustawionych: ${facts.length}`} title="Wymagania" onClick={() => setOpen(!open)}>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 6h9 M17 6h3 M13 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 12h3 M11 12h9 M7 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 18h10 M18 18h2 M14 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z" />
-        </svg>
-        <span className="n">{facts.length}</span>
-      </button>
-      <div className="o-wantp" id="o-wantp" role="group" aria-label="Twoje wymagania">
-        <div className="h">
-          <span className="t w-mono">WYMAGANIA</span>
-          <span className="ln" aria-hidden="true" />
-          <Link to={PATHS.myRequirements} className="ed w-f" aria-label="Zmień wymagania" title="Zmień wymagania" tabIndex={open ? 0 : -1}>
-            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-            </svg>
-          </Link>
-        </div>
-        <dl>
-          {facts.map((f) => (
-            <div key={f.id} className={f.id}>
-              <dt>
-                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={ICON[f.id]} />
-                </svg>
-                {f.k}
-              </dt>
-              <dd>
-                {f.list ? (
-                  <span className="tl">
-                    {f.list.map((name, i) => (
-                      <Fragment key={name}>
-                        {i ? <em>{f.all ? " i " : " lub "}</em> : null}
-                        <b>{name}</b>
-                      </Fragment>
-                    ))}
-                  </span>
-                ) : (
-                  f.v
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {loose ? (
-          <p className="hint">
-            bez wymagania <b>{loose.what}</b>: <b className="m">{loose.more}</b>
-          </p>
-        ) : null}
-      </div>
-    </div>
+    <>
+      <dl>
+        {facts.map((f) => (
+          <div key={f.id} className={f.id}>
+            <dt>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={ICON[f.id]} />
+              </svg>
+              {f.k}
+            </dt>
+            <dd>
+              {f.list ? (
+                <span className="tl">
+                  {f.list.map((name, i) => (
+                    <Fragment key={name}>
+                      {i ? <em>{f.all ? " i " : " lub "}</em> : null}
+                      <b>{name}</b>
+                    </Fragment>
+                  ))}
+                </span>
+              ) : (
+                f.v
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {loose ? (
+        <p className="hint">
+          bez wymagania <b>{loose.what}</b>: <b className="m">{loose.more}</b>
+        </p>
+      ) : null}
+    </>
   );
 }

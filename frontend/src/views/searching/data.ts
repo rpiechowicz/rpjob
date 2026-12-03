@@ -52,8 +52,8 @@ export const POST0 = 100;
 export const BEAT = 260;
 export const SCORE_MS = 1050;
 export const END_BEAT = 220;
-export const ZOOM = 3.5;
-export const ZOOM_MS = 950;
+export const ZOOM = 4.6;
+export const ZOOM_MS = 1150;
 // Star Border on the button: one lap takes this long; its light, from tail to head
 export const STAR_MS = 2600;
 export const STAR_TAIL = [88, 114, 248] as const;
@@ -253,9 +253,10 @@ function words(t: number): Pick<Moment, "step" | "counted" | "src" | "srcOn" | "
   if (t >= T_DONE) return { step: 9, counted: LAST, src: true, srcOn: true, kind: "done", lead: "Dla Ciebie mamy", pill: leftTxt };
   if (t >= T_SCORE) return { step: 8, counted: LAST, src: true, srcOn: true, kind: "score", lead: "Oceniamy", pill: leftTxt };
   if (t < T_FILTER) {
-    // The adverts come in in three reads: about a third, two thirds, all of them
+    // The title names all the adverts from the start: counting them in by thirds read as three different totals (the
+    // owner, 2026-12-03: "pokazuje raz 3400, potem 10600, ile w końcu?")
     const p = (t - T_IN) / IN_MS;
-    const n = p < 0.4 ? Math.round(N * 0.323) : p < 0.82 ? Math.round(N * 0.661) : N;
+    const n = N;
     return { step: -1, counted: 0, src: p >= 1, srcOn: t >= T_IN, kind: "in", lead: "Przeglądamy", pill: `${fmt(n)} ${plural(n, ADVERTS)}` };
   }
   let step = 0;

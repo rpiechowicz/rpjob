@@ -1,25 +1,42 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 import { useAccount } from "@/account";
 import { STEPS as STEP_TEXTS } from "@/views/welcome/data";
 
 import { sinceLoad } from "./continuity";
+import { attach } from "./Frame";
 
 /** Where the app's places live. One list, so the header and the links between views cannot drift apart */
 export const PATHS = {
-  gate: "/wejscie",
+  gate: "/login",
   welcome: "/start",
-  analysis: "/analiza",
-  requirements: "/wymagania",
-  search: "/szukanie",
+  analysis: "/analysis",
+  requirements: "/requirements",
+  search: "/search",
   offers: "/",
-  applications: "/aplikacje",
-  myRequirements: "/moje-wymagania",
+  applications: "/applications",
+  myRequirements: "/my-requirements",
   cv: "/cv",
-  searchAgain: "/szukanie-ponowne",
-  account: "/konto",
+  searchAgain: "/search-again",
+  account: "/account",
 } as const;
+
+/** One offer's own address: the list with that offer open, so it can be bookmarked or sent on */
+export const offerPath = (id: number) => `/offers/${id}`;
+/** Where the guard keeps an offer's address asked for before signing in (sessionStorage), for the offers to open it afterwards */
+export const AFTER_SIGN_IN = "rpjob.after";
+/** The addresses the app had while its paths were Polish: old bookmarks and invitations already sent still lead in */
+export const OLD_PATHS: [from: string, to: string][] = [
+  ["/wejscie", PATHS.gate],
+  ["/analiza", PATHS.analysis],
+  ["/wymagania", PATHS.requirements],
+  ["/szukanie", PATHS.search],
+  ["/aplikacje", PATHS.applications],
+  ["/moje-wymagania", PATHS.myRequirements],
+  ["/szukanie-ponowne", PATHS.searchAgain],
+  ["/konto", PATHS.account],
+];
 
 // The app's places, as the rail shows them: an icon each (24 px grid, drawn with a stroke), its name beside it on hover
 const NAV = [
@@ -76,7 +93,8 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
   const onLeave = () => dots.current?.style.setProperty("--on", "0");
   const app = mode === "app";
   const { pathname } = useLocation();
-  const place = NAV.findIndex((n) => n.to === pathname);
+  // An offer's own address is the offers' place too
+  const place = NAV.findIndex((n) => n.to === pathname || (n.to === PATHS.offers && pathname.startsWith("/offers/")));
   const [carry] = useState(() => {
     const was = { on: app && framed, from: markAt };
     framed = app;
@@ -84,9 +102,12 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
     return was;
   });
   const slide = carry.on && place >= 0 && carry.from >= 0 && carry.from !== place;
+  // The frame under every view (ui/Frame.tsx) keeps the background and the glass of the columns from one view to the next
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => attach(root.current!), []);
   const home = app ? PATHS.offers : mode === "gate" ? PATHS.gate : PATHS.welcome;
   return (
-    <div className={`page${app ? " app" : ""}${carry.on ? " spa" : ""}${fit ? " fit" : ""}${className ? ` ${className}` : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div ref={root} className={`page${app ? " app" : " pre"}${carry.on ? " spa" : ""}${fit ? " fit" : ""}${className ? ` ${className}` : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="w-aur" aria-hidden="true">
         <i className="a1" style={drift} />
         <i className="a2" style={drift} />
@@ -95,7 +116,6 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
       <div className="w-dots" aria-hidden="true" ref={dots}>
         <span className="w-dots-on" />
       </div>
-
       <header style={{ position: "relative" }}>
         <div className="w-wrap w-top">
           <Link to={home} className="w-f logo" aria-label={app ? "rpjob, lista ofert" : mode === "gate" ? "rpjob" : "rpjob, strona główna"}>
@@ -126,7 +146,13 @@ export function Page({ mode, className, fit = mode === "app", children }: PagePr
           {app ? (
           <div className="rail-nav">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
+            <NavLink
+              key={n.to}
+              to={n.to === PATHS.offers && pathname.startsWith("/offers/") ? pathname : n.to}
+              end
+              // On the offers already: the address names the open offer (the view writes it itself), so the link must not put an older one back
+              onClick={n.to === PATHS.offers && place === 0 ? (e) => e.preventDefault() : undefined}
+              className={`w-f${slide ? " slide" : ""}`} aria-label={n.label} style={slide ? ({ "--from": carry.from - place } as React.CSSProperties) : undefined}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={n.icon} />
               </svg>
@@ -170,7 +196,7 @@ function StepsBarLine({ at }: { at: 1 | 2 | 3 | 4 }) {
             <span className="a-sr2" aria-hidden="true">
               <span className="a-sf" />
             </span>
-            <span className="w-mono" style={{ fontSize: 12.5, fontWeight: 400 }}>{`0${n}`}</span>
+            <span className="w-mono" style={{ fontSize: 13, fontWeight: 400 }}>{`0${n}`}</span>
             <span className="tt">{name}</span>
             {state === "done" ? <Tick size={13} label="gotowe" /> : null}
             {state === "on" ? <span className="w-beacon" aria-hidden="true" style={{ marginLeft: 3 }} /> : null}

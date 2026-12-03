@@ -105,13 +105,13 @@ export function Foot(p: Props) {
                 <path d="M18 6 6 18" />
               </svg>
             )}
-            <span className="tx">{p.restore ? "Przywróć" : "Odrzuć"}</span>
+            <span key={+p.restore} className="tx go-tx">{p.restore ? "Przywróć" : "Odrzuć"}</span>
           </button>
           <button type="button" className="o-act w-f" aria-pressed={p.saved} aria-label={p.saved ? "Zapisana. Usuń z zapisanych" : "Zapisz tę ofertę"} onClick={p.onSave}>
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
               <path className="o-bm" d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
             </svg>
-            <span className="tx">{p.saved ? "Zapisana" : "Zapisz"}</span>
+            <span key={+p.saved} className="tx go-tx">{p.saved ? "Zapisana" : "Zapisz"}</span>
           </button>
           <a href={p.href} target="_blank" rel="noopener" className="w-b1 w-f o-go" title={`Otworzy ogłoszenie w ${portalOf(p.href)}`} onClick={p.onApply} style={{ display: "inline-flex", alignItems: "center", gap: 22, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", borderRadius: 10, background: "#F1EEE6", color: "#15140F", fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
             <span>

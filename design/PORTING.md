@@ -22,8 +22,8 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 - Motion is the point. Keep every transition, keyframe, delay and minimum time of the board. Where the board restarts an animation by
   alternating keyframe names (`…A` / `…B`), do the same or use a changing `key`. Nothing may pop in or flash by.
 - All data access goes through `views/<name>/data.ts`, which reads and changes the account (`@/account`). A component never fetches.
-  The API is spoken to in `src/server.ts` only; besides `account.ts`, three `data.ts` files call it: the gate (codes), Welcome and
-  Analysis (a CV's upload), Searching (the search's run).
+  The API is spoken to in `src/server.ts` only; besides `account.ts`, four `data.ts` files call it: the gate (codes), Welcome and
+  Analysis (a CV's upload), Searching (the search's run), Offers (an open offer's whole description, `GET /offers/{id}/about`).
 - Links between views use `PATHS` from `@/ui/Shell` and `<Link>` from `react-router`.
 - Comments say why, in plain English. No leftovers, no TODO piles.
 

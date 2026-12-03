@@ -99,7 +99,7 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--stepper-faint);
   color: var(--stepper-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -327,7 +327,7 @@
   border: none;
   border-radius: max(8px, calc(var(--stepper-radius) * 0.5));
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;

@@ -1,167 +1,6 @@
 /* The Offers view, rule for rule from design/boards/Oferty.dc.html (minus what ui/base.css already has).
-   Everything sits under .v-offers (the class the view puts on the page), so these rules cannot reach another view
+   Everything sits under .f-queue (the class the view puts on the page), so these rules cannot reach another view
    once its chunk is loaded too; :where() keeps each rule's weight exactly what it is on the board. */
-:where(.v-offers){
-  /* The offer, open: the advert as a sheet, with what you have marked in it, the way Analiza marks the CV */
-  /* Another offer: the page of the old one fades down, the new one comes up */
-  .o-doc{overflow-wrap:anywhere;transition:opacity .15s ease-in,transform .15s ease-in,filter .15s ease-in;animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
-  .o-doc.out{opacity:0;transform:translateY(-4px);filter:blur(2px)}
-  .o-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#EFECE5;text-wrap:balance}
-  /* The score: a number only. Cobalt, because it is about you; the same tag marks the open offer's row in the list */
-  .o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 9px;border-radius:8px;background:#4460F0;color:#FFFFFF;font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
-  .o-amt{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#EFECE5;white-space:nowrap}
-  .o-amt.s{font-size:15px;font-weight:600;letter-spacing:0}
-  .o-sec{display:flex;align-items:center;gap:10px;margin-top:24px}
-  .o-sec .tx{font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
-  .o-sec .ln{flex:1 1 auto;height:1px;background:#2B2924}
-  .o-sec .mt{font-size:11.5px;color:#B5B0A6;white-space:nowrap}
-  .o-fact{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline;column-gap:12px;padding:6px 0}
-  .o-fact dt{display:flex;align-items:center;gap:10px;font-size:13px;color:#8C877D}
-  .o-fact dt svg{flex:none;transform:translateY(1px)}
-  .o-fact dd{margin:0;font-size:14px;line-height:1.45;font-weight:600}
-  .o-sub{margin:14px 0 0;font-size:12.5px;line-height:1.4;font-weight:600;color:#8C877D}
-  .o-toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  /* A technology: plain when you have it, tinted when it is one you search for, underlined in orange when the CV does not have it */
-  .tk{display:inline-block;padding:1px 7px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:12.5px;line-height:1.6;font-weight:600;white-space:nowrap}
-  .tk.p{background:rgba(68,96,240,.26);color:#D2D9FF}
-  .tk.m{padding:1px 1px;border-radius:0;background-color:transparent;color:#F0A35E;background-image:linear-gradient(90deg,#F0A35E 55%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
-  .tk.o{background:transparent;color:#8C877D;padding:1px 1px}
-  .o-ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.55;color:#B5B0A6}
-  .o-ul li{display:grid;grid-template-columns:14px minmax(0,1fr)}
-  .o-ul li::before{content:"";width:4px;height:4px;margin-top:8px;border-radius:50%;background:#57534A}
-  .o-ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:#B5B0A6}
-  .o-ol li{display:grid;grid-template-columns:28px minmax(0,1fr)}
-  .o-more{margin:6px 0 0 14px;font-size:12px;color:#8C877D}
-  .o-why{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin-top:22px;padding:0;border:0;border-top:1px solid #2B2924;background:transparent;color:#B5B0A6;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;transition:color .15s}
-  .o-why:hover{color:#EFECE5}
-  .o-why svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
-  .o-why[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .o-part{display:grid;grid-template-columns:112px minmax(0,1fr) 78px;align-items:baseline;column-gap:10px;padding:7px 0 8px}
-  .o-part .bar{grid-column:1 / -1;display:block;height:2px;margin-top:7px;border-radius:1px;background:#22201C;overflow:hidden}
-  .o-part .bar i{display:block;height:100%;border-radius:1px;background:#4460F0;transition:width .6s cubic-bezier(.22,1,.36,1)}
-
-  /* The list (Animated List, React Bits): rows spring in one after another, and one highlight glides to the row you open */
-  .o-rows{position:relative;list-style:none;margin:0;padding:0}
-  .o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .45s cubic-bezier(.25,1.08,.35,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
-  .o-grp{display:flex;align-items:center;gap:10px;padding:20px 0 9px}
-  .o-grp.first{padding-top:6px}
-  .o-li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .3s}
-  .o-li > div{min-height:0}
-  .o-li.bye{grid-template-rows:0fr;opacity:0}
-  .o-li.bye > div{overflow:hidden}
-  &.snap .o-li,&.snap .o-mark{transition:none}
-  .o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.55s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
-  .o-row .sc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 8px;border:1px solid #2B2924;border-radius:8px;color:var(--c);font-size:16px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
-  .o-row.now .sc{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
-  .o-row .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;transition:color .15s}
-  .o-row.seen .tt{color:#B5B0A6}
-  .o-row.now .tt,.o-row:hover .tt{color:#FFFFFF}
-  .o-row.now .tt{color:#EFECE5}
-  .o-row .me{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8C877D}
-  .o-row .me b{font-weight:500;color:#B5B0A6}
-  .o-row .ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;height:23px;margin-top:9px;overflow:hidden}
-  .o-row .ch .mo{font-size:12px;color:#8C877D}
-  .o-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:112px;padding-top:1px;text-align:right}
-  .o-row .am{font-size:15.5px;line-height:1.35;font-weight:600;color:#EFECE5;white-space:nowrap}
-  .o-row .un{font-size:11.5px;line-height:1.45;color:#8C877D;white-space:nowrap}
-  .o-pill{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;line-height:1.4;font-weight:600;white-space:nowrap;animation:wPop .5s cubic-bezier(.34,1.56,.64,1) both}
-  .o-pill.new{color:#7CCFA4}
-  .o-pill.new i{display:block;width:6px;height:6px;border-radius:50%;background:#7CCFA4}
-  .o-pill.exp{color:#F0A35E}
-  .o-pill.sav{color:#C9B8FF}
-  &.nomark .o-row.now::before{content:"";position:absolute;inset:6px -14px 5px;border-radius:10px;background:#1B1A17;z-index:-1}
-
-  /* The foot belongs to the open offer: which one it is, the way to its neighbours, and what to do with it */
-  .o-cur{display:grid;min-width:0}
-  .o-cur > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
-  .o-cur .u{opacity:0;visibility:hidden;transform:translateY(6px)}
-  &.has-undo .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
-  &.has-undo .o-cur .u{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
-  /* Back from the advert: a dialog asks whether the CV went out. It is a sheet, like every document here, over the dimmed page;
-     "Tak" starts the application's sheet, and the foot says so for a few seconds */
-  .o-modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
-  &.has-ask .o-modal{opacity:1;visibility:visible;transition-delay:0s,0s}
-  .o-modal-bg{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(8,8,7,.76);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:default}
-  .o-ask{position:relative;box-sizing:border-box;width:100%;max-width:452px;padding:19px 26px 26px;border:1px solid #57534A;border-radius:4px;background:#171613;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);transform:translateY(16px) scale(.975);transition:transform .5s cubic-bezier(.3,1.25,.45,1)}
-  &.has-ask .o-ask{transform:none}
-  .o-ask .a-fold{border-color:#57534A}
-  .o-ask .a-fold::after{background:#57534A}
-  .o-mb{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:46px;padding:0 20px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-  .o-mb:hover{border-color:#8C877D;background:#1F1E1A}
-  .o-mb:active{transform:scale(.98)}
-  .o-mb.p{flex:1 1 auto;border-color:#F1EEE6;background:#F1EEE6;color:#15140F}
-  .o-mb.p:hover{border-color:#FFFFFF;background:#FFFFFF}
-  .o-cur .k{opacity:0;visibility:hidden;transform:translateY(6px)}
-  &.has-thanks .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
-  &.has-thanks .o-cur .k{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
-  &.has-thanks .o-cur{flex:1 1 auto}
-  .o-pill.snt{color:#93A5FF}
-  /* Fuse: the time left to take a rejection back */
-  .o-fuse{display:block;height:2px;margin-top:4px;border-radius:1px;background:#C98A52;transform-origin:left;animation-duration:6.2s;animation-timing-function:linear;animation-fill-mode:both}
-  .o-bm{transition:fill .2s}
-  .o-back{display:none!important}
-
-  @media (max-width:940px){
-    /* One column. The list is the screen; an offer you open takes its place, and the foot leads back */
-    .a-sheet{display:none;position:relative;top:0}
-    .a-sin{max-height:none;overflow:visible}
-    .a-foot{display:none}
-    &.is-open .a-sheet{display:block;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
-    &.is-open .a-foot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
-    &.is-open .o-list,&.is-open .o-top{display:none!important}
-    &.is-open .a-work{margin-top:24px!important}
-    .o-back{display:inline-flex!important}
-    .o-nav .o-step{display:none}
-    &.fresh .o-mark{display:none}
-    &.fresh .o-row.now .sc{background:transparent;border-color:#2B2924;color:var(--c)}
-  }
-  @media (max-width:640px){
-    .a-h1{flex-direction:column;align-items:center;gap:.22em}
-    .a-hero{padding-top:36px!important}
-    .a-lede{margin-top:16px!important;font-size:15px!important}
-    .a-work{margin-top:28px!important}
-    .a-foot{margin-top:40px!important}
-    .a-sin{padding:17px 18px 22px}
-    .o-fact{grid-template-columns:118px minmax(0,1fr)}
-    .o-row{grid-template-columns:50px minmax(0,1fr);column-gap:12px;padding:15px 0 14px}
-    .o-row .pr{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin-top:9px;padding-top:0;text-align:left}
-    .o-pill{margin-top:0;margin-left:auto}
-    .o-mark{left:-10px;right:-10px}
-    .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
-    .o-cur{display:none}
-    /* On a phone the dialog rises from the bottom edge, as wide as the screen */
-    .o-modal{align-items:flex-end;padding:0}
-    .o-ask{max-width:none;padding:19px 20px max(20px,env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:10px 10px 0 0;clip-path:none;transform:translateY(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
-    .o-ask .a-fold{display:none}
-    .o-mb{flex:1 1 auto}
-    /* The thanks take the whole foot for their few seconds */
-    &.has-thanks .o-cur{display:grid;margin-left:0!important}
-    &.has-thanks .o-nav{flex:1 1 auto!important}
-    &.has-thanks .o-acts,&.has-thanks .o-back{display:none!important}
-    .o-nav{flex:none!important}
-    .o-acts{flex:1 1 auto;flex-wrap:nowrap!important;gap:10px!important}
-    .o-act,.o-act.q{flex:none;width:46px;padding:0;border-color:#3A3731;color:#EFECE5}
-    .o-act .tx,.o-go .lg{display:none}
-    .o-go{flex:1 1 auto;justify-content:space-between;gap:12px!important}
-  }
-  @media (max-width:400px){
-    .q-seg button{font-size:13px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .o-row,.o-doc,.o-pill,.o-fuse,&.is-open .a-sheet,&.is-open .a-foot,.o-act[aria-pressed="true"] .o-bm{animation:none}
-    .o-mark,.o-li,.o-doc,.a-fold2,.o-part .bar i,.o-cur > *{transition:none}
-  }
-}
-@keyframes oDocA{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@keyframes oDocB{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@keyframes oInA{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes oInB{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes oFuseA{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@keyframes oFuseB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@keyframes oBm{from{transform:scale(.6)}to{transform:none}}
-@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
-
 /* Beyond the boards (the owner, 2026-12-01: "poluzuj to", the offer's history, its company): the requirement that holds
    back the most, under the list's bar; on the sheet the company's other adverts, and what we saw happen to this one. */
 /* The list's head: the search as chips, then one line of tabs and the order */
@@ -169,7 +8,7 @@
 .o-wantb{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;box-sizing:border-box;padding:0;border:1px solid #33312B;border-radius:11px;background:#151412;color:#EFECE5;cursor:pointer;transition:border-color .15s,background .15s}
 .o-wantb:hover,.o-want.open .o-wantb{border-color:#57534A;background:#1F1E1A}
 .o-wantb svg{color:#93A5FF}
-.o-wantb .n{position:absolute;right:-6px;top:-6px;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border:2px solid #100F0D;border-radius:9px;background:#4460F0;color:#FFFFFF;font-size:10.5px;line-height:1;font-weight:700}
+.o-wantb .n{position:absolute;right:-6px;top:-6px;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border:2px solid #100F0D;border-radius:9px;background:#4460F0;color:#FFFFFF;font-size:11px;line-height:1;font-weight:700}
 .o-wantp{position:absolute;z-index:6;right:0;top:calc(100% + 8px);width:min(390px,calc(100vw - 40px));box-sizing:border-box;padding:14px 16px 12px;border:1px solid #3A3731;border-radius:12px;background:#171613;box-shadow:0 18px 40px rgba(0,0,0,.5);text-align:left;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .22s cubic-bezier(.22,1,.36,1),visibility 0s linear .22s}
 .o-want.open .o-wantp{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
 @media (max-width:940px){
@@ -188,7 +27,7 @@
 .o-sort.open .o-sortb svg{transform:rotate(180deg)}
 .o-sortm{position:absolute;z-index:6;right:0;top:calc(100% + 6px);min-width:100%;box-sizing:border-box;padding:5px;border:1px solid #3A3731;border-radius:11px;background:#171613;box-shadow:0 16px 36px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .15s,transform .2s cubic-bezier(.22,1,.36,1),visibility 0s linear .2s}
 .o-sort.open .o-sortm{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
-.o-sortm button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;height:34px;box-sizing:border-box;padding:0 9px 0 10px;border:0;border-radius:7px;background:transparent;color:#B5B0A6;font:inherit;font-size:13.5px;font-weight:600;text-align:left;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
+.o-sortm button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;height:34px;box-sizing:border-box;padding:0 9px 0 10px;border:0;border-radius:7px;background:transparent;color:#B5B0A6;font:inherit;font-size:14px;font-weight:600;text-align:left;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
 .o-sortm button:hover,.o-sortm button:focus-visible{background:#24221E;color:#FFFFFF}
 .o-sortm button svg{color:#93A5FF;opacity:0}
 .o-sortm button[aria-checked="true"]{color:#FFFFFF}
@@ -200,56 +39,20 @@
 @media (prefers-reduced-motion:reduce){
   .o-sortm,.o-sortb svg{transition:none}
 }
-.page.app.fit .o-head + .o-rows .o-grp.first{padding-top:14px}
-.o-about{position:relative;max-height:6.4em;margin-top:10px;overflow:hidden;font-size:13px;line-height:1.6;color:#B5B0A6;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.o-about.all{max-height:none;-webkit-mask-image:none;mask-image:none}
-.o-about p{margin:0 0 7px}
-.o-abt{margin-top:2px;padding:4px 0;border:0;border-radius:4px;background:transparent;color:#93A5FF;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.o-abt:hover{color:#C9D1FF}
 
 /* The sheet, easier to read (the owner, 2026-12-01: "od Firma… bardziej czytelnie, dodaj więcej trochę kolorów"). Each section's
-   name has a cobalt tick, the facts' icons are cobalt, what is whole is said in green; the company's adverts are rows with the
-   pay at the right, and the history is a line of dated points. */
-.v-offers .o-sec .tx{display:inline-flex;align-items:center;gap:8px;color:#B5B0A6}
-.v-offers .o-sec .tx::before{content:"";width:6px;height:6px;border-radius:2px;background:#4460F0}
-.v-offers .o-sec .mt.good{color:#7CCFA4}
-.v-offers .o-sec .mt.you{color:#93A5FF}
-.v-offers .o-sub{color:#B5B0A6}
-.o-co{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.o-cr{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;padding:7px 10px 7px 12px;border:1px solid #24221E;border-radius:9px;background:#151412;color:inherit;font:inherit;text-align:left}
-.o-cr .l{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
-.o-cr .t{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.35;font-weight:600;color:#D8D4CB}
-.o-cr .m{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12px;line-height:1.4;color:#8C877D}
-.o-cr .m i{font-style:normal;padding:0 6px;border-radius:4px;background:#24221E;color:#8C877D;font-size:11px;line-height:1.6}
-.o-cr .p{flex:none;font-size:13px;font-weight:600;color:#EFECE5;white-space:nowrap}
-.o-cr .st{flex:none;padding:1px 8px;border-radius:5px;background:rgba(68,96,240,.26);color:#D2D9FF;font-size:12px;line-height:1.6;font-weight:600;white-space:nowrap}
-.o-led{list-style:none;margin:4px 0 0;padding:0}
-.o-led li > *{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:14px;row-gap:1px;box-sizing:border-box;width:100%;padding:7px 0 8px;border:0;border-bottom:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left}
-.o-led li:last-child > *{border-bottom:0}
-.o-led .t{min-width:0;font-size:13.5px;line-height:1.4;font-weight:600;color:#B5B0A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.o-led .p{grid-row:1;grid-column:2;font-size:13px;font-weight:600;color:#B5B0A6;white-space:nowrap}
-.o-led .m{grid-column:1 / -1;font-size:12px;line-height:1.4;color:#8C877D}
-.o-led.go button{position:relative;padding-left:14px;cursor:pointer;transition:color .15s}
-.o-led.go button::before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:#6F86FF;transition:transform .15s}
-.o-led.go .t{color:#C9D1FF}
-.o-led.go .p{color:#EFECE5}
-.o-led.go button:hover .t{color:#FFFFFF}
-.o-led.go button:hover::before{transform:scale(1.35)}
+   name has a cobalt tick, what is whole is said in green, and the history is a line of dated points. */
 .o-hist{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.5;color:#D8D4CB}
 .o-hist li{position:relative;padding:0 0 9px 20px}
 .o-hist li::before{content:"";position:absolute;left:1px;top:6px;width:7px;height:7px;box-sizing:border-box;border:2px solid #6F86FF;border-radius:50%;background:#100F0D}
 .o-hist li::after{content:"";position:absolute;left:4px;top:15px;bottom:-4px;width:1px;background:#2B2924}
 .o-hist li:last-child{padding-bottom:0}
 .o-hist li:last-child::after{content:none}
-.o-srcs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;font-size:13px}
-.o-srcs a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #2B2924;border-radius:8px;color:#EFECE5;font-weight:600;text-decoration:none;transition:border-color .15s,background .15s}
-.o-srcs a:hover{border-color:#57534A;background:#1B1A17}
-.o-srcs a svg{color:#93A5FF}
 
 /* The requirements' sheet, quiet like the offer's sheet: a section head with a pencil in its corner, the facts as rows */
 .o-wantp{padding:0}
 .o-wantp .h{display:flex;align-items:center;gap:10px;padding:12px 10px 4px 16px}
-.o-wantp .h .t{position:relative;padding-left:12px;font-size:11.5px;letter-spacing:.06em;color:#B5B0A6}
+.o-wantp .h .t{position:relative;padding-left:12px;font-size:12px;letter-spacing:.06em;color:#B5B0A6}
 .o-wantp .h .t::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#6F86FF}
 .o-wantp .h .ln{flex:1 1 auto;height:1px;background:#2B2924}
 .o-wantp .h .ed{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;color:#8C877D;transition:background .15s,color .15s}
@@ -258,37 +61,23 @@
 .o-wantp dl > div{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:10px;align-items:baseline;padding:6px 0}
 .o-wantp dt{display:flex;align-items:center;gap:8px;font-size:13px;color:#8C877D}
 .o-wantp dt svg{flex:none;color:#6F86FF;transform:translateY(1px)}
-.o-wantp dd{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;color:#EFECE5}
+.o-wantp dd{margin:0;font-size:14px;line-height:1.4;font-weight:600;color:#EFECE5}
 .o-wantp .tl{display:inline}
 .o-wantp .tl b{font-weight:600}
 .o-wantp .tl em{font-style:normal;font-weight:400;color:#8C877D;white-space:pre}
-.o-wantp .hint{margin:0;padding:10px 16px 12px;border-top:1px solid #2B2924;font-size:12.5px;line-height:1.45;color:#8C877D}
+.o-wantp .hint{margin:0;padding:10px 16px 12px;border-top:1px solid #2B2924;font-size:13px;line-height:1.45;color:#8C877D}
 .o-wantp .hint b{font-weight:600;color:#EFECE5}
 .o-wantp .hint .m{color:#7CCFA4}
 
-/* The marks of a row, under its pay, all alike (List.tsx); a new row also has a dashed frame */
-/* One under another, so the pay's column stays as narrow as the pay and the title keeps its width (the owner, of a row
-   with two marks side by side: "się nie mieści kompaktowo") */
-.v-offers .o-marks{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:7px}
-.v-offers .o-row .pr{min-width:0;max-width:150px}
-.v-offers .o-marks .o-pill{margin-top:0;gap:5px}
-.v-offers .o-pill.snt{color:#93A5FF}
-.v-offers .o-pill.new{color:#7CCFA4}
-.v-offers .o-pill.seen{color:#8C877D;font-weight:500}
-.v-offers .o-pill.sav{color:#C9B8FF}
-.v-offers .o-pill.exp{color:#F0A35E}
-.v-offers .o-row.is-new::after{content:"";position:absolute;inset:4px -14px 3px;border:1px dashed rgba(124,207,164,.38);border-radius:10px;pointer-events:none}
-.v-offers .o-title{font-size:22px;line-height:1.25}
-.v-offers .o-est{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
-.v-offers .o-est .o-amt{color:#C9D1FF}
-.v-offers .o-est .n{flex:1 0 100%;margin-top:3px;font-size:12.5px;line-height:1.45;color:#8C877D}
+/* The pay's column stays as narrow as the pay, so the title keeps its width */
+.f-queue .o-est{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.f-queue .o-est .o-amt{color:#C9D1FF}
+.f-queue .o-est .n{flex:1 0 100%;margin-top:3px;font-size:13px;line-height:1.45;color:#8C877D}
 @media (max-width:940px){
-  .v-offers .o-row.is-new::after{inset:4px -10px 3px}
-  .v-offers .o-marks{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:0}
-  .v-offers .o-row .pr{max-width:none}
+  .f-queue .o-row .pr{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .v-offers .o-doc.out{filter:none}
+  .f-queue .o-doc.out{filter:none}
 }
 
 /* One column: the requirements open in the page's flow, under the button, and push the list down instead of covering its tabs */
@@ -303,28 +92,14 @@
 }
 
 /* A row answers the press at once: it sinks a hair while held; the open one's score fills with a short fade */
-.v-offers .o-row{transition:transform .12s ease-out}
-.v-offers .o-row:active{transform:scale(.993)}
-.v-offers .o-row .sc{transition:background-color .25s,border-color .25s,color .25s}
 @media (prefers-reduced-motion:reduce){
-  .v-offers .o-row,.v-offers .o-row .sc{transition:none}
-  .v-offers .o-row:active{transform:none}
+  .f-queue .o-row,.f-queue .o-row .sc{transition:none}
+  .f-queue .o-row:active{transform:none}
 }
 
 /* 2) The score and the pay stand in the middle of their row, however tall the row is */
-.v-offers .o-row{align-items:center}
-.v-offers .o-row .pr{align-self:center}
 /* 1) Applied or saved: a badge in the score's corner, the mark's colour */
-.v-offers .o-row .sc{position:relative}
-.v-offers .o-row .sc .bd{position:absolute;right:-7px;top:-7px;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #100F0D;border-radius:50%;color:#FFFFFF}
-.v-offers .o-row .sc .bd svg{width:9px;height:9px;stroke-width:3.6}
-.v-offers .o-row .sc.snt .bd{background:#6F86FF}
-.v-offers .o-row .sc.sav .bd{background:#9B7BFF}
-.v-offers .o-row .sc.snt{border-color:rgba(111,134,255,.55)}
-.v-offers .o-row .sc.sav{border-color:rgba(155,123,255,.5)}
 /* 3) A guessed pay: quieter than an advert's own, with a dotted line under it and "szacunek" as a small tag */
-.v-offers .o-row .am.est{font-weight:500;color:#B5B0A6;text-decoration:underline dotted #57534A;text-underline-offset:4px}
-.v-offers .o-row .un .eq{display:inline-block;padding:0 5px;border:1px solid #3A3731;border-radius:4px;color:#B5B0A6;line-height:1.35}
 
 /* The order and the requirements: two buttons alike, beside the title */
 .o-tools2{display:flex;align-items:center;gap:8px;margin-left:auto;pointer-events:auto}
@@ -335,10 +110,10 @@
 /* The order's menu, made like the requirements' sheet beside it: the same box, a section head, rows with icons */
 .o-sort .o-sortm{min-width:220px;padding:0 6px 6px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
 .o-sortm .h{display:flex;align-items:center;gap:10px;padding:12px 10px 8px}
-.o-sortm .h .t{position:relative;padding-left:12px;font-size:11.5px;letter-spacing:.06em;color:#B5B0A6}
+.o-sortm .h .t{position:relative;padding-left:12px;font-size:12px;letter-spacing:.06em;color:#B5B0A6}
 .o-sortm .h .t::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#6F86FF}
 .o-sortm .h .ln{flex:1 1 auto;height:1px;background:#2B2924}
-.o-sort .o-sortm button{justify-content:flex-start;gap:10px;height:38px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:600;color:#B5B0A6}
+.o-sort .o-sortm button{justify-content:flex-start;gap:10px;height:38px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;color:#B5B0A6}
 .o-sort .o-sortm button > span{flex:1 1 auto}
 .o-sort .o-sortm button .ic{flex:none;color:#8C877D;opacity:1;transition:color .12s}
 .o-sort .o-sortm button .ok{flex:none;color:#93A5FF;opacity:0}
@@ -347,29 +122,166 @@
 .o-sort .o-sortm button[aria-checked="true"] .ic{color:#93A5FF}
 .o-sort .o-sortm button[aria-checked="true"] .ok{opacity:1}
 /* Badges for new and rejected rows */
-.v-offers .o-row .sc.new .bd{background:#3FA877}
-.v-offers .o-row .sc.new{border-color:rgba(124,207,164,.5)}
-.v-offers .o-row .sc.gone .bd{background:#57534A}
-.v-offers .o-row .sc.gone{border-color:#3A3731;color:#8C877D}
-.v-offers .o-pill.gone{color:#B5B0A6}
-.v-offers .o-row .sc .bd{animation:wBadge .35s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes wBadge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @media (max-width:940px){
   .o-tools2{margin:12px auto 0;flex-wrap:wrap;justify-content:center;max-width:520px;width:100%}
   .o-tools2 .o-want{margin:0;width:auto;max-width:none;align-self:auto}
+  /* Beside each other in the middle under the title, as the applications' ones (the order's own margin is for its old place) */
+  .o-tools2 .o-sort{margin:0}
   .o-tools2:has(.o-want.open){flex-direction:column}
   .o-tools2:has(.o-want.open) .o-want{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
-  .v-offers .o-row .sc .bd{animation:none}
+  .f-queue .o-row .sc .bd{animation:none}
 }
 
 /* All marks are badges on the score: the top corner where the person stands, the bottom one saved or ending soon */
-.v-offers .o-row .sc .bd.lo{top:auto;bottom:-7px}
-.v-offers .o-row .sc .bd.snt{background:#6F86FF}
-.v-offers .o-row .sc .bd.new{background:#3FA877}
-.v-offers .o-row .sc .bd.seen{background:#3A3731;color:#B5B0A6}
-.v-offers .o-row .sc .bd.sav{background:#9B7BFF}
-.v-offers .o-row .sc .bd.exp{background:#E08A3C}
-.v-offers .o-row .sc .bd.gone{background:#57534A}
-.v-offers .o-row .sc{min-width:50px}
+
+/* Variant F, the offers' own parts (the frame, the sections, the rows and the bars are in ui/base.css, shared with Aplikacje) */
+/* The order and the requirements beside the title, smaller than the field under them (the owner: "daj mniejsze te ikony") */
+.page.f-queue .o-tools2{gap:6px}
+.page.f-queue .o-tools2 .o-wantb,.page.f-queue .o-tools2 .o-sortb.o-wantb{width:32px;height:32px;border-radius:9px}
+.page.f-queue .o-tools2 .o-wantb svg{width:15px;height:15px}
+.page.f-queue .o-tools2 .o-wantb .n{right:-5px;top:-5px;min-width:16px;height:16px;padding:0 4px;font-size:11px}
+.page.f-queue .o-tools2 .o-sortb.o-wantb .dot{right:-3px;top:-3px;width:9px;height:9px}
+
+/* The field: plain words narrow the list for a moment */
+.f-queue .of-field{display:flex;flex:none;align-items:center;gap:10px;box-sizing:border-box;height:44px;padding:0 10px 0 13px;border:1px solid #33312B;border-radius:11px;background:#151412;color:#8C877D;cursor:text;transition:border-color .15s,background .15s}
+.f-queue .of-field:hover{border-color:#3A3731}
+.f-queue .of-field:focus-within{border-color:#57534A;background:#171613}
+.f-queue .of-field > svg{flex:none}
+.f-queue .of-field input{flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:#EFECE5;font:inherit;font-size:15px}
+.f-queue .of-field input::placeholder{color:#8C877D}
+.f-queue .of-field .x{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:#8C877D;cursor:pointer}
+.f-queue .of-field .x:hover{background:#22201C;color:#EFECE5}
+.f-queue kbd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;border:1px solid #33312B;border-bottom-width:2px;border-radius:5px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:500;line-height:1;color:#8C877D}
+.f-queue .of-under{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;padding:9px 0;font-size:13px;color:#8C877D}
+.f-queue .of-under .lb{margin-right:2px}
+.f-queue .of-try{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px dashed #33312B;border-radius:7px;background:transparent;color:#B5B0A6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+.f-queue .of-try:hover{border-color:#8C877D;color:#FFFFFF}
+.f-queue .of-try .k{font-size:12px;font-weight:400;color:#57534A}
+.f-queue .of-tkn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 4px 0 9px;border:1px solid #2B2924;border-radius:7px;background:#1B1A17;animation:wBadge .3s cubic-bezier(.34,1.56,.64,1) both}
+.f-queue .of-tkn > span{color:#8C877D}
+.f-queue .of-tkn b{font-weight:600;color:#EFECE5}
+.f-queue .of-tkn button{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:5px;background:transparent;color:#8C877D;cursor:pointer}
+.f-queue .of-tkn button:hover{background:#2B2924;color:#EFECE5}
+.f-queue .of-under .tot{margin-left:auto;font-size:12px;color:#8C877D}
+
+.f-queue .of-end{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #22201C}
+.f-queue .of-end .when{display:flex;align-items:flex-start;gap:9px;min-width:0;color:#8C877D}
+.f-queue .of-end .when svg{flex:none;margin-top:2px}
+.f-queue .of-end .when > span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.f-queue .of-end .when b{font-size:13px;line-height:1.4;font-weight:600;color:#B5B0A6}
+.f-queue .of-end .when .w-mono{font-size:12px;color:#57534A}
+.f-queue .of-end .mail{display:inline-flex;flex:none;align-items:center;gap:8px;height:30px;padding:0 4px 0 10px;border:1px solid #2B2924;border-radius:999px;background:transparent;color:#8C877D;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+.f-queue .of-end .mail:hover{border-color:#57534A;color:#EFECE5}
+.f-queue .of-end .mail[aria-checked="true"]{color:#EFECE5}
+.f-queue .of-end .mail[aria-checked="true"] svg{color:#93A5FF}
+.f-queue .of-end .sw{position:relative;flex:none;width:28px;height:18px;border-radius:9px;background:#2B2924;transition:background .2s}
+.f-queue .of-end .sw i{position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#8C877D;transition:transform .25s cubic-bezier(.3,1.4,.6,1),background .2s}
+.f-queue .of-end .mail[aria-checked="true"] .sw{background:#4460F0}
+.f-queue .of-end .mail[aria-checked="true"] .sw i{transform:translateX(10px);background:#FFFFFF}
+
+/* The document: the advert on the left, what is known around it on the right, once the sheet is wide enough for both */
+.f-queue .of-sheet .a-sin{container-type:inline-size}
+.f-queue .of-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:16px;margin-top:4px}
+.f-queue .of-head > .o-tag{margin-top:1px}
+/* The pay at the head's right edge: the amount, and under it what it is counted in (net or gross, the contract, the hourly rate) */
+.f-queue .of-pay{display:flex;flex-direction:column;gap:10px;min-width:0;text-align:right}
+.f-queue .of-pay > div{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.f-queue .of-pay .o-amt{white-space:nowrap}
+.f-queue .of-pay .est .o-amt{color:#C9D1FF}
+.f-queue .of-pay .d{font-size:13px;line-height:1.45;color:#B5B0A6;white-space:nowrap}
+.f-queue .of-pay .d.w-mono{max-width:250px;font-size:12px;color:#8C877D;white-space:normal;text-wrap:balance}
+@media (max-width:640px){
+  .f-queue .of-head{grid-template-columns:auto minmax(0,1fr);row-gap:14px}
+  .f-queue .of-pay{grid-column:1 / -1;text-align:left}
+  .f-queue .of-pay > div{align-items:flex-start}
+}
+.f-queue .of-head .o-title{font-size:22px}
+.f-queue .of-side{margin-top:8px}
+@container (min-width:700px){
+  .f-queue .of-wide{display:grid;grid-template-columns:minmax(0,1fr) 236px;column-gap:44px}
+  .f-queue .of-side{margin-top:18px}
+  .f-queue .of-side > .o-sec:first-child{margin-top:0}
+}
+.f-queue .of-dl{margin:6px 0 0}
+.f-queue .of-dl > div{padding:5px 0}
+.f-queue .of-dl dt{font-size:12px;color:#8C877D}
+.f-queue .of-dl dd{margin:1px 0 0;font-size:14px;line-height:1.45;font-weight:600;color:#EFECE5}
+.f-queue .of-dl dd small{display:block;margin-top:1px;font-size:13px;font-weight:400;color:#8C877D}
+.f-queue .of-dl .warn,.f-queue .of-dl small.warn{color:#F0A35E}
+.f-queue .of-lnk{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#93A5FF;text-decoration:none}
+.f-queue .of-lnk:hover{color:#C9D1FF}
+.f-queue .of-srcs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.f-queue .of-srcs a{display:inline-flex;align-items:center;gap:5px;color:#EFECE5;text-decoration:none}
+.f-queue .of-srcs a svg{color:#93A5FF}
+.f-queue .of-srcs a:hover{color:#FFFFFF}
+.f-queue .of-co{margin:6px 0 0;padding:0;list-style:none}
+.f-queue .of-co li + li button{border-top-color:#22201C}
+.f-queue .of-co button{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;column-gap:10px;box-sizing:border-box;width:calc(100% + 16px);margin:0 -8px;padding:8px;border:0;border-top:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.f-queue .of-co li + li button{border-radius:0 0 8px 8px}
+.f-queue .of-co button:hover{border-top-color:transparent;border-radius:8px;background:#1B1A17}
+.f-queue .of-co li:hover + li button{border-top-color:transparent}
+/* The score in the same box the queue's rows have */
+.f-queue .of-co .s{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:26px;border:1px solid #3A3731;border-radius:7px;font-size:13px;font-weight:700;color:var(--c)}
+.f-queue .of-co .t{display:block;min-width:0}
+.f-queue .of-co b{display:block;overflow:hidden;font-size:13px;line-height:1.4;font-weight:600;color:#EFECE5;white-space:nowrap;text-overflow:ellipsis}
+.f-queue .of-co .t span{display:block;overflow:hidden;font-size:12px;line-height:1.45;color:#8C877D;white-space:nowrap;text-overflow:ellipsis}
+.f-queue .of-co .arw{color:#57534A;transition:color .15s,transform .2s cubic-bezier(.22,1,.36,1)}
+.f-queue .of-co button:hover .arw{color:#93A5FF;transform:translateX(2px)}
+.f-queue .of-co .x{padding:4px 0 0;font-size:12px;color:#8C877D}
+.f-queue .of-co-ap{margin:10px 0 0;font-size:13px;line-height:1.5;color:#8C877D}
+.f-queue .of-co-ap span{display:block;margin-top:4px}
+.f-queue .of-co-ap b{display:block;font-weight:600;color:#EFECE5}
+/* The application on its three stages, the way the applications view draws them: passed, current (with a halo), to come */
+.f-queue .of-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:0;list-style:none}
+.f-queue .of-track li{display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.3;color:#57534A}
+.f-queue .of-track li i{display:block;height:3px;border-radius:2px;background:#2B2924}
+.f-queue .of-track li.done{color:#B5B0A6}
+.f-queue .of-track li.done i{background:#8C877D}
+.f-queue .of-track li.on{font-weight:600;color:#EFECE5}
+.f-queue .of-track li.on i{background:#E9E4D8;box-shadow:0 0 0 3px rgba(233,228,216,.1)}
+.f-queue .of-track.x li,.f-queue .of-track.x li.on{color:#57534A;font-weight:400}
+.f-queue .of-track.x li i{background:#2B2924;box-shadow:none}
+.f-queue .of-ap-x{margin:10px 0 0;font-size:13px;font-weight:600;color:#B5B0A6}
+.f-queue .of-ap-when{margin:12px 0 0;font-size:13px;line-height:1.5;color:#8C877D}
+.f-queue .of-ap-when b{font-weight:600;color:#EFECE5}
+.f-queue .of-next{display:flex;align-items:flex-start;gap:9px;margin-top:8px;color:#E9E4D8}
+.f-queue .of-next svg{flex:none;margin-top:2px}
+.f-queue .of-next b{display:block;font-size:14px;line-height:1.45;font-weight:600;color:#EFECE5}
+.f-queue .of-next small{display:block;font-size:13px;color:#8C877D}
+.f-queue .of-next.warn,.f-queue .of-next.warn b{color:#F0A35E}
+.f-queue .of-lnk{display:inline-flex;align-items:center;gap:6px;margin-top:12px}
+.f-queue .of-lnk svg{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.f-queue .of-lnk:hover svg{transform:translateX(2px)}
+
+/* The description: folded to about six lines with a fade, unfolded in place to its whole length */
+.f-queue .of-about{position:relative;max-height:9.9em;margin-top:10px;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.f-queue .of-about.open,.f-queue .of-about.short{-webkit-mask-image:none;mask-image:none}
+.f-queue .of-about.short{max-height:none}
+.f-queue .of-about p{margin:0 0 8px;font-size:14px;line-height:1.65;color:#B5B0A6}
+.f-queue .of-about h4{margin:16px 0 6px;font-size:13px;line-height:1.4;font-weight:600;color:#EFECE5}
+.f-queue .of-about > div > h4:first-child{margin-top:0}
+.f-queue .of-about ul{margin:0 0 10px;padding:0;list-style:none}
+.f-queue .of-about li{position:relative;padding:2px 0 2px 15px;font-size:14px;line-height:1.55;color:#D8D4CB}
+.f-queue .of-about li::before{content:"";position:absolute;left:2px;top:.78em;width:4px;height:4px;border-radius:50%;background:#57534A}
+.f-queue .of-about li.pic{padding-left:0}
+.f-queue .of-about li.pic::before{content:none}
+.f-queue .of-about .cut{margin-top:12px}
+.f-queue .of-about .cut a{font-size:13px;font-weight:600;color:#93A5FF;text-decoration:none}
+.f-queue .of-about .cut a::after{content:" ↗"}
+.f-queue .of-more{display:inline-flex;align-items:center;gap:5px;height:28px;margin-top:4px;padding:0;border:0;border-radius:6px;background:transparent;color:#93A5FF;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:color .15s}
+.f-queue .of-more:hover{color:#C9D1FF}
+.f-queue .of-more svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.f-queue .of-more:hover svg{transform:translateY(1px)}
+.f-queue .of-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+/* One column: the list is the screen and scrolls with the page; the open offer takes its place, with the foot under it */
+@media (max-width:940px){
+  .f-queue .of-head{margin-top:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .f-queue .of-about,.f-queue .of-more svg{transition:none}
+  .f-queue .of-tkn,.f-queue .of-qfoot .ud{animation:none}
+}

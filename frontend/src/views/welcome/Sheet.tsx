@@ -57,7 +57,7 @@ const ONE_LINE: React.CSSProperties = { whiteSpace: "nowrap", overflow: "hidden"
 
 function Caption({ color = "#8C877D" }: { color?: string }) {
   return (
-    <span className="w-mono" style={{ fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color }}>
+    <span className="w-mono" style={{ fontSize: 12, lineHeight: "12px", letterSpacing: "0.06em", color }}>
       CV
     </span>
   );
@@ -87,7 +87,7 @@ function Foot({ label }: { label: string }) {
           <path d="m6 11 6-6 6 6" />
         </svg>
       </span>
-      <span className="w-mono" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 11.5, lineHeight: 1.2, color: "#8C877D" }}>
+      <span className="w-mono" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 40, fontSize: 12, lineHeight: 1.2, color: "#8C877D" }}>
         PDF lub DOCX · do 5 MB
       </span>
     </span>
@@ -224,7 +224,7 @@ export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) 
               <span style={{ display: "block", height: 1, marginTop: 18, background: "rgba(21,20,15,.16)" }} />
               <Lines className="w-pin" color="rgba(21,20,15,.09)" />
               <div className="w-pin" style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
-                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13.5, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
+                <span role="status" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 14, lineHeight: 1.4, fontWeight: 600, color: "#1A6E48" }}>
                   <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
@@ -235,7 +235,7 @@ export function Sheet({ up, take }: { up: Upload; take: (file: File) => void }) 
                     Analizuj CV
                     <Arrow />
                   </Link>
-                  <button type="button" className="w-tx w-f" onClick={pick} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+                  <button type="button" className="w-tx w-f" onClick={pick} style={{ height: 40, padding: 0, border: 0, borderRadius: 8, background: "transparent", color: "#5F5B52", font: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
                     Zmień plik
                   </button>
                 </div>

@@ -2,15 +2,19 @@ import "./applications/applications.css";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { isNarrow } from "@/ui/format";
-import { Page } from "@/ui/Shell";
+import { Link } from "react-router";
+
+import { apiUrl } from "@/server";
+import { dayLong, isNarrow, portalOf } from "@/ui/format";
+import { Page, PATHS } from "@/ui/Shell";
 import { useRowInView } from "@/ui/useRowInView";
 import { Title } from "@/ui/Title";
 
 import { type Application, type Closed, copyApp, loadApplications, saveApplications, today } from "./applications/data";
 import { Foot } from "./applications/Foot";
 import { List } from "./applications/List";
-import { OUT, order, type Tab, titleOf, type Undo } from "./applications/model";
+import { groupOf, OUT, order, STAGES, titleOf, type Undo } from "./applications/model";
+import { Queue, SEC_ORDER, type SecId, secShort } from "./applications/Queue";
 import { Sheet } from "./applications/Sheet";
 
 /** The old page of the sheet leaves for this long before the new one comes */
@@ -32,7 +36,8 @@ export default function Applications() {
     kept.current = apps;
     saveApplications(apps);
   }, [apps]);
-  const [tab, setTab] = useState<Tab>("open");
+  // The closed ones are folded at the end of the queue, as the rejected offers are
+  const [fold, setFold] = useState<Partial<Record<SecId, boolean>>>({ closed: true });
   // sel: the row that is marked. shown: the application on the sheet; it follows sel once the old page has left
   const [sel, setSel] = useState(() => order(apps, "open")[0]?.id ?? "");
   const [shown, setShown] = useState(sel);
@@ -45,7 +50,7 @@ export default function Applications() {
   const [mark, setMark] = useState({ y: 0, h: 0 });
 
   const rowEls = useRef(new Map<string, HTMLButtonElement>());
-  const rowsEl = useRef<HTMLOListElement>(null);
+  const rowsEl = useRef<HTMLDivElement>(null);
   const sinEl = useRef<HTMLDivElement>(null);
   const swapT = useRef(0);
   const undoT = useRef(0);
@@ -55,16 +60,20 @@ export default function Applications() {
   const selRef = useRef(sel);
   selRef.current = sel;
 
-  const list = order(apps, tab);
+  // The sections, and the order prev / next go through: the open sections, top to bottom
+  const running = order(apps, "open");
+  const secs = SEC_ORDER.map((id) => ({ id, list: id === "closed" ? order(apps, "closed") : running.filter((a) => groupOf(a) === id) }));
+  const list = secs.filter((x) => !fold[x.id]).flatMap((x) => x.list);
   const idx = list.findIndex((a) => a.id === sel);
   const cur = apps.find((a) => a.id === shown) ?? null;
-  const title = titleOf(apps, tab);
+  const here = secs.find((x) => x.list.some((a) => a.id === sel));
+  const title = titleOf(apps, "open");
   const none = !apps.length;
 
   /** Where the highlight goes: over the open application's row, clear of the hairlines above and below it */
   const measure = () => {
     const el = rowEls.current.get(selRef.current);
-    const on = !!el && el.isConnected && !!el.offsetParent;
+    const on = !!el && el.isConnected && !!el.offsetParent && !el.closest(".of-sb.fold");
     setMark((m) => {
       const y = on ? el.offsetTop + 6 : m.y;
       const h = on ? Math.max(0, el.offsetHeight - 11) : 0;
@@ -186,29 +195,16 @@ export default function Applications() {
     setSeq((s) => ({ ...s, go: s.go + 1, up: s.up + 1, list: s.list + 1 }));
   };
 
-  /** The other tab: its first application is on the sheet at once, with no page leaving first */
-  const pickTab = (t: Tab) => {
-    if (t === tab) return;
-    const first = order(apps, t)[0]?.id ?? "";
-    clearTimeout(swapT.current);
-    setTab(t);
-    setSel(first);
-    setShown(first);
-    setOut(false);
-    setSeq((s) => ({ ...s, list: s.list + 1, swap: s.swap + 1 }));
-  };
+  const foldSec = (id: SecId) => setFold((f) => ({ ...f, [id]: !f[id] }));
 
   const step = (by: -1 | 1) => {
     const to = list[idx + by];
     if (to) show(to.id);
   };
 
-  const rootCls = [open ? "is-open" : "", undo ? "has-undo" : "", mark.h ? "" : "nomark", touched ? "" : "fresh", none ? "is-empty" : ""].filter(Boolean).join(" ");
-  const lede = none
-    ? ["Tu zapiszemy każde CV, które wyślesz.", "Zaczyna się od przycisku „Aplikuj” przy ofercie."]
-    : tab === "closed"
-      ? ["Odmowy, rezygnacje i przyjęte oferty.", "Każdą z nich możesz otworzyć ponownie."]
-      : ["Każde wysłane CV ma tu swoją kartkę: etap, historię i notatkę.", "Na górze to, co czeka na Twój ruch."];
+  const rootCls = ["f-queue v-apps", open ? "is-open" : "", undo ? "has-undo" : "", mark.h ? "" : "nomark", touched ? "" : "fresh", none ? "is-empty" : ""].filter(Boolean).join(" ");
+  const goTxt = !cur ? "" : cur.closed ? "Otwórz ponownie" : cur.reach === 0 ? "Mam rozmowę" : cur.reach === 1 ? "Jest oferta" : "Przyjmuję ofertę";
+  const firstDay = apps.reduce((m, x) => Math.min(m, x.d[0]), Infinity);
 
   return (
     <Page mode="app" className={rootCls}>
@@ -216,13 +212,46 @@ export default function Applications() {
         <div className="w-wrap">
           <section className="a-hero o-top" style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 56, textAlign: "center" }}>
             <Title lead={title.lead} pill={title.pill} />
-            <p className="w-fade a-lede" style={{ margin: "20px 0 0", maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
-              <span style={{ display: "block", textWrap: "balance" }}>{lede[0]}</span>
-              <span style={{ display: "block", textWrap: "balance" }}>{lede[1]}</span>
-            </p>
+            {none ? null : (
+              <div className="o-tools2">
+                <a href={apiUrl("/applications/export.csv")} download className="t-ib w-f" title={`Wszystkie aplikacje jako arkusz: ${apps.length} od ${dayLong(firstDay)}`} aria-label="Pobierz aplikacje jako arkusz CSV">
+                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" />
+                  </svg>
+                </a>
+                <Link to={PATHS.offers} className="t-ib w-f" title="Szukaj kolejnych ofert" aria-label="Szukaj kolejnych ofert">
+                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3" />
+                  </svg>
+                </Link>
+              </div>
+            )}
           </section>
 
           <div className="a-work w-fade" style={{ marginTop: 44, animationDelay: "220ms" }}>
+            {none ? (
+              <List apps={apps} list={[]} tab="open" sel="" listSeq={0} mark={mark} rowsRef={null} rowRef={() => {}} onPick={pick} onTab={() => {}} />
+            ) : (
+              <Queue
+                secs={secs}
+                fold={fold}
+                onFold={foldSec}
+                sel={sel}
+                listSeq={seq.list}
+                mark={mark}
+                undo={undo}
+                undoSeq={seq.undo}
+                onUndo={takeBack}
+                open={running.length}
+                closed={apps.length - running.length}
+                scrollRef={rowsEl}
+                rowRef={(id, el) => {
+                  if (el) rowEls.current.set(id, el);
+                  else rowEls.current.delete(id);
+                }}
+                onPick={pick}
+              />
+            )}
             <Sheet
               app={cur}
               at={cur ? list.findIndex((x) => x.id === cur.id) : -1}
@@ -235,21 +264,48 @@ export default function Applications() {
               onTerm={(v) => cur && change(cur.id, (x) => { x.term = v; x.short = v.split(",")[0]; })}
               onNote={(v) => cur && change(cur.id, (x) => { x.note = v; })}
               onClose={closeIt}
-            />
-            <List
-              apps={apps}
-              list={list}
-              tab={tab}
-              sel={sel}
-              listSeq={seq.list}
-              mark={mark}
-              rowsRef={rowsEl}
-              rowRef={(id, el) => {
-                if (el) rowEls.current.set(id, el);
-                else rowEls.current.delete(id);
-              }}
-              onPick={pick}
-              onTab={pickTab}
+              bar={
+                cur ? (
+                  <div className="of-bar">
+                    <button type="button" className="o-sq w-f" aria-label="Poprzednia aplikacja" disabled={idx <= 0} onClick={() => step(-1)}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m15 6-6 6 6 6" />
+                      </svg>
+                    </button>
+                    <button type="button" className="o-sq w-f" aria-label="Następna aplikacja" disabled={idx < 0 || idx >= list.length - 1} onClick={() => step(1)}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m9 6 6 6-6 6" />
+                      </svg>
+                    </button>
+                    <span className="pos w-mono" aria-live="polite">
+                      {here ? `${secShort(here.id)} · ${here.list.findIndex((a) => a.id === sel) + 1} z ${here.list.length}` : ""}
+                    </span>
+                    <span className="sp" />
+                    {/* The ways out beside the other buttons (the owner, 2026-12-03: "to też daj jakoś koło buttonów u góry") */}
+                    {cur.closed
+                      ? null
+                      : (groupOf(cur) === "offer" ? ([["Odrzucam ofertę", "declined"]] as const) : ([["Przyszła odmowa", "rejected"], ["Rezygnuję", "withdrawn"]] as const)).map(([n, how]) => (
+                          <button key={how} type="button" className="o-act q ap-x w-f" onClick={() => closeIt(how)}>
+                            {n}
+                          </button>
+                        ))}
+                    <a href={cur.offer.u} target="_blank" rel="noopener" className="o-act w-f" title={`Ogłoszenie w ${portalOf(cur.offer.u)}`}>
+                      <span>Ogłoszenie</span>
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M7 17 17 7 M8 7h9v9" />
+                      </svg>
+                    </a>
+                    <button type="button" className="w-b1 w-f o-go" onClick={go} title={cur.closed ? "Otwórz ją ponownie" : `Następny etap: ${STAGES[Math.min(2, cur.reach + 1)]}`}>
+                      <span className="p-go" style={{ animationName: seq.go % 2 ? "pGoA" : "pGoB" }}>
+                        {goTxt}
+                      </span>
+                      <svg className="ap-arr" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14 M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+                ) : null
+              }
             />
           </div>
         </div>

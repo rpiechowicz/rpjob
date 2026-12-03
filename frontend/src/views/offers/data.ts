@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
+
 import { getAccount, getLoosen, getOffers, update, visitNow } from "@/account";
+import { api } from "@/server";
 import { fmt, hourText, plural, whenText } from "@/ui/format";
 import { describe, searchLine } from "@/views/requirements/data";
 
@@ -53,8 +56,8 @@ export type Offer = {
   /** Tasks shown, and how many more the advert has */
   ta: string[];
   tx: number;
-  /** A guess at the pay of an advert that names none, from similar adverts: [amount, terms, where from, short amount, short terms] */
-  est: [string, string, string, string, string] | null;
+  /** A guess at the pay of an advert that names none, from similar adverts: [amount, terms, where from, short amount, short terms, per hour] */
+  est: [string, string, string, string, string, string] | null;
   /** The start of the advert's own description, as paragraphs, and whether the advert has more of it */
   de: string[];
   dx: number;
@@ -95,6 +98,13 @@ export function fetchLine(): string {
   const f = getAccount()?.fetch;
   if (!f || !f.nextAt) return "";
   return f.lastAt ? `Sprawdzone ${whenText(f.lastAt)}, następne o ${hourText(f.nextAt)}.` : `Następne sprawdzenie o ${hourText(f.nextAt)}.`;
+}
+
+/** The same, in two parts for the list's end: when the portals were last read, and when they will be next */
+export function fetchTimes(): { last: string; next: string } | null {
+  const f = getAccount()?.fetch;
+  if (!f || !f.nextAt) return null;
+  return { last: f.lastAt ? whenText(f.lastAt) : "", next: hourText(f.nextAt) };
 }
 
 /** A mail when a matching offer comes: the switch under the list */
@@ -217,4 +227,46 @@ export function listOf(tab: Tab, sort: Sort, back: boolean, m: Marks): Offer[] {
   if (sort === "pay") list.sort((a, b) => b.top - a.top || b.s - a.s);
   else if (sort === "new") list.sort((a, b) => a.d - b.d || b.s - a.s);
   return list;
+}
+
+/* The advert's whole description. The list carries only its start (`de`); the open offer asks the server for the rest, once per
+   offer, and keeps it for the visit. Until it is in, the start is what the sheet shows. */
+
+const about = new Map<number, string>();
+const asking = new Map<number, Promise<string>>();
+
+function loadAbout(id: number): Promise<string> {
+  const had = about.get(id);
+  if (had !== undefined) return Promise.resolve(had);
+  let p = asking.get(id);
+  if (!p) {
+    p = api
+      .get<{ text: string }>(`/offers/${id}/about`)
+      .then((r) => {
+        about.set(id, r.text);
+        return r.text;
+      })
+      .finally(() => asking.delete(id));
+    asking.set(id, p);
+  }
+  return p;
+}
+
+/** The whole description of an offer, once the server has sent it; undefined until then (or when it could not) */
+export function useAbout(id: number | undefined): string | undefined {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (id === undefined || about.has(id)) return;
+    let live = true;
+    loadAbout(id).then(
+      () => live && setTick((t) => t + 1),
+      () => {
+        // No answer: the sheet keeps the start it has, and links to the advert for the rest
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return id === undefined ? undefined : about.get(id);
 }

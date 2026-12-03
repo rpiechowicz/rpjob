@@ -69,7 +69,7 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
 .a-fold2.shut{grid-template-rows:0fr}
 .a-fold2 > div{overflow:hidden;min-height:0}
 .q-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid #2B2924;border-radius:10px}
-.q-seg button{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 11px;border:0;border-radius:7px;background:transparent;color:#8C877D;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.q-seg button{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 11px;border:0;border-radius:7px;background:transparent;color:#8C877D;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .q-seg button::after{content:"";position:absolute;inset:-7px 0}
 .q-seg button:focus-visible{outline-offset:1px}
 .q-seg button .k{font-size:12px;font-weight:400;color:#8C877D;transition:color .2s}
@@ -87,7 +87,7 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
 .o-sq:hover{border-color:#8C877D;background:#191815}
 .o-sq:active{transform:scale(.94)}
 .o-sq[disabled]{opacity:.35;cursor:default}
-.o-act{display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:46px;padding:0 14px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,color .2s,transform .15s}
+.o-act{display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:46px;padding:0 14px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,color .2s,transform .15s}
 .o-act:hover{border-color:#8C877D;background:#191815}
 .o-act:active{transform:scale(.97)}
 .o-act.q{border-color:transparent;color:#B5B0A6}
@@ -139,7 +139,7 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
 .logo-job{padding:0 6px 1px;border-radius:6px;background:#4460F0;color:#FFFFFF}
 .account{display:flex;align-items:center;gap:12px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
 .account[aria-current="page"] .w-av{border-color:#EFECE5}
-.account .w-acc-n{font-size:12.5px;line-height:1.4;color:#8C877D}
+.account .w-acc-n{font-size:13px;line-height:1.4;color:#8C877D}
 .account .w-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;border:1px solid #3A3731;border-radius:50%;font-size:13px;font-weight:600;color:#EFECE5}
 /* The app's views fit the window (the owner's note, 2026-11-11: "trzeba zrobić tak, aby widok główny nie scrollował się; oferty i CV może,
    ale strona już nie"). On a desktop the page itself never scrolls: header, title and foot stay put, and the two columns of the work area
@@ -153,7 +153,7 @@ a{color:#B5B0A6}a:hover{color:#EFECE5}
   .page.fit .a-hero{flex:none;padding-top:30px!important}
   .page.fit .a-h1{font-size:36px}
   /* The lede stays, as one quiet line, so the title does not sit alone against the header */
-  .page.fit .a-hero > p{max-width:none!important;margin-top:12px!important;font-size:14.5px!important;line-height:1.5!important;white-space:nowrap}
+  .page.fit .a-hero > p{max-width:none!important;margin-top:12px!important;font-size:15px!important;line-height:1.5!important;white-space:nowrap}
   .page.fit .a-hero > p > span,.page.fit .a-hero > p > span > span{display:inline!important}
   .page.fit .a-hero > p > span::after,.page.fit .a-hero > p > span > span::after{content:" "}
   .page.fit .a-work{flex:1 1 0;min-height:0;margin-top:26px!important;grid-template-rows:minmax(0,1fr);align-items:stretch}
@@ -202,7 +202,7 @@ html{scrollbar-color:#3A3731 transparent}
 /* The places: one capsule, half way down */
 .rail-nav{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid #2B2924;border-radius:16px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* The mark above it and the account below it stand alone, level with the title and with the foot */
-.rail a.rail-logo{position:absolute;top:0;left:50%;flex-direction:column;gap:3px;width:64px;height:62px;margin-left:-32px;font-size:23px;line-height:1.12;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
+.rail a.rail-logo{position:absolute;top:0;left:50%;flex-direction:column;gap:3px;width:64px;height:62px;margin-left:-32px;font-size:22px;line-height:1.12;font-weight:700;letter-spacing:-0.02em;color:#EFECE5}
 .rail a.rail-logo:hover{background:transparent}
 .rail a.rail-logo i{font-style:normal;padding:0 8px 2px;border-radius:8px;background:#4460F0;color:#FFFFFF;transition:background .15s}
 .rail a.rail-logo:hover i{background:#5A74FF}
@@ -221,7 +221,7 @@ html{scrollbar-color:#3A3731 transparent}
 .rail a[aria-current="page"]::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;width:3px;border-radius:0 2px 2px 0;background:#6F86FF;transform-origin:center;animation:railMark .4s cubic-bezier(.22,1,.36,1) .1s both}
 @keyframes railMark{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 /* The name of a place comes out beside its icon under the pointer, and for the keyboard */
-.rail-n{position:absolute;left:calc(100% + 14px);top:50%;padding:5px 10px;border:1px solid #2B2924;border-radius:8px;background:#1B1A17;color:#EFECE5;font-size:12.5px;line-height:1.4;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-6px,-50%);transition:opacity .15s,transform .2s cubic-bezier(.22,1,.36,1)}
+.rail-n{position:absolute;left:calc(100% + 14px);top:50%;padding:5px 10px;border:1px solid #2B2924;border-radius:8px;background:#1B1A17;color:#EFECE5;font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-6px,-50%);transition:opacity .15s,transform .2s cubic-bezier(.22,1,.36,1)}
 .rail a:hover .rail-n,.rail a:focus-visible .rail-n{opacity:1;transform:translate(0,-50%)}
 @media (min-width:941px){
   /* A window too narrow to leave the rail its margin gives it one */
@@ -348,7 +348,7 @@ html{scrollbar-color:#3A3731 transparent}
 @media (max-width:640px){
   .o-tabs{gap:14px;flex:1 1 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .o-tabs::-webkit-scrollbar{display:none}
-  .o-tabs button{flex:none;font-size:13.5px}
+  .o-tabs button{flex:none;font-size:14px}
   .o-tabs .ind{bottom:0}
   /* The edge fades where more tabs wait */
   .o-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
@@ -358,7 +358,7 @@ html{scrollbar-color:#3A3731 transparent}
    (the owner, 2026-12-01: "zrób to jednak mniejsze i daj mu background taki jak mamy wszędzie") */
 .o-head .o-bar{align-items:center;padding:2px 0 12px;border-bottom:1px solid #22201C}
 .o-head .o-tabs{flex:0 1 auto;gap:2px;padding:3px;border:1px solid #2B2924;border-radius:12px;background:rgba(21,20,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.o-head .o-tabs button{position:relative;z-index:1;height:30px;padding:0 11px 0 12px;border-radius:9px;font-size:13.5px}
+.o-head .o-tabs button{position:relative;z-index:1;height:30px;padding:0 11px 0 12px;border-radius:9px;font-size:14px}
 .o-head .o-tabs button .k{padding:0;font-size:12px}
 .o-head .o-tabs button[aria-pressed="true"] .k{background:transparent;color:#93A5FF}
 .o-head .o-tabs .ind{top:3px;bottom:auto;height:30px;border-radius:9px;background:rgba(239,236,229,.09);box-shadow:inset 0 0 0 1px rgba(239,236,229,.07)}
@@ -391,11 +391,11 @@ html{scrollbar-color:#3A3731 transparent}
   .s-n{display:block;font-size:11px;line-height:17px;color:#8C877D}
   .s-step.on .s-n{color:#93A5FF}
   .s-step.done .s-n{color:#7CCFA4}
-  .s-t{display:block;font-size:14.5px;line-height:1.35;font-weight:600;color:#8C877D;transition:color .3s,font-size .3s}
+  .s-t{display:block;font-size:15px;line-height:1.35;font-weight:600;color:#8C877D;transition:color .3s,font-size .3s}
   .s-step.done .s-t{color:#B5B0A6}
   .s-step.on .s-t{font-size:17px;letter-spacing:-0.01em;color:#FFFFFF}
   .s-x{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),opacity .3s}
-  .s-x > span{min-height:0;overflow:hidden;font-size:12.5px;line-height:1.5;color:#B5B0A6;text-wrap:pretty}
+  .s-x > span{min-height:0;overflow:hidden;font-size:13px;line-height:1.5;color:#B5B0A6;text-wrap:pretty}
   .s-step.on .s-x{grid-template-rows:1fr;opacity:1}
   .s-step.on .s-x > span{padding-top:4px}
   /* The page makes room for it, and its own steps go */
@@ -409,7 +409,6 @@ html{scrollbar-color:#3A3731 transparent}
 @media (prefers-reduced-motion:reduce){
   .s-rail.in,.s-step.on::after{animation:none}
   .s-step > .s-n::before,.s-x{transition:none}
-}
 }
 
 /* Outside the app the rail is bare: the mark in its corner and the account in its own. On a desktop there is then no header
@@ -480,4 +479,942 @@ html{scrollbar-color:#3A3731 transparent}
 @media (min-width:941px){
   .page.app .o-head .o-tabs{margin:0 -14px}
   .page.app .o-head .o-bar:has(> .o-tools) .o-tabs{margin-right:0}
+}
+
+/* ================================================================================================================
+   The app's frame of variant F (design/variants/oferty.html; the owner, 2026-12-03: "przenieś F do aplikacji", then "/aplikacje
+   też dopracuj do aktualnego designu, tak samo wymagania oraz cv"). On a desktop: the page grows to the right, Ghost Fibers
+   under everything, the left column on glass, the actions on top of the sheet instead of a foot under the page.
+   .f-queue (Oferty, Aplikacje): a narrow queue in sections on the left, the sheet takes the rest of the width.
+   On a phone every view keeps its one column and its foot.
+   ================================================================================================================ */
+.f-queue{--qw:432px}
+@media (min-width:941px) and (max-width:1360px){
+  .f-queue{--qw:396px}
+}
+@media (min-width:941px){
+  /* The page keeps its left edge where every view has it and grows to the right, so the sheet gets the room of variant F */
+  .page.app > main > .w-wrap{--fl:calc(max(0px,(100vw - 1264px) / 2) + var(--pl));--fr:max(32px,(100vw - 1264px) / 2 - 104px);max-width:none;margin:0;padding-left:var(--fl);padding-right:var(--fr)}
+  .page.app > main > .w-wrap > .a-hero{left:var(--fl);right:calc(var(--fr) + var(--sw) + 40px)}
+  .page.app.f-queue > main > .w-wrap > .a-hero{right:auto;width:var(--qw)}
+  .page.page.app.f-queue > main > .w-wrap > .a-work{grid-template-columns:var(--qw) minmax(0,1fr);column-gap:36px}
+  .page.app.fit.f-queue > main > .w-wrap > .a-work > .of-q{display:flex;flex-direction:column;overflow:hidden}
+  /* The queue on glass (the owner, of the fibres under the list: "lekkie opacity albo blur pod spodem... albo liquid style jak
+     navigation button na iOS"): the fibres behind are blurred and a little richer, a light edge on top, a soft shadow under */
+  .page.app.fit > main > .w-wrap > .a-work > :not(.a-sheet){margin-top:58px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(30,29,26,.62),rgba(16,15,13,.7));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(239,236,229,.06),0 24px 60px rgba(0,0,0,.4)}
+  .page.app.fit.f-queue > main > .w-wrap > .a-work > .of-q{padding-bottom:0}
+  .page.app.fit .of-q .of-sh{background:rgba(24,23,20,.72)}
+  /* The actions are on the sheet: the page has no foot */
+  .page.app.f-queue .a-foot{display:none}
+  .page.app.fit.f-queue .of-sheet .a-sin{padding:22px 30px 30px}
+  /* With no foot under it, the work area keeps the same air at the bottom as at the top */
+  .page.app.fit > main > .w-wrap{padding-bottom:16px}
+}
+
+/* The frame under every view (ui/Frame.tsx): Ghost Fibers over the whole window and the glass panes under the work area's
+   columns, drawn once for the whole app. The app's page lets them through (the body keeps its ground) and puts its content
+   over them; on a desktop the dots of the first steps give way to the fibres */
+.frame{position:fixed;inset:0;z-index:0;pointer-events:none}
+.frame .app-fibers{position:absolute;inset:0;animation:appFibers 1.2s ease .25s both;transition:opacity .45s ease}
+.frame .app-fibers.out{opacity:0}
+.page.app{background:transparent}
+.page.app > main{position:relative;z-index:1}
+@keyframes appFibers{from{opacity:0}to{opacity:1}}
+@media (min-width:941px){
+  .page.app .w-dots{display:none}
+}
+@media (max-width:940px){
+  .frame .app-fibers{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .frame .app-fibers{animation:none}
+}
+
+/* The sections scroll inside the queue; their heads stay on top, frosted like the rail */
+.f-queue .of-scroll{position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin:0 -14px;padding:0 14px 24px;scrollbar-width:thin;scrollbar-color:#3A3731 transparent}
+.f-queue .of-scroll > .o-mark{left:0;right:0}
+.f-queue .of-rows{list-style:none;margin:0;padding:0}
+.f-queue .of-sec + .of-sec{margin-top:6px}
+.f-queue .of-sh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;height:40px;margin:0 -14px;padding:0 14px;background:rgba(16,15,13,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.f-queue .of-sht{display:flex;align-items:center;gap:9px;flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.f-queue .of-sh .d{flex:none;width:6px;height:6px;border-radius:50%}
+.f-queue .of-sh .tx{min-width:0;overflow:hidden;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#B5B0A6;white-space:nowrap;text-overflow:ellipsis;transition:color .15s}
+.f-queue .of-sht:hover .tx{color:#FFFFFF}
+.f-queue .of-sh .k{font-size:12px;color:#8C877D}
+.f-queue .of-sh .ln{flex:1 1 auto;height:1px;background:#2B2924}
+.f-queue .of-sh .ac{flex:none;padding:0 4px;border:0;border-radius:6px;background:transparent;color:#93A5FF;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:color .15s}
+.f-queue .of-sh .ac:hover{color:#C9D1FF}
+.f-queue .of-sh .cv{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:#8C877D;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),color .15s}
+.f-queue .of-sh .cv:hover{color:#EFECE5}
+.f-queue .of-sh.fold .cv{transform:rotate(-90deg)}
+.f-queue .of-sb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),opacity .3s}
+.f-queue .of-sb > div{min-height:0;overflow:hidden;margin:0 -14px;padding:0 14px}
+.f-queue .of-sb.fold{grid-template-rows:0fr;opacity:0}
+.f-queue .of-none{margin:0 0 4px;padding:10px 0 12px;border-top:1px solid #22201C;font-size:13px;line-height:1.5;color:#8C877D}
+
+/* A compact row: one line of title, the company (or the application's stage) under it, the pay at the side */
+.page.f-queue .o-row.cp{grid-template-columns:42px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding-top:12px;padding-bottom:11px;scroll-margin-top:46px}
+.page.app.fit.f-queue .o-row.cp{padding-top:12px;padding-bottom:11px}
+.page.f-queue .o-row.cp .sc{min-width:40px;height:28px;padding:0 6px;border-radius:7px;font-size:15px}
+.page.f-queue .o-row.cp .tt{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;line-height:1.32}
+.page.f-queue .o-row.cp .me{margin-top:2px;overflow:hidden;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+.page.f-queue .o-row.cp .me .st{color:#D8D4CB}
+.page.f-queue .o-row.cp .me .st.x{color:#8C877D}
+.page.f-queue .o-row.cp .pr{grid-column:auto;flex-direction:column;align-items:flex-end;gap:1px;min-width:0;max-width:none;margin-top:0;padding-top:1px;text-align:right}
+.page.f-queue .o-row.cp .am{font-size:14px}
+.page.f-queue .o-row.cp .un{font-size:11px}
+/* An application sent: the colour of paper, as the button that sends you to the advert */
+.page.f-queue .o-row .sc .bd.snt{background:#E9E4D8;color:#15140F}
+
+/* How much of the list was looked at; a rejection to take back; the thanks after "CV wysłane" */
+.f-queue .of-qfoot{position:relative;display:flex;flex:none;align-items:center;gap:14px;height:56px;font-size:13px;color:#8C877D}
+.f-queue .of-qfoot::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:#2B2924}
+.f-queue .of-qfoot .pg{display:flex;flex:1 1 auto;flex-direction:column;gap:6px;min-width:0}
+.f-queue .of-qfoot .pg b{font-weight:600;color:#EFECE5}
+.f-queue .of-qfoot .bar{display:block;height:2px;overflow:hidden;border-radius:1px;background:#2B2924}
+.f-queue .of-qfoot .bar i{display:block;height:100%;background:#B5B0A6;transform-origin:left;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.f-queue .of-qfoot .keys{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.f-queue .of-qfoot .keys span{margin-left:2px}
+.f-queue .of-qfoot .ud{display:flex;flex:1 1 auto;align-items:center;gap:12px;min-width:0;animation:wPop .3s cubic-bezier(.22,1,.36,1) both}
+.f-queue .of-qfoot .ud .t{display:flex;flex:1 1 auto;flex-direction:column;gap:1px;min-width:0}
+.f-queue .of-qfoot .ud .t .w-mono{font-size:12px;color:#E0A070}
+.f-queue .of-qfoot .ud.ok .t .w-mono{color:#7CCFA4}
+.f-queue .of-qfoot .ud .t b{overflow:hidden;font-size:14px;font-weight:600;color:#EFECE5;white-space:nowrap;text-overflow:ellipsis}
+.f-queue .of-qfoot .ud .o-fuse{margin-top:5px}
+.f-queue .of-qfoot .ud .o-act{height:36px;padding:0 10px 0 12px;font-size:14px}
+.f-queue .of-qfoot .ud .a-lnk{flex:none;color:#93A5FF;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* The sheet's bar: the way to the neighbours, then what to do with the offer, each with its key */
+.f-queue .of-bar{display:flex;flex:none;align-items:center;gap:8px;box-sizing:border-box;min-height:62px;padding:12px 14px;border-bottom:1px solid #22201C}
+.f-queue .of-bar .o-sq{width:38px;height:38px;border-radius:9px}
+.f-queue .of-bar .pos{padding-left:6px;font-size:12px;color:#8C877D;white-space:nowrap}
+.f-queue .of-bar .sp{flex:1 1 auto}
+.f-queue .of-bar .o-act{height:38px;padding:0 10px 0 12px;border-radius:9px;font-size:14px}
+.f-queue .of-bar .o-act kbd{margin-left:2px}
+.f-queue .of-bar .o-act.q kbd{border-color:#2B2924}
+.f-queue .of-bar .o-go{display:inline-flex;flex:none;align-items:center;gap:10px;box-sizing:border-box;height:38px;padding:0 12px 0 14px;border-radius:9px;background:#F1EEE6;color:#15140F;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+@media (max-width:1360px){
+  .f-queue .of-bar kbd{display:none}
+}
+
+@media (max-width:940px){
+  .f-queue .of-scroll{overflow:visible;margin:0;padding:0 0 12px}
+  .f-queue .of-sh{margin:0 -20px;padding:0 20px}
+  .f-queue .of-qfoot,.f-queue .of-bar{display:none}
+}
+@media (max-width:640px){
+  .f-queue .of-sh .tx .lg{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .f-queue .of-sb,.f-queue .of-sh .cv{transition:none}
+}
+
+/* Wymagania and CV in the frame of F: their actions go up onto the sheet, as a bar like the offers' one, instead of a foot under
+   the page. The sheet is a little wider, so the bar's buttons have their room */
+@media (min-width:941px){
+  .page.app.fit > main{--fr:max(32px,(100vw - 1264px) / 2 - 104px)}
+  .page.app.fit > main,.page.app.fit > main > .w-wrap{--sw:540px}
+  .page.app.fit > main > .a-foot.q-afoot,.page.app.fit > main > .a-foot.c-afoot{position:absolute;z-index:7;top:16px;bottom:auto;right:var(--fr);width:var(--sw);margin:0!important;border:0;background:transparent;animation:none!important}
+  .page.app.fit > main > .a-foot:is(.q-afoot,.c-afoot) .f-wrap{box-sizing:border-box;max-width:none;min-height:62px;margin:0;padding:10px 14px 10px 18px!important;flex-wrap:nowrap!important;gap:12px!important;border-bottom:1px solid #22201C}
+  .page.app.fit > main > .a-foot:is(.q-afoot,.c-afoot) .f-wrap::before{content:none}
+  .page.app.fit > main > .a-foot:is(.q-afoot,.c-afoot) :is(.o-act,.o-sq,.o-go,.w-b1){height:38px!important;border-radius:9px}
+  .page.app.fit:has(> main > .a-foot:is(.q-afoot,.c-afoot)) > main > .w-wrap > .a-work > .a-sheet{padding-top:72px}
+}
+@media (min-width:941px) and (max-width:1280px){
+  .page.app.fit > main,.page.app.fit > main > .w-wrap{--sw:440px}
+}
+/* A narrower bar keeps its buttons and leaves the words of the change out: the sheet marks what changed anyway */
+@media (min-width:941px) and (max-width:1360px){
+  .page.app.fit > main > .a-foot.q-afoot .q-stl .b > span:first-child,.page.app.fit > main > .a-foot.c-afoot .c-stl .n > span:first-child{display:none!important}
+}
+
+/* A small icon button beside a title (Aplikacje: the export, the way to more offers), the size of the offers' ones */
+.t-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border:1px solid #33312B;border-radius:9px;background:#151412;color:#93A5FF;text-decoration:none;pointer-events:auto;transition:border-color .15s,background .15s,color .15s}
+.t-ib:hover{border-color:#57534A;background:#1F1E1A;color:#C9D1FF}
+.page.app .o-tools2:has(> .t-ib){display:flex;align-items:center;gap:6px;margin-left:auto}
+/* A sheet in the frame of F: two columns once it is wide enough for both */
+.f-queue .a-sheet .a-sin{container-type:inline-size}
+@container (min-width:700px){
+  .f-queue .of-wide{display:grid;grid-template-columns:minmax(0,1fr) 236px;column-gap:44px}
+}
+.v-apps .of-note{margin:14px 0 0;padding-top:12px;border-top:1px solid #22201C;font-size:12px;line-height:1.5;color:#8C877D}
+.v-apps .of-qfoot .pg b{font-weight:600;color:#EFECE5}
+@media (min-width:941px){
+  .page.app.fit.v-apps .a-sheet .a-sin{padding:20px 30px 28px}
+}
+/* On glass the open row's highlight is a light veil, not a darker plate: the glass is the plate's own colour */
+.f-queue .of-scroll > .o-mark{background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.f-queue .of-bar a.o-act{text-decoration:none}
+/* A page that fits the window cannot be scrolled at all, not even by a focus: the layers drawn taller than the window (the dots)
+   would otherwise let it slide up when a control near the bottom takes the focus */
+@media (min-width:941px){
+  .page.fit{overflow:clip}
+}
+
+/* ================================================================================================================
+   What the lists with a sheet share (Oferty, Aplikacje: .f-queue): the open item as a document and its swap, the score, the
+   section heads, the rows springing in (Animated List) with one highlight gliding under the open one, a row folding away,
+   the fuse, the dialog, and the one-column pattern of a phone. One definition, so the views look and move alike.
+   ================================================================================================================ */
+:where(.f-queue){
+  /* The offer, open: the advert as a sheet, with what you have marked in it, the way Analiza marks the CV */
+  /* Another offer: the page of the old one fades down, the new one comes up */
+  .o-doc{overflow-wrap:anywhere;transition:opacity .15s ease-in,transform .15s ease-in,filter .15s ease-in;animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+  .o-doc.out{opacity:0;transform:translateY(-4px);filter:blur(2px)}
+  .o-title{margin:0;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:#EFECE5;text-wrap:balance}
+  /* The score: a number only. Cobalt, because it is about you; the same tag marks the open offer's row in the list */
+  .o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 9px;border-radius:8px;background:#4460F0;color:#FFFFFF;font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
+  .o-amt{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#EFECE5;white-space:nowrap}
+  .o-amt.s{font-size:15px;font-weight:600;letter-spacing:0}
+  .o-sec{display:flex;align-items:center;gap:10px;margin-top:24px}
+  .o-sec .tx{font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+  .o-sec .ln{flex:1 1 auto;height:1px;background:#2B2924}
+  .o-sec .mt{font-size:12px;color:#B5B0A6;white-space:nowrap}
+  .o-fact{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline;column-gap:12px;padding:6px 0}
+  .o-fact dt{display:flex;align-items:center;gap:10px;font-size:13px;color:#8C877D}
+  .o-fact dt svg{flex:none;transform:translateY(1px)}
+  .o-fact dd{margin:0;font-size:14px;line-height:1.45;font-weight:600}
+  .o-sub{margin:14px 0 0;font-size:13px;line-height:1.4;font-weight:600;color:#8C877D}
+  .o-toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  /* A technology: plain when you have it, tinted when it is one you search for, underlined in orange when the CV does not have it */
+  .tk{display:inline-block;padding:1px 7px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:13px;line-height:1.6;font-weight:600;white-space:nowrap}
+  .tk.p{background:rgba(68,96,240,.26);color:#D2D9FF}
+  .tk.m{padding:1px 1px;border-radius:0;background-color:transparent;color:#F0A35E;background-image:linear-gradient(90deg,#F0A35E 55%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+  .tk.o{background:transparent;color:#8C877D;padding:1px 1px}
+  .o-ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.55;color:#B5B0A6}
+  .o-ul li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+  .o-ul li::before{content:"";width:4px;height:4px;margin-top:8px;border-radius:50%;background:#57534A}
+  .o-ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:#B5B0A6}
+  .o-ol li{display:grid;grid-template-columns:28px minmax(0,1fr)}
+  .o-more{margin:6px 0 0 14px;font-size:12px;color:#8C877D}
+  .o-why{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin-top:22px;padding:0;border:0;border-top:1px solid #2B2924;background:transparent;color:#B5B0A6;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;transition:color .15s}
+  .o-why:hover{color:#EFECE5}
+  .o-why svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+  .o-why[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .o-part{display:grid;grid-template-columns:112px minmax(0,1fr) 78px;align-items:baseline;column-gap:10px;padding:7px 0 8px}
+  .o-part .bar{grid-column:1 / -1;display:block;height:2px;margin-top:7px;border-radius:1px;background:#22201C;overflow:hidden}
+  .o-part .bar i{display:block;height:100%;border-radius:1px;background:#4460F0;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+  /* The list (Animated List, React Bits): rows spring in one after another, and one highlight glides to the row you open */
+  .o-rows{position:relative;list-style:none;margin:0;padding:0}
+  .o-mark{position:absolute;left:-14px;right:-14px;top:0;border-radius:10px;background:#1B1A17;pointer-events:none;transition:transform .45s cubic-bezier(.25,1.08,.35,1),height .35s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .o-li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .o-li > div{min-height:0}
+  .o-li.bye{grid-template-rows:0fr;opacity:0}
+  .o-li.bye > div{overflow:hidden}
+  &.snap .o-li,&.snap .o-mark{transition:none}
+  .o-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:14px;align-items:start;box-sizing:border-box;width:100%;padding:16px 0 15px;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;animation-duration:.55s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);animation-fill-mode:both}
+  .o-row .sc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:32px;padding:0 8px;border:1px solid #2B2924;border-radius:8px;color:var(--c);font-size:17px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
+  .o-row.now .sc{background:#4460F0;border-color:#4460F0;color:#FFFFFF}
+  .o-row .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35;font-weight:600;color:#EFECE5;transition:color .15s}
+  .o-row.seen .tt{color:#B5B0A6}
+  .o-row.now .tt,.o-row:hover .tt{color:#FFFFFF}
+  .o-row.now .tt{color:#EFECE5}
+  .o-row .me{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8C877D}
+  .o-row .me b{font-weight:500;color:#B5B0A6}
+  .o-row .ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;height:23px;margin-top:9px;overflow:hidden}
+  .o-row .ch .mo{font-size:12px;color:#8C877D}
+  .o-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:112px;padding-top:1px;text-align:right}
+  .o-row .am{font-size:15px;line-height:1.35;font-weight:600;color:#EFECE5;white-space:nowrap}
+  .o-row .un{font-size:12px;line-height:1.45;color:#8C877D;white-space:nowrap}
+  &.nomark .o-row.now::before{content:"";position:absolute;inset:6px -14px 5px;border-radius:10px;background:#1B1A17;z-index:-1}
+
+  /* The foot belongs to the open offer: which one it is, the way to its neighbours, and what to do with it */
+  .o-cur{display:grid;min-width:0}
+  .o-cur > *{grid-area:1 / 1;min-width:0;transition:opacity .35s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear .35s}
+  .o-cur .u{opacity:0;visibility:hidden;transform:translateY(6px)}
+  &.has-undo .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  &.has-undo .o-cur .u{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
+  /* Back from the advert: a dialog asks whether the CV went out. It is a sheet, like every document here, over the dimmed page;
+     "Tak" starts the application's sheet, and the foot says so for a few seconds */
+  .o-modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+  &.has-ask .o-modal{opacity:1;visibility:visible;transition-delay:0s,0s}
+  .o-modal-bg{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(8,8,7,.76);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:default}
+  .o-ask{position:relative;box-sizing:border-box;width:100%;max-width:452px;padding:19px 26px 26px;border:1px solid #57534A;border-radius:4px;background:#171613;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);transform:translateY(16px) scale(.975);transition:transform .5s cubic-bezier(.3,1.25,.45,1)}
+  &.has-ask .o-ask{transform:none}
+  .o-ask .a-fold{border-color:#57534A}
+  .o-ask .a-fold::after{background:#57534A}
+  .o-mb{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:46px;padding:0 20px;border:1px solid #3A3731;border-radius:10px;background:transparent;color:#EFECE5;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+  .o-mb:hover{border-color:#8C877D;background:#1F1E1A}
+  .o-mb:active{transform:scale(.98)}
+  .o-mb.p{flex:1 1 auto;border-color:#F1EEE6;background:#F1EEE6;color:#15140F}
+  .o-mb.p:hover{border-color:#FFFFFF;background:#FFFFFF}
+  .o-cur .k{opacity:0;visibility:hidden;transform:translateY(6px)}
+  &.has-thanks .o-cur .n{opacity:0;visibility:hidden;transform:translateY(-6px)}
+  &.has-thanks .o-cur .k{opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,0s}
+  &.has-thanks .o-cur{flex:1 1 auto}
+  /* Fuse: the time left to take a rejection back */
+  .o-fuse{display:block;height:2px;margin-top:4px;border-radius:1px;background:#C98A52;transform-origin:left;animation-duration:6.2s;animation-timing-function:linear;animation-fill-mode:both}
+  .o-bm{transition:fill .2s}
+  .o-back{display:none!important}
+
+  @media (max-width:940px){
+    /* One column. The list is the screen; an offer you open takes its place, and the foot leads back */
+    .a-sheet{display:none;position:relative;top:0}
+    .a-sin{max-height:none;overflow:visible}
+    .a-foot{display:none}
+    &.is-open .a-sheet{display:block;animation:oPush .45s cubic-bezier(.22,1,.36,1) both}
+    &.is-open .a-foot{display:block;animation:oUp .45s cubic-bezier(.22,1,.36,1) both}
+    &.is-open .o-list,&.is-open .o-top{display:none!important}
+    &.is-open .a-work{margin-top:24px!important}
+    .o-back{display:inline-flex!important}
+    .o-nav .o-step{display:none}
+    &.fresh .o-mark{display:none}
+    &.fresh .o-row.now .sc{background:transparent;border-color:#2B2924;color:var(--c)}
+  }
+  @media (max-width:640px){
+    .a-h1{flex-direction:column;align-items:center;gap:.22em}
+    .a-hero{padding-top:36px!important}
+    .a-lede{margin-top:16px!important;font-size:15px!important}
+    .a-work{margin-top:28px!important}
+    .a-foot{margin-top:40px!important}
+    .a-sin{padding:17px 18px 22px}
+    .o-fact{grid-template-columns:118px minmax(0,1fr)}
+    .o-row{grid-template-columns:50px minmax(0,1fr);column-gap:12px;padding:15px 0 14px}
+    .o-row .pr{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin-top:9px;padding-top:0;text-align:left}
+    .o-mark{left:-10px;right:-10px}
+    .f-wrap{flex-wrap:nowrap!important;gap:10px!important;padding-top:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+    .o-cur{display:none}
+    /* On a phone the dialog rises from the bottom edge, as wide as the screen */
+    .o-modal{align-items:flex-end;padding:0}
+    .o-ask{max-width:none;padding:19px 20px max(20px,env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:10px 10px 0 0;clip-path:none;transform:translateY(100%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+    .o-ask .a-fold{display:none}
+    .o-mb{flex:1 1 auto}
+    /* The thanks take the whole foot for their few seconds */
+    &.has-thanks .o-cur{display:grid;margin-left:0!important}
+    &.has-thanks .o-nav{flex:1 1 auto!important}
+    &.has-thanks .o-acts,&.has-thanks .o-back{display:none!important}
+    .o-nav{flex:none!important}
+    .o-acts{flex:1 1 auto;flex-wrap:nowrap!important;gap:10px!important}
+    .o-act,.o-act.q{flex:none;width:46px;padding:0;border-color:#3A3731;color:#EFECE5}
+    .o-act .tx,.o-go .lg{display:none}
+    .o-go{flex:1 1 auto;justify-content:space-between;gap:12px!important}
+  }
+  @media (max-width:400px){
+    .q-seg button{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .o-row,.o-doc,.o-pill,.o-fuse,&.is-open .a-sheet,&.is-open .a-foot,.o-act[aria-pressed="true"] .o-bm{animation:none}
+    .o-mark,.o-li,.o-doc,.a-fold2,.o-part .bar i,.o-cur > *{transition:none}
+  }
+}
+@keyframes oDocA{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oDocB{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oInA{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes oInB{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes oFuseA{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes oFuseB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes oBm{from{transform:scale(.6)}to{transform:none}}
+@keyframes oPush{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes oUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+/* The sheet and the rows, easier to read (the owner, 2026-12-01): section names with a cobalt tick, one badge on a score */
+.f-queue .o-sec .tx{display:inline-flex;align-items:center;gap:8px;color:#B5B0A6}
+.f-queue .o-sec .tx::before{content:"";width:6px;height:6px;border-radius:2px;background:#4460F0}
+.f-queue .o-sec .mt.good{color:#7CCFA4}
+.f-queue .o-sec .mt.you{color:#93A5FF}
+.f-queue .o-sub{color:#B5B0A6}
+.f-queue .o-row .pr{min-width:0;max-width:150px}
+.f-queue .o-title{font-size:22px;line-height:1.25}
+.f-queue .o-row{transition:transform .12s ease-out}
+.f-queue .o-row:active{transform:scale(.993)}
+.f-queue .o-row .sc{transition:background-color .25s,border-color .25s,color .25s}
+.f-queue .o-row{align-items:center}
+.f-queue .o-row .pr{align-self:center}
+.f-queue .o-row .sc{position:relative}
+.f-queue .o-row .sc .bd{position:absolute;right:-7px;top:-7px;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #100F0D;border-radius:50%;color:#FFFFFF}
+.f-queue .o-row .sc .bd svg{width:9px;height:9px;stroke-width:3.6}
+.f-queue .o-row .sc.snt .bd{background:#6F86FF}
+.f-queue .o-row .sc.sav .bd{background:#9B7BFF}
+.f-queue .o-row .sc.snt{border-color:rgba(111,134,255,.55)}
+.f-queue .o-row .sc.sav{border-color:rgba(155,123,255,.5)}
+.f-queue .o-row .am.est{font-weight:500;color:#B5B0A6;text-decoration:underline dotted #57534A;text-underline-offset:4px}
+.f-queue .o-row .un .eq{display:inline-block;padding:0 5px;border:1px solid #3A3731;border-radius:4px;color:#B5B0A6;line-height:1.35}
+.f-queue .o-row .sc.new .bd{background:#3FA877}
+.f-queue .o-row .sc.new{border-color:rgba(124,207,164,.5)}
+.f-queue .o-row .sc.gone .bd{background:#57534A}
+.f-queue .o-row .sc.gone{border-color:#3A3731;color:#8C877D}
+.f-queue .o-row .sc .bd{animation:wBadge .35s cubic-bezier(.34,1.56,.64,1) both}
+.f-queue .o-row .sc .bd.lo{top:auto;bottom:-7px}
+.f-queue .o-row .sc .bd.snt{background:#6F86FF}
+.f-queue .o-row .sc .bd.new{background:#3FA877}
+.f-queue .o-row .sc .bd.seen{background:#3A3731;color:#B5B0A6}
+.f-queue .o-row .sc .bd.sav{background:#9B7BFF}
+.f-queue .o-row .sc .bd.exp{background:#E08A3C}
+.f-queue .o-row .sc .bd.gone{background:#57534A}
+.f-queue .o-row .sc{min-width:50px}
+.f-queue .o-sec.snt .tx::before{background:#E9E4D8}
+@keyframes wBadge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.page.f-queue .o-row .sc.snt{border-color:rgba(233,228,216,.4)}
+
+/* ================================================================================================================
+   Liquid glass, the material of every container (the owner, 2026-12-03, of React Bits' Fluid Glass: "podoba mi się ten styl
+   liquid glass... chcę aby containery były z tego zbudowane"). Fluid Glass itself is a 3D lens drawn by three.js over a scene;
+   the same look is built here for boxes of the page: a dark tint with a sheen, what is behind blurred and a little richer,
+   a rim of light (brighter at the top left, a faint cold-to-violet fringe on the far side, as a lens splits light), near the
+   edge the background bent and brightened (the SVG filter #lg-bend in index.html), and a soft shadow under it.
+   ================================================================================================================ */
+:root{
+  /* Between the two tries (the owner, 2026-12-03: first "zbyt jasne, przyciemnij", then "teraz nie ma blur ani opacity, daj
+     ciut bardziej widoczne"): a dark tint thin enough for the fibres to show through as blurred colour, the backdrop only a
+     little dimmed, a clear rim of light and a lit top edge, and the bend at the edges bright enough to read as a lens */
+  --lg-tint:rgba(18,17,16,.5);
+  --lg-sheen:linear-gradient(transparent,transparent);
+  --lg-blur:blur(30px) saturate(150%);
+  --lg-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  --lg-rim:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 20%,rgba(255,255,255,.015) 48%,rgba(150,200,255,.04) 74%,rgba(200,170,255,.08) 90%,rgba(255,255,255,.12));
+}
+.rail-nav,
+.page:is(.app,.pre) .a-sheet,
+.page:is(.app,.pre) .o-wantp,
+.page:is(.app,.pre) .o-sortm,
+.page:is(.app,.pre) .o-ask{isolation:isolate;border-color:transparent!important;background:var(--lg-sheen),var(--lg-tint)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shadow)!important}
+.rail-nav::before,
+.page:is(.app,.pre) .a-sheet::before,
+.page:is(.app,.pre) .o-wantp::before,
+.page:is(.app,.pre) .o-sortm::before,
+.page:is(.app,.pre) .o-ask::before{content:"";position:absolute;inset:0;z-index:3;box-sizing:border-box;border-radius:inherit;padding:1px;background:var(--lg-rim);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rail-nav::after,
+.page:is(.app,.pre) .a-sheet::after,
+.page:is(.app,.pre) .o-wantp::after,
+.page:is(.app,.pre) .o-ask::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(2px) brightness(1.22) saturate(1.6);backdrop-filter:blur(2px) brightness(1.22) saturate(1.6);-webkit-backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);-webkit-mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000);mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000)}
+/* Glass is one rounded pane: the sheets lose their folded corner (and the cut that made room for it); the floating ones sit
+   a little denser over the page, as they float over glass already */
+.page:is(.app,.pre) .a-sheet{border-radius:16px;clip-path:none}
+.page:is(.app,.pre) :is(.a-sheet,.o-ask) > .a-fold{display:none}
+.page:is(.app,.pre) .o-ask{clip-path:none;border-radius:16px}
+.page:is(.app,.pre) :is(.o-wantp,.o-sortm,.o-ask){--lg-tint:rgba(14,13,12,.8)}
+.rail-nav{position:relative;border-radius:18px}
+@media (min-width:941px){
+  .page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet){position:relative;isolation:isolate;background:var(--lg-sheen),var(--lg-tint)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shadow)!important}
+  .page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet)::before{content:"";position:absolute;inset:0;z-index:3;box-sizing:border-box;border-radius:inherit;padding:1px;background:var(--lg-rim);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet)::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);-webkit-mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000);mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000)}
+  .page:is(.app,.pre).fit > main > .w-wrap > .a-work > .a-sheet{border-radius:18px}
+  /* Inside the glass the sticky heads are a thinner pane of the same, not a dark band */
+  .page:is(.app,.pre).fit .of-q .of-sh{background:rgba(255,255,255,.025);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+}
+/* A phone: the foot is a strip of the same glass along the bottom edge */
+@media (max-width:940px){
+  .page.app .a-foot{background:var(--lg-sheen),rgba(10,9,8,.82)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-top-color:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+}
+/* Controls on glass: a lighter pane with a highlight on top, instead of a dark box */
+.page.app :is(.o-act:not(.q,.main),.o-sq,.t-ib,.o-wantb,.of-field){background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.page.app :is(.o-act:not(.q,.main),.o-sq,.t-ib,.o-wantb):hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
+.page.app .of-field:focus-within{background:rgba(255,255,255,.065)!important;border-color:rgba(255,255,255,.2)!important}
+.page.app .o-act[aria-pressed="true"]{border-color:rgba(155,123,255,.55)!important}
+
+/* The frame's panes (ui/Frame.tsx): the glass of the work area's two columns, one material for every view. They glide and
+   grow or shrink from one view's columns to the next one's (the owner: "ma się rozszerzać/zmniejszać - nie przeskakiwać"),
+   come in with the work area the first time, and follow the window's edge at once while it is dragged */
+.frame{--lg-ease:cubic-bezier(.22,1,.36,1)}
+.frame .pane{position:absolute;left:0;top:0;box-sizing:border-box;isolation:isolate;background:var(--lg-sheen),var(--lg-tint);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shadow);transition:transform .5s var(--lg-ease),width .5s var(--lg-ease),height .5s var(--lg-ease),border-radius .5s var(--lg-ease),opacity .3s ease;animation:paneIn .5s var(--lg-ease) .16s both}
+
+.frame .pane.gone{opacity:0}
+.frame.now .pane{transition:opacity .3s ease}
+.frame .pane::before{content:"";position:absolute;inset:0;z-index:3;box-sizing:border-box;border-radius:inherit;padding:1px;background:var(--lg-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.frame .pane::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);backdrop-filter:url(#lg-bend) blur(2px) brightness(1.22) saturate(1.6);-webkit-mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000);mask:linear-gradient(90deg,#000,transparent 22px,transparent calc(100% - 22px),#000),linear-gradient(#000,transparent 22px,transparent calc(100% - 22px),#000)}
+@keyframes paneIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+/* With the panes under them, the columns themselves are bare: their glass is the frame's */
+@media (min-width:941px) and (min-height:680px){
+  html.plated .page:is(.app,.pre).fit > main > .w-wrap > .a-work > *{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+  html.plated .page:is(.app,.pre).fit > main > .w-wrap > .a-work > *::before,html.plated .page:is(.app,.pre).fit > main > .w-wrap > .a-work > *::after{content:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .frame .pane{transition:opacity .2s ease;animation:none}
+}
+/* Less transparency asked for by the system (liquidglassdesign.com, after Apple's own: honour Reduce Transparency): the glass
+   turns to a solid pane of the same tone, and the controls on it to plain boxes */
+@media (prefers-reduced-transparency:reduce){
+  :root{--lg-tint:#1A1917;--lg-blur:none}
+  .rail-nav,.page:is(.app,.pre) .a-sheet,.page:is(.app,.pre) .o-wantp,.page:is(.app,.pre) .o-sortm,.page:is(.app,.pre) .o-ask,.frame .pane,.page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet){--lg-tint:#1A1917!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .rail-nav::after,.page:is(.app,.pre) .a-sheet::after,.page:is(.app,.pre) .o-wantp::after,.page:is(.app,.pre) .o-ask::after,.frame .pane::after,.page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet)::after{content:none}
+  .frame .app-fibers{opacity:.5}
+}
+/* On glass the bar over a sheet is parted from it by a line of light, the same in every view */
+.page.app :is(.of-bar,.k-bar),.page.app.fit > main > .a-foot:is(.q-afoot,.c-afoot) .f-wrap{border-bottom-color:rgba(255,255,255,.07)!important}
+/* An application's sheet on a desktop starts as an offer's one does: the bar, then the title at the same height (the line that
+   said where it is in the list is the bar's now) */
+@media (min-width:941px){
+  .page.app .a-sheet:has(> .of-bar) .ap-kick{display:none!important}
+  .page.app.fit.v-apps .a-sheet:has(> .of-bar) > .a-sin{padding-top:22px}
+  .page.app.v-apps .a-sheet:has(> .of-bar) > .a-sin > .o-doc > :first-child{margin-top:0!important}
+}
+/* The menu, of the same dark glass: the place you are in is a lighter pane with a highlight on top, the others light up
+   softly under the pointer; the name beside an icon and the account's circle are glass too */
+@media (min-width:941px){
+  .rail-nav{gap:6px;padding:7px}
+  .rail-nav a{border-radius:11px;color:#8C877D}
+  .rail-nav a:hover{background:rgba(255,255,255,.055);color:#EFECE5}
+  .rail-nav a[aria-current="page"]{background:rgba(255,255,255,.09);color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
+  .rail-nav a[aria-current="page"]::before{left:-8px;box-shadow:0 0 10px rgba(111,134,255,.7)}
+  .rail-n{border-color:rgba(255,255,255,.1);background:rgba(14,13,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.5)}
+  .rail-acc .w-av{border-color:rgba(255,255,255,.14);background:rgba(12,11,10,.46);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .rail-acc:hover .w-av{border-color:rgba(255,255,255,.3);background:rgba(24,23,21,.8)}
+  @keyframes railSlide{from{transform:translateY(calc(var(--from) * 46px))}to{transform:none}}
+}
+
+/* The lens (variant B of design/variants/glass.html, the owner: "B soczewka pasuje mi, tylko border zrób mniej widoczny,
+   smooth"). The frame's panes bend what is behind them along their own shape (the map is drawn in ui/Frame.tsx); the rim is
+   a soft glow inside the edge instead of a bright line. The older bend from noise is gone everywhere */
+.rail-nav::after,.page:is(.app,.pre) .a-sheet::after,.page:is(.app,.pre) .o-wantp::after,.page:is(.app,.pre) .o-ask::after,.frame .pane::after,.page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet)::after{content:none!important}
+.frame .pane.lensed{-webkit-backdrop-filter:var(--lg-blur) var(--lens);backdrop-filter:var(--lg-blur) var(--lens)}
+
+/* The queue on the darker glass (the owner, of a row under the highlight and the head over it: "wiele tutaj kolor nie pasuje…
+   popraw paddingi i marginesy"). The highlight is a neutral veil that keeps clear of the pane's edges, with no line round it;
+   a section's head is no band of another colour: it is close to the pane's own dark and covers the rows that slip under it (with no tint they showed through it);
+   the rules between rows are lines of light; a sent row's score has a quiet edge */
+.f-queue .of-scroll > .o-mark{left:6px;right:6px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:none}
+.page.f-queue .o-row .sc.snt{border-color:rgba(233,228,216,.22)}
+@media (min-width:941px){
+  .page.app.fit > main > .w-wrap > .a-work > :not(.a-sheet){padding:16px}
+  .page.app.fit.f-queue > main > .w-wrap > .a-work > .of-q{padding-bottom:0}
+  .page.app.fit .of-q .of-scroll{margin:0 -16px;padding:0 16px 24px}
+  .page.app.fit .of-q .of-sh{height:38px;margin:0 -16px;padding:0 16px;background:rgba(15,14,13,.9)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+  .page.app.fit .of-q .of-sec + .of-sec{margin-top:10px}
+  .page.app.fit .of-q .of-sh .ln{background:rgba(255,255,255,.07)}
+  .page.app.fit.f-queue .of-q .o-row.cp{padding-top:13px;padding-bottom:13px;border-color:rgba(255,255,255,.055)}
+  .page.app.fit .of-q .of-under{padding:10px 0 8px}
+  .page.app.fit .of-q .of-qfoot{border-color:rgba(255,255,255,.07)}
+}
+
+/* One inner margin for every sheet of the app on a desktop (the owner, of the CV: "wszystko jest za blisko i ciężko czytelne…
+   uspójnij to z resztą widoków"): the offers' one, 22 px over the page and 30 px at its sides */
+@media (min-width:941px){
+  .page.app.fit .a-sheet > .a-sin{padding:22px 30px 30px}
+  /* The requirements' sheet has no inner page: the same margins on the sheet itself, under its bar */
+  .page.app.fit.rq > main > .w-wrap > .a-work > .a-sheet{padding:84px 30px 30px}
+}
+
+/* ================================================================================================================
+   The gate and the first steps in the app's design (the owner, 2026-12-03: "dopracuj te widoki do aktualnego designu na
+   ofertach"): the same background under them (the frame's fibres instead of the glow and the dots), the same glass for
+   every container, rounded, with no folded corner. Their columns ride the frame's panes like the app's, so going from a
+   first step into the app the glass only moves.
+   ================================================================================================================ */
+.page.pre{background:transparent}
+.page.pre > main{position:relative;z-index:1}
+@media (min-width:941px){
+  .page.pre :is(.w-aur,.w-dots){display:none}
+  .page.pre.fit > main > .w-wrap > .a-work > :not(.a-sheet){margin:0;padding:16px 20px;border-radius:18px}
+  .page.pre.fit > main > .w-wrap > .a-work{column-gap:24px}
+  /* The foot is a line of light over the background, not a dark band across the window */
+  .page.pre .a-foot{background:transparent;border-top-color:rgba(255,255,255,.08)}
+}
+/* The sheet of the gate and of the CV: a pane of glass, its outline a rim of light (dashed while it waits for a file) */
+.page.pre .w-sw{border-radius:16px;background:var(--lg-sheen),var(--lg-tint);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shadow)}
+.page.pre .w-sl .o{fill:transparent;stroke:rgba(255,255,255,.16)}
+.page.pre .w-sl .f{display:none}
+.page.pre .w-sw.hot:hover .w-sl .o{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.34)}
+.page.pre .w-sw.over .w-sl .o{fill:rgba(88,114,248,.14);stroke:#93A5FF}
+.page.pre .w-sw.error .w-sl .o{stroke:#C98A52}
+.page.pre .w-rule{background:rgba(255,255,255,.1)!important}
+.page.pre .w-lead{background:rgba(255,255,255,.12)}
+.page.pre .w-paper{border-radius:16px}
+/* Fields on glass, as the app's */
+.page.pre .w-sw .g-in{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.page.pre .w-sw .g-in:focus{border-color:rgba(255,255,255,.26)!important}
+@media (prefers-reduced-transparency:reduce){
+  .page.pre .w-sw{background:#1A1917;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* The sheet of the search in the first steps, on glass: the open row's highlight is the queue's veil of light (the dark box
+   it was stood out of the pane and past its rules), and the sheet keeps the app's padding */
+@media (min-width:941px){
+  .page.pre.fit > main > .w-wrap > .a-work > .a-sheet:not(:has(> .a-sin)){padding:24px 30px 26px}
+  .page.pre.fit > main > .w-wrap > .a-work > .a-sheet > .a-sin{padding:22px 30px 30px}
+}
+.page:is(.app,.pre) .q-row::before{inset:4px -12px;border-radius:12px}
+.page:is(.app,.pre) .q-row:hover::before{background:rgba(255,255,255,.035)}
+.page:is(.app,.pre) .q-row.now::before{background:rgba(255,255,255,.06)}
+.page:is(.app,.pre) .s-row::before{inset:4px -12px;border-radius:12px;background:rgba(255,255,255,.06)}
+
+/* ================================================================================================================
+   Mist, the containers' material (variant A of design/variants/kontenery.html; the owner, 2026-12-03, of the liquid glass:
+   "nie podoba mi się, może zamiast tego liquid glass daj jakiś przyjemny blur… coś bardziej prostego, kompaktowego", then
+   "A · Mgła"). The variables at "Liquid glass" now hold it: a thin dark tint over a deep soft blur and one hairline round
+   the pane. No sheen, no rim of light, no lens at the border, no shadow; smaller corners and the columns closer together.
+   ================================================================================================================ */
+.rail-nav::before,.frame .pane::before,.page:is(.app,.pre) :is(.a-sheet,.o-wantp,.o-sortm,.o-ask)::before,.page:is(.app,.pre).fit > main > .w-wrap > .a-work > :not(.a-sheet)::before{content:none!important}
+.frame .pane.lensed{-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+.rail-nav,.page:is(.app,.pre) :is(.a-sheet,.o-ask),.page.pre .w-sw,.page.pre .w-paper{border-radius:14px!important}
+@media (min-width:941px){
+  .page:is(.app,.pre).fit > main > .w-wrap > .a-work > *{border-radius:14px!important}
+  .page.page.app.f-queue > main > .w-wrap > .a-work,.page:is(.app,.pre).fit > main > .w-wrap > .a-work{column-gap:20px}
+}
+
+/* The analysis (the owner, 2026-12-03: "dopracuj design czytania cv analizy… bardziej wyróżnij, dopracuj marginy, paddingi").
+   Both columns keep the sheets' padding. On the CV each post is a block on a line down the page, with a dot at its head and
+   its company and dates on one quiet line under its title, so the posts read apart from the prose around them */
+@media (min-width:941px){
+  .page.an.fit > main > .w-wrap > .a-work > :not(.a-sheet){padding:22px 30px 30px}
+}
+.an .a-cv{font-size:14px;line-height:1.7;color:#B5B0A6}
+.an .a-job{position:relative;padding-left:18px}
+.an .a-job::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;box-sizing:border-box;border:1.5px solid #6F86FF;border-radius:50%;background:#12110F}
+.an .a-job::after{content:"";position:absolute;left:5px;top:22px;bottom:-22px;width:1px;background:rgba(255,255,255,.09)}
+.an .a-job:last-child::after{bottom:0}
+.an .a-when{color:#8C877D}
+/* What the CV gives, as a compact board of facts instead of a table of tall rows (the owner: "całą sekcję dopracuj
+   ładnie", "bardziej minimalistycznie"): a small label, the value, where it comes from, each in a quiet tile */
+.an .a-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.an .a-facts .a-fact{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:0;padding:10px 14px;border:0;border-radius:10px;background:rgba(255,255,255,.035);transition:background .2s}
+.an .a-facts .a-fact:hover{background:rgba(255,255,255,.065)}
+/* Experience leads across the board, its figure large and its source beside it; the other four stand two and two, wide
+   enough that no line of theirs breaks */
+.an .a-facts .a-fact{grid-column:span 3}
+.an .a-facts .a-fact:first-child{grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:14px}
+.an .a-facts .a-fact:first-child dt{grid-column:1 / -1}
+.an .a-facts .a-fact:first-child dd:not(.src){font-size:18px!important;letter-spacing:-.02em}
+.an .a-facts .a-fact .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.an .a-facts .a-fact .src{grid-column:auto;padding-left:0;text-align:left!important}
+.an .a-facts .a-fact dt{margin-bottom:3px}
+/* The technologies' rows a little lower, their rules lines of light */
+.an .a-item,.an .a-rule{border-top-color:rgba(255,255,255,.06)}
+.an .a-row,.an .a-open{min-height:42px}
+/* Where a technology was found: a quiet box, a post a row. The company and how long it lasted share the first line, the
+   dates sit under the company; nothing is cut and nothing is tagged (the owner: "nie musi być wprost/przez coś") */
+/* (the owner, later: "zrób tu listę taką samą jak po prawej") the posts stand on the same line with dots as on the CV
+   sheet: the company, and under it its dates and how long it lasted */
+.an .a-ev{padding:4px 0 0}
+.an .a-evt{display:flex;flex-direction:column;gap:14px}
+.an .a-evr{position:relative;display:flex;flex-direction:column;gap:1px;padding-left:18px}
+.an .a-evr::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;box-sizing:border-box;border:1.5px solid #6F86FF;border-radius:50%}
+.an .a-evr::after{content:"";position:absolute;left:5px;top:19px;bottom:-16px;width:1px;background:rgba(255,255,255,.09)}
+.an .a-evr:last-child::after{content:none}
+.an .a-evr .co{font-size:14px;line-height:1.45;font-weight:600;color:#EFECE5}
+.an .a-evr .sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:13px;line-height:1.5;color:#8C877D}
+.an .a-evr .dt{font-size:12px;white-space:nowrap}
+.an .a-evr .ln{white-space:nowrap;color:#B5B0A6}
+.an .a-ev .nt{display:block;padding:12px 0 0 18px;font-size:13px;line-height:1.5;color:#8C877D}
+/* What waits to be confirmed: a tile each, lit a little once it is in the profile; what the CV says besides technologies: tags */
+.an .a-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.035);transition:background .2s}
+.an .a-ask:hover{background:rgba(255,255,255,.055)}
+.an .a-ask.on{background:rgba(68,96,240,.12)}
+.an .a-tags li{padding:3px 10px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03)}
+/* Each fact's icon in a colour of its own, so the board is told apart at a glance */
+.an .a-facts .a-fact:nth-child(1) dt svg{stroke:#8C9EFF}
+.an .a-facts .a-fact:nth-child(2) dt svg{stroke:#7CCFA4}
+.an .a-facts .a-fact:nth-child(3) dt svg{stroke:#C9B8FF}
+.an .a-facts .a-fact:nth-child(4) dt svg{stroke:#F0A35E}
+.an .a-facts .a-fact:nth-child(5) dt svg{stroke:#6CCBE0}
+/* The profile's facts one under another (the owner, 2026-12-03, of the tiles: "nie podoba mi się, zrób to inaczej,
+   bardziej kompaktowo, czytelniej, jedno pod drugim"): a plain list in place of the board. A row is the coloured icon and
+   the label, the value beside it, and where it comes from at the right edge; thin lines part the rows. This block undoes
+   the tiles' rules above. */
+.an .a-facts{display:block}
+.an .a-facts .a-fact,.an .a-facts .a-fact:first-child,.an .a-facts .a-fact:nth-child(n+4){display:grid;grid-template-columns:132px auto minmax(0,1fr);align-items:baseline;column-gap:12px;min-height:0;padding:9px 0;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:0;background:transparent}
+.an .a-facts .a-fact:hover{background:transparent}
+.an .a-facts .a-fact:hover dd:not(.src){color:#FFFFFF}
+.an .a-facts .a-fact dt,.an .a-facts .a-fact:first-child dt{grid-column:auto;margin:0;align-self:center}
+.an .a-facts .a-fact dd:not(.src),.an .a-facts .a-fact:first-child dd:not(.src){font-size:15px!important;letter-spacing:-.01em}
+.an .a-facts .a-fact .src{text-align:right!important}
+@media (max-width:640px){
+  .an .a-facts .a-fact,.an .a-facts .a-fact:first-child,.an .a-facts .a-fact:nth-child(n+4){grid-template-columns:120px minmax(0,1fr);row-gap:1px}
+  .an .a-facts .a-fact .src{grid-column:2;text-align:left!important;white-space:normal}
+}
+/* The analysis' section heads carry the same blue dot as the heads on every sheet of the app (the owner: "tu daj te
+   kropki, aby to było spójne wszystko") */
+.an h2[id^="a-h-"]{display:flex;align-items:center;gap:10px}
+.an h2[id^="a-h-"]::before{content:"";flex:none;width:5px;height:5px;border-radius:1.5px;background:#4460F0}
+/* The requirements in the app's standards (the owner, 2026-12-03: "dopracuj design do aktualnych standardów, dopracuj
+   marginesy oraz paddingi"): the sheet's head with an icon, lower rows parted by lines of light, and the editor's column
+   with the padding every sheet has */
+.rq .q-top{display:flex;align-items:center;gap:12px;min-width:0}
+.rq .q-top .ic{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(68,96,240,.16);color:#8C9EFF}
+.rq .q-row{min-height:50px;padding:14px 0 13px}
+.rq .q-rule{background:rgba(255,255,255,.06)}
+@media (min-width:941px){
+  .page.pre.rq.fit > main > .w-wrap > .a-work > :not(.a-sheet){padding:24px 30px 30px}
+}
+/* The search's sheet with the same head as the requirements', and low enough to show whole with no scrolling (the owner,
+   2026-12-03: "dopracuj górę, zrób tak, aby tu nie musieć scrollować") */
+.searching .q-top{display:flex;align-items:center;gap:12px;min-width:0}
+.searching .q-top .ic{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(68,96,240,.16);color:#8C9EFF}
+.searching .s-row{min-height:44px;padding:11px 0 10px}
+.searching .s-rule{background:rgba(255,255,255,.06)}
+@media (min-width:941px){
+  .page.searching.fit > main > .w-wrap > .a-work > .a-sheet{padding:20px 30px 20px}
+}
+/* The queue's rows slip away softly instead of being cut by a hard edge (the owner, 2026-12-03: "daj tu i tu jakiś lekko
+   shadow, niech się chowa pod spodem"): under a section's sticky head a short shade falls on the rows, and at the foot of
+   the list the rows fade out before the bar with the count */
+@media (min-width:941px){
+  /* The head is solid, in the pane's own dark: nothing shows through it (a translucent one let the rows ghost under it),
+     and the rows fade into that dark over the last pixels before it, as they fade at the foot */
+  .page.app.fit .of-q .of-sh{background:#100F0E!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* One shade for the whole list, kept right under the head that is stuck at its top; it comes in only once the list
+     has been scrolled, so nothing is dimmed at rest. (A shade under every head dimmed the first row of each section.) */
+  .page.app.fit .of-q .of-scroll::before{content:"";display:block;position:sticky;top:38px;z-index:2;height:24px;margin:0 -16px -24px;background:linear-gradient(#100F0E,rgba(16,15,14,0));pointer-events:none;opacity:0;animation:ofShade linear both;animation-timeline:scroll(nearest);animation-range:0 40px}
+  .page.app.fit .of-q .of-scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+}
+@keyframes ofShade{to{opacity:1}}
+/* The order and the filters stand beside the field of the queue on a desktop, not by the title (the owner, 2026-12-03:
+   "filtry, kolejność daj przy search… przesuń to tam"). In one column they stay under the title, where their panel opens
+   in the page. Their panels hang out of the queue's pane, over the sheet beside it. */
+.f-queue .of-top{display:flex;align-items:center;gap:8px;min-width:0}
+.f-queue .of-top > .of-field{flex:1 1 auto;min-width:0}
+.f-queue .of-top > .of-tools{flex:none;margin:0;gap:6px}
+@media (max-width:940px){
+  .f-queue .of-top > .of-tools{display:none}
+}
+@media (min-width:941px){
+  .page.f-queue .o-tools-hero{display:none}
+  .page.f-queue .of-top .o-wantb,.page.f-queue .of-top .o-sortb.o-wantb{width:44px;height:44px;border-radius:11px}
+  .page.app.fit.f-queue > main > .w-wrap > .a-work > .of-q{overflow:visible}
+  .page.app.fit.f-queue > main > .w-wrap > .a-work > .of-q:has(.o-want.open,.o-sort.open){z-index:8}
+}
+/* The section heads with no band of their own (the owner, 2026-12-03: "brakuje border po prawej, jakieś kolory są
+   rozjechane, to ma być tak samo… jak to na dole"). A solid head covered the pane's edge line and never quite had the pane's
+   colour. Now the head is clear, as the foot is, and each row fades out by itself over the 16 px in which its top passes
+   under the head stuck at the top of the list, so nothing is ever read through the head. It is tied to the scroll, with
+   no script. Where a browser cannot do that the solid head stays, kept one pixel clear of the pane's edge. */
+@media (min-width:941px){
+  .page.app.fit .of-q .of-sh{margin:0 -15px;padding:0 15px}
+}
+@supports (animation-timeline:view()){
+  @media (min-width:941px){
+    .page.app.fit .of-q .of-sh{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    .page.app.fit .of-q .of-scroll::before{content:none}
+    /* The fold's box clips without becoming a scroller of its own, so a row measures itself against the list */
+    .page.app.fit .of-q .of-sb > div{overflow:clip}
+    /* A row is cut exactly where the head's lower edge crosses it, with a soft edge: the part of it already under the
+       head is gone, the part still below stays whole (fading the whole row at once left an empty gap under the head) */
+    .page.app.fit .of-q .of-rows > li{-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--cut) - 4px),#000 calc(var(--cut) + 10px));mask-image:linear-gradient(to bottom,transparent calc(var(--cut) - 4px),#000 calc(var(--cut) + 10px));animation:ofHide linear both;animation-timeline:view(block 38px 0px);animation-range:exit}
+  }
+}
+@property --cut{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes ofHide{from{--cut:0%}to{--cut:100%}}
+/* "Odrzuć" in the sheet's bar is a button like its neighbours, with the plain edge of a control (the owner, 2026-12-03:
+   "daj jakiś zwykły border state tego buttonu") */
+.page.app .of-bar .o-act.q{border-color:rgba(255,255,255,.09)!important;background:rgba(255,255,255,.045)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.page.app .of-bar .o-act.q:hover{border-color:rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important}
+/* The three actions of the sheet's bar are laid out alike inside (the owner, 2026-12-03: "wyrównaj te buttony, treści w
+   środku, aby było zgodne"): one height, the same padding on both sides, the same gap between the icon, the word and the
+   key, and one look for the key */
+.page.f-queue .of-bar :is(.o-act,.o-act.q,.o-go){height:38px;padding:0 12px;gap:8px;border-radius:9px;font-size:14px;line-height:1}
+.page.f-queue .of-bar .o-act.q{color:#EFECE5}
+.page.f-queue .of-bar :is(.o-act,.o-go) > svg{flex:none;width:15px;height:15px}
+.page.f-queue .of-bar .o-act kbd,.page.f-queue .of-bar .o-act.q kbd{margin:0 -2px 0 2px;border-color:rgba(255,255,255,.14);color:#8C877D}
+
+/* The filters' panel (the owner, 2026-12-03: "trzeba doszlifować te filtry, więcej opcji… wymagania to co innego"): two tabs in
+   its head, then groups of chips, each chip with how many offers it would leave. And "Odrzuć" quieter ("zrób to mniej widoczne"):
+   no plate under it, a faint border, grey words that light up under the pointer. */
+.o-wantp.fl{width:min(460px,calc(100vw - 40px))}
+.o-wantp.fl .h{gap:4px;padding:10px 10px 6px 10px}
+.o-wantp.fl .h .tb{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px 0 21px;border:0;border-radius:8px;background:transparent;font-size:12px;letter-spacing:.06em;color:#8C877D;cursor:pointer;transition:background .15s,color .15s}
+.o-wantp.fl .h .tb::before{left:9px;background:#57534A;transition:background .15s}
+.o-wantp.fl .h .tb:hover{color:#EFECE5}
+.o-wantp.fl .h .tb.on{background:rgba(255,255,255,.06);color:#EFECE5}
+.o-wantp.fl .h .tb.on::before{background:#6F86FF}
+.o-wantp.fl .h .tb .c{font-size:11px;letter-spacing:0;color:#8C877D}
+.o-wantp.fl .h .ln{margin:0 6px}
+.o-wantp.fl .h .clr{flex:none;height:30px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#B5B0A6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+.o-wantp.fl .h .clr:hover{background:rgba(255,255,255,.07);color:#FFFFFF}
+.o-wantp.fl .h .clr:disabled{opacity:.35;cursor:default;background:transparent;color:#B5B0A6}
+.fl-body{max-height:min(500px,calc(100vh - 290px));overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 10px;scrollbar-width:thin;scrollbar-color:#3A3731 transparent}
+.fl-g{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:10px;align-items:start;padding:7px 0}
+.fl-g + .fl-g{border-top:1px solid rgba(255,255,255,.05)}
+.fl-k{font-size:13px;line-height:28px;color:#8C877D}
+.fl-v{display:flex;flex-wrap:wrap;gap:6px}
+.fl-c{display:inline-flex;align-items:center;gap:7px;height:28px;box-sizing:border-box;padding:0 9px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:transparent;color:#B5B0A6;font:inherit;font-size:13px;line-height:1;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s,opacity .15s}
+.fl-c .k{font-size:11px;font-weight:400;color:#8C877D;transition:color .15s}
+.fl-c:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#FFFFFF}
+.fl-c.on{border-color:rgba(111,134,255,.55);background:rgba(68,96,240,.2);color:#FFFFFF}
+.fl-c.on .k{color:#C9D1FF}
+.fl-c.zero{opacity:.4}
+.fl-note{margin:0;padding:4px 16px 4px;font-size:13px;line-height:1.45;color:#8C877D}
+@media (max-width:940px){
+  .fl-body{max-height:none}
+  .fl-g{grid-template-columns:1fr}
+  .fl-k{line-height:1.4;margin-bottom:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fl-c,.o-wantp.fl .h .tb,.o-wantp.fl .h .clr{transition:none}
+}
+.page.app .of-bar .o-act.q{border-color:rgba(255,255,255,.07)!important;background:transparent!important;box-shadow:none}
+.page.app .of-bar .o-act.q:hover{border-color:rgba(255,255,255,.16)!important;background:rgba(255,255,255,.05)!important}
+.page.f-queue .of-bar .o-act.q{color:#8C877D}
+.page.f-queue .of-bar .o-act.q:hover{color:#EFECE5}
+.page.f-queue .of-bar .o-act.q kbd{border-color:rgba(255,255,255,.08);color:#6E6A62}
+
+/* An application's ways out in the bar over its sheet, as quiet words before the buttons (the owner, 2026-12-03: "to też daj
+   jakoś koło buttonów u góry"); the line in the sheet stays where there is no bar (one column). The advert's link is a plain
+   button like "Zapisz", and the next stage is the bar's one light button, built like "Aplikuj". */
+.page.f-queue .of-bar .o-act.q.ap-x{padding:0 8px;border-color:transparent!important;background:transparent!important;font-weight:600}
+.page.f-queue .of-bar .o-act.q.ap-x:hover{background:rgba(255,255,255,.05)!important;color:#EFECE5}
+.page.f-queue .of-bar .ap-x + a.o-act{margin-left:4px}
+.page.f-queue.v-apps .of-bar .o-go .ap-arr{transition:transform .15s}
+.page.f-queue.v-apps .of-bar .o-go:hover .ap-arr{transform:translateX(2px)}
+@media (min-width:941px){
+  .page.app .a-sheet:has(> .of-bar) .ap-closers{display:none!important}
+}
+
+/* The filters' panel, tidied: a denser sheet (the list no longer reads through it), each group's name over its chips in the
+   small capitals the sections use, so every row of chips starts at one edge. */
+.page:is(.app,.pre) .o-wantp.fl{--lg-tint:rgba(16,15,14,.95)}
+.fl-body{padding:2px 16px 12px}
+.fl-g{display:block;padding:10px 0 11px}
+.fl-k{display:block;margin:0 0 7px;font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:#8C877D}
+.fl-c{height:28px;padding:0 9px}
+@media (max-width:940px){
+  .fl-k{margin-bottom:7px;line-height:14px}
+}
+
+/* Under the field with nothing typed: the list's sections as chips, in the look of the filters' chips */
+.f-queue .of-jump{display:inline-flex;align-items:center;gap:7px;height:26px;box-sizing:border-box;padding:0 8px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:transparent;color:#B5B0A6;font:inherit;font-size:13px;line-height:1;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.f-queue .of-jump .d{flex:none;width:6px;height:6px;border-radius:50%}
+.f-queue .of-jump .k{font-size:11px;font-weight:400;color:#8C877D}
+.f-queue .of-jump:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#FFFFFF}
+
+/* The queue's head, rebuilt (the owner, 2026-12-03: "przebuduj to od zera, masz dowolność"). One bar: the field with the order
+   and the filters inside it, behind a hairline, instead of three boxes in a row. Under it one strip of equal cells, a section
+   each: the count with the section's dot, its name under it. The typed words' reading shows only while words are typed. */
+@media (min-width:941px){
+  .page.app.f-queue .of-top{gap:0;height:46px;box-sizing:border-box;padding:0 6px 0 0;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:border-color .15s,background .15s}
+  .page.app.f-queue .of-top:focus-within{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.065)}
+  .page.app.f-queue .of-top > .of-field,.page.app.f-queue .of-top > .of-field:focus-within{height:44px;border:0!important;background:transparent!important;box-shadow:none}
+  .page.app.f-queue .of-top > .of-tools{position:relative;gap:2px;padding-left:7px}
+  .page.app.f-queue .of-top > .of-tools::before{content:"";position:absolute;left:0;top:50%;width:1px;height:20px;margin-top:-10px;background:rgba(255,255,255,.1)}
+  .page.app.f-queue .of-top .o-wantb,.page.app.f-queue .of-top .o-sortb.o-wantb{width:34px;height:34px;border-radius:8px;border-color:transparent!important;background:transparent!important;box-shadow:none}
+  .page.app.f-queue .of-top .o-wantb:hover,.page.app.f-queue .of-top :is(.o-want,.o-sort).open .o-wantb{background:rgba(255,255,255,.08)!important}
+  .page.app.f-queue .of-top .o-wantb svg{color:#B5B0A6;transition:color .15s}
+  .page.app.f-queue .of-top .o-wantb:hover svg,.page.app.f-queue .of-top :is(.o-want,.o-sort).open .o-wantb svg{color:#FFFFFF}
+  .page.app.f-queue .of-top .o-wantb .n{right:-2px;top:-2px}
+  .page.app.f-queue .of-top .o-sortb.o-wantb .dot{right:2px;top:2px}
+  .page.app.f-queue .of-top :is(.o-wantp,.o-sortm){top:calc(100% + 12px);right:-6px}
+}
+.f-queue .of-seg{display:grid;flex:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:10px 0;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.02);overflow:hidden}
+.f-queue .of-seg:empty{display:none}
+.f-queue .of-seg > button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;height:52px;box-sizing:border-box;padding:0 12px;border:0;border-left:1px solid rgba(255,255,255,.07);background:transparent;color:#EFECE5;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.f-queue .of-seg > button:first-child{border-left:0}
+.f-queue .of-seg > button:hover{background:rgba(255,255,255,.05)}
+.f-queue .of-seg .n{display:inline-flex;align-items:center;gap:7px;font-size:15px;line-height:1;font-weight:600;letter-spacing:-.01em}
+.f-queue .of-seg .d{flex:none;width:6px;height:6px;border-radius:50%}
+.f-queue .of-seg .l{max-width:100%;font-size:12px;line-height:1;color:#8C877D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.f-queue .of-seg > button:hover .l{color:#B5B0A6}
+.f-queue .of-under.off{display:none}
+.f-queue .of-under,.page.app.fit .of-q .of-under{min-height:0;padding:0 0 10px;animation:ofUnderIn .2s cubic-bezier(.22,1,.36,1)}
+@keyframes ofUnderIn{from{opacity:0;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){
+  .f-queue .of-under{animation:none}
+  .f-queue .of-seg > button,.f-queue .of-seg .l{transition:none}
+}
+
+/* The floating panels (filters, order) as solid sheets: glass inside a glass pane does not blur what is under it, so the list
+   read through the words (the owner, 2026-12-03: "nie da się czytać… albo usuń całkowicie"). And the filters compact: short
+   groups two in a row, smaller chips, no rules between the groups. */
+.page:is(.app,.pre) :is(.o-wantp,.o-sortm){background:#151413!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 22px 48px rgba(0,0,0,.62)!important}
+.page:is(.app,.pre) :is(.o-wantp,.o-sortm)::after{content:none!important}
+.o-wantp.fl{width:min(430px,calc(100vw - 40px))}
+.fl-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;padding:0 14px 10px;max-height:min(520px,calc(100vh - 250px))}
+.fl-g,.fl-g + .fl-g{border-top:0;padding:8px 0 4px}
+.fl-g.w{grid-column:1 / -1}
+.fl-k{margin:0 0 6px;font-size:11px;line-height:12px;color:#6E6A62}
+.fl-v{gap:5px}
+.fl-c{height:25px;padding:0 8px;gap:6px;border-radius:7px;font-size:12px}
+.fl-c .k{font-size:11px}
+.o-wantp.fl .hint{padding:9px 14px 10px;font-size:12px;text-align:right}
+.o-wantp.fl .h{padding:8px 8px 4px}
+@media (max-width:940px){
+  .fl-body{max-height:none}
+}
+
+/* Which part of the list is shown, in the field itself (variant E; the owner, 2026-12-03: "tu pokazuj tylko kolor i ilość jakoś
+   ładniej, czytelniej"): the section's colour as a dot with a soft ring, its count beside it in plain figures. The whole list:
+   a small dot of every section, then the total. The strip of sections under the field is gone. */
+.of-only .of-onlyb{width:auto!important;min-width:34px;padding:0 10px!important;gap:8px!important;color:#EFECE5;font:inherit}
+.of-only .of-onlyb .c{font-size:14px;line-height:1;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#B5B0A6;transition:color .15s}
+.of-only .of-onlyb:hover .c,.of-only.open .of-onlyb .c,.of-only .of-onlyb.on .c{color:#FFFFFF}
+.of-only .d{flex:none;display:block;width:6px;height:6px;border-radius:50%;background:var(--c,#8C877D)}
+.of-only .of-onlyb .d.one{width:9px;height:9px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.of-only .of-onlyb .ds{display:inline-flex;align-items:center;gap:3px}
+.of-only .of-onlyb .ds .d{width:5px;height:5px}
+.page.app.f-queue .of-top .of-only .of-onlyb.on{background:rgba(255,255,255,.08)!important}
+.of-only .o-sortm button .d{width:7px;height:7px;margin:0 4px}
+.of-only .o-sortm button .d.all{background:transparent;box-shadow:inset 0 0 0 1.5px #8C877D}
+.of-only .o-sortm button .k{flex:none;font-size:12px;font-weight:400;color:#8C877D}
+.of-only .o-sortm button[aria-checked="true"] .k{color:#C9D1FF}
+@media (min-width:941px){
+  .page.app.f-queue .of-top .of-only{margin-right:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .of-only .of-onlyb .c{transition:none}
+}
+
+/* The menu's dots keep their size: the menu stretches every span of a row, which drew them as long ovals */
+.o-sort.of-only .o-sortm button > span.d{flex:none;width:7px;height:7px;margin:0 4px}
+.o-sort.of-only .o-sortm button > span.k{flex:none}
+.o-sort.of-only .o-sortm button > span.d.all{background:#6F86FF;box-shadow:none}
+
+/* The menu that picks a part of the list, tightened: lower rows on one grid (the dot, the name, the count at the right edge),
+   even room around them */
+.o-sort.of-only .o-sortm{min-width:204px;padding:0 6px 6px}
+.o-sort.of-only .o-sortm .h{padding:11px 10px 7px}
+.o-sort.of-only .o-sortm button{display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;column-gap:11px;height:34px;min-height:0;padding:0 10px 0 11px;border-radius:8px;font-size:14px}
+.o-sort.of-only .o-sortm button + button{margin-top:1px}
+.o-sort.of-only .o-sortm button > span.d{margin:0}
+.o-sort.of-only .o-sortm button > span.k{font-size:12px;text-align:right}
+
+/* The bar of an open offer or application at the foot of its sheet, always (the owner, 2026-12-03: "ten bar zawsze daj na
+   dole, tak samo na aplikacjach"): the sheet starts with its title, the actions stay under the thumb of the page. */
+@media (min-width:941px){
+  .page.app.fit.f-queue .a-sheet > .of-bar{order:3;border-bottom:0!important;border-top:1px solid rgba(255,255,255,.07)}
+  .page.app.fit.f-queue .a-sheet > .a-sin{order:2}
+}
+
+/* The score of a row as tall as the row's two lines (the owner, 2026-12-03: "daj tę ocenę na 100 height, aby wypełnić dobrze to") */
+.page.f-queue .o-row.cp{grid-template-columns:46px minmax(0,1fr) auto}
+.page.f-queue .o-row.cp .sc{align-self:stretch;height:auto;min-height:40px;min-width:46px;padding:0 4px;border-radius:10px;font-size:16px}
+.page.f-queue .o-row.cp .sc .bd{right:-6px;top:-6px}
+
+/* One gap between the panes (the owner, 2026-12-03: "tu daj większy padding/margin pomiędzy, ma być wszędzie taki sam"): the
+   column beside the sheet reaches 14 px out of its cell, which left 6 px between the two panes; now it is the 20 px the
+   rail keeps from the first pane. */
+@media (min-width:941px){
+  .page.page.app.f-queue > main > .w-wrap > .a-work,.page:is(.app,.pre).fit > main > .w-wrap > .a-work{column-gap:34px}
+}
+
+/* The score in the sheet's head as tall as the title with the company under it, like the rows' scores (the owner, 2026-12-03:
+   "tutaj też daj większą tę ocenę") */
+.page.f-queue .of-head > .o-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:58px;height:52px;margin-top:1px;padding:0 8px;border-radius:12px;font-size:20px;line-height:1}
+
+/* The bar's buttons keep their width when their words change (the owner, 2026-12-03: "tu przeskakuje bardzo, jak zmieniam
+   ogłoszenie/aplikuj/No Fluff/JJIT"): the light button is as wide as its longest label, the words at the left and the arrow
+   at the right edge; "Zapisz/Zapisana" and "Odrzuć/Przywróć" likewise. Nothing beside them moves any more. */
+@media (min-width:941px){
+  .page.f-queue.v-offers .of-bar .o-go{width:236px;justify-content:space-between}
+  .page.f-queue.v-offers .of-bar .o-go > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .page.f-queue.v-offers .of-bar .o-act[aria-pressed]{width:124px}
+  .page.f-queue.v-offers .of-bar .o-act.q{width:128px}
+  .page.f-queue.v-offers .of-bar .o-act > span{flex:1 1 auto;text-align:left}
+  .page.f-queue.v-apps .of-bar .o-go{width:178px;justify-content:space-between}
+}
+
+/* A row's pay on the lines of its text (the owner, 2026-12-03: "wyrównaj tu kwoty… ciut większe i zwiększyć padding pomiędzy"):
+   the amount on the title's line and in its size, the terms on the company's line, more room before them */
+.page.f-queue .o-row.cp{column-gap:14px}
+.page.f-queue .o-row.cp .pr{gap:2px;padding:0 0 0 6px}
+.page.f-queue .o-row.cp .am{font-size:15px;line-height:1.32}
+.page.f-queue .o-row.cp .un{font-size:12px;line-height:18px}
+.page.f-queue .o-row.cp .me{line-height:18px}
+
+/* The light button again, without the hole (the owner, 2026-12-03: "tak to wygląda brzydko, popraw animację albo coś"): its
+   words and arrow sit together in the middle of the fixed width, and new words fade up in place of the old */
+@media (min-width:941px){
+  .page.f-queue.v-offers .of-bar .o-go{width:232px;justify-content:center;gap:9px}
+  .page.f-queue.v-offers .of-bar .o-go > span{flex:none}
+  .page.f-queue.v-apps .of-bar .o-go{justify-content:center;gap:9px}
+}
+.f-queue .of-bar .o-go .go-tx{animation:goTx .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes goTx{from{opacity:0;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){
+  .f-queue .of-bar .o-go .go-tx{animation:none}
+}
+
+/* The light button's words are not cut at the top and bottom: the line was as tall as the letters only, and the span clipped it */
+.page.f-queue .of-bar .o-go > span{overflow:visible!important;line-height:1.3}
+
+/* Words of a button that change (Zapisz/Zapisana, Odrzuć/Przywróć, Aplikuj/Ogłoszenie, Pokaż/Zwiń opis) come in softly
+   everywhere, not only in the light button (the owner, 2026-12-03: "przejrzyj całą aplikację pod tym względem") */
+.go-tx{display:inline-block;animation:goTx .22s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){
+  .go-tx{animation:none}
 }

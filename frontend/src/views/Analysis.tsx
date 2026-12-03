@@ -169,7 +169,7 @@ function View({ mode }: { mode: Mode }) {
               </h1>
             )}
             {app ? (
-              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
+              <p className="w-fade a-lede c-st" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", animationDelay: "160ms" }}>
                 <span className="r">
                   <Line>Z tym CV porównujemy każdą ofertę: stąd oceny i braki.</Line>
                   <Line>Czytamy je regułami, bez AI, i pokazujemy, skąd co wiemy.</Line>
@@ -184,7 +184,7 @@ function View({ mode }: { mode: Mode }) {
                 </span>
               </p>
             ) : (
-              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 16, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
+              <p className="w-fade" style={{ margin: "20px 0 0", maxWidth: 560, fontSize: 17, lineHeight: 1.55, color: "#B5B0A6", textWrap: "balance", animationDelay: "160ms" }}>
                 Czytamy je regułami, bez AI. Każdy wynik ma swoje miejsce w CV, a wszystko poprawisz, zanim pójdziesz dalej.
               </p>
             )}

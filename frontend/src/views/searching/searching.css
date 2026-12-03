@@ -10,11 +10,11 @@
 .searching .s-row.now::before{opacity:1;transform:none}
 .searching .s-row.done::before{transform:translateY(100%)}
 .searching .s-row > span{position:relative}
-.searching .s-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#8C877D;transition:background .35s,color .35s}
+.searching .s-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:13px;color:#8C877D;transition:background .35s,color .35s}
 .searching .s-row.now .n{background:#4460F0;color:#FFFFFF}
 .searching .s-row .n svg{display:block;transform:translateY(2px);animation:sTick .45s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes sTick{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
-.searching .s-row .lb{font-size:13.5px;color:#8C877D;transition:color .35s}
+.searching .s-row .lb{font-size:14px;color:#8C877D;transition:color .35s}
 .searching .s-row.now .lb{color:#EFECE5}
 .searching .s-row .vl{transition:color .45s}
 .searching .s-row .ct,.searching .s-row .cu{white-space:nowrap}
@@ -44,10 +44,10 @@
 /* Under the field: what is being done, and on its right either the progress or, once done, the key to the dots. Both sit in one
    cell, so the row keeps its size when one gives way to the other */
 .searching .s-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;min-height:44px;margin-top:12px}
-.searching .s-status{font-size:12.5px;line-height:1.5;color:#B5B0A6;animation-duration:.45s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+.searching .s-status{font-size:13px;line-height:1.5;color:#B5B0A6;animation-duration:.45s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
 .searching .s-swap{display:grid;justify-items:end;align-items:center}
 .searching .s-swap > *{grid-area:1 / 1;transition:opacity .45s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
-.searching .s-run{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#8C877D}
+.searching .s-run{display:flex;align-items:center;gap:14px;font-size:13px;color:#8C877D}
 .searching .s-leg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:12px;color:#8C877D;opacity:0;visibility:hidden;transform:translateY(6px)}
 .searching.is-done .s-run{opacity:0;visibility:hidden;transform:translateY(-6px)}
 .searching.is-done .s-leg{opacity:1;visibility:visible;transform:none;transition-delay:.25s,.25s,0s}
@@ -65,8 +65,8 @@
 .searching.is-done .s-res > div:nth-child(2){transition-delay:.65s}
 .searching.is-done .s-res > div:nth-child(3){transition-delay:.75s}
 .searching.is-done .s-res > div:nth-child(4){transition-delay:.85s}
-.searching .s-res dt{font-size:12.5px;line-height:1.4;color:#8C877D}
-.searching .s-res dd{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-0.01em;color:#EFECE5;white-space:nowrap}
+.searching .s-res dt{font-size:13px;line-height:1.4;color:#8C877D}
+.searching .s-res dd{margin:0;font-size:18px;line-height:1.25;font-weight:600;letter-spacing:-0.01em;color:#EFECE5;white-space:nowrap}
 
 /* Shiny Text (React Bits): words that say the app is working carry a light passing over them */
 .searching .s-shiny{background-image:linear-gradient(105deg,#B5B0A6 0%,#B5B0A6 38%,#FFFFFF 50%,#B5B0A6 62%,#B5B0A6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sShine 2s linear infinite}
