@@ -298,6 +298,23 @@ def links_in(texts: list[str]) -> dict[str, str]:
     return out
 
 
+#: An upload is at most 5 MB packed, but a zip can unpack to far more: the body may unpack to DOCX_BODY_MAX bytes, any
+#: other part (a page header, a list of links) to DOCX_PART_MAX, and only DOCX_PARTS_MAX headers or lists are read
+DOCX_BODY_MAX = 40_000_000
+DOCX_PART_MAX = 1_000_000
+DOCX_PARTS_MAX = 12
+LINKS_MAX = 40
+
+
+def docx_part(z: Any, name: str, limit: int = DOCX_PART_MAX) -> bytes:
+    """One part of a DOCX (z: an open zipfile.ZipFile), refused with ValueError when it unpacks past limit; the read
+    stops at limit whatever the packed data holds."""
+    if z.getinfo(name).file_size > limit:
+        raise ValueError("Za duży dokument")
+    with z.open(name) as f:
+        return f.read(limit)
+
+
 def file_links(data: bytes, filename: str) -> list[str]:
     """The addresses a file's links point to (a PDF's link annotations, a DOCX's hyperlinks): a CV often shows only
     "GitHub" and keeps the address behind it."""
@@ -316,17 +333,30 @@ def file_links(data: bytes, filename: str) -> list[str]:
                     uri = action.get("/URI") if hasattr(action, "get") else None
                     if uri:
                         out.append(str(uri))
+                    if len(out) >= LINKS_MAX:
+                        return out
         elif data[:2] == b"PK":
             import io
             import zipfile
 
+            from defusedxml import ElementTree as ET  # an uploaded file: no entity expansion, no external entities
+
             z = zipfile.ZipFile(io.BytesIO(data))
-            for name in z.namelist():
-                if re.fullmatch(r"word/_rels/(?:document|header\d*|footer\d*)\.xml\.rels", name):
-                    out += re.findall(r'Target="(https?://[^"]+)"[^>]*TargetMode="External"', z.read(name).decode("utf8", "ignore"))
+            rels = [n for n in z.namelist() if re.fullmatch(r"word/_rels/(?:document|header\d*|footer\d*)\.xml\.rels", n)]
+            for name in sorted(rels, key=lambda n: (not n.startswith("word/_rels/document"), n))[:DOCX_PARTS_MAX]:
+                try:
+                    root = ET.fromstring(docx_part(z, name))
+                except ValueError:
+                    continue
+                for rel in root.iter():
+                    target = rel.get("Target") or ""
+                    if rel.get("TargetMode") == "External" and re.match(r"https?://", target):
+                        out.append(target)
+                if len(out) >= LINKS_MAX:
+                    break
     except Exception:
-        return out
-    return out[:40]
+        return out[:LINKS_MAX]
+    return out[:LINKS_MAX]
 
 
 # ---------- Helpers ----------

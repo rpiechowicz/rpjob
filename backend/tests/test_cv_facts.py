@@ -253,3 +253,31 @@ def test_years_the_advert_asks_for():
     assert credit(have, "React", skill_years(o)) == 0.5  # two years of four
     # Three years in IT of the six asked: half of the level part
     assert score(have, Criteria(), o).parts[2] == 0.8
+
+
+def test_docx_parts_are_read_within_bounds():
+    """A DOCX is a zip: a part that unpacks past its cap is skipped, not read, so a small upload cannot unpack to
+    gigabytes; a link is found whatever order its attributes come in."""
+    import io
+    import zipfile
+
+    from rpjob.services.cv import _docx_hints, _docx_text
+
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    rel = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+    big = b"<x>" + b"a" * (cvfacts.DOCX_PART_MAX + 1) + b"</x>"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("word/document.xml", f"<w:document {w}><w:body><w:p><w:r><w:t>Anna Nowak</w:t></w:r></w:p></w:body></w:document>")
+        z.writestr("word/header1.xml", big)
+        z.writestr("word/_rels/header1.xml.rels", big)
+        z.writestr("word/_rels/document.xml.rels",
+                   f'<Relationships {rel}><Relationship Id="r1" TargetMode="External" Target="https://github.com/anna"'
+                   ' Type="hyperlink"/></Relationships>')
+    data = buf.getvalue()
+    assert len(data) < 20_000
+    assert cvfacts.file_links(data, "cv.docx") == ["https://github.com/anna"]
+    assert _docx_text(data) == "Anna Nowak"
+    assert isinstance(_docx_hints(data), set)
+    with zipfile.ZipFile(io.BytesIO(data)) as z, pytest.raises(ValueError):
+        cvfacts.docx_part(z, "word/header1.xml")

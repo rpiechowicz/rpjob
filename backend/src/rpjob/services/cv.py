@@ -76,8 +76,7 @@ def _docx_text(data: bytes) -> str:
     from defusedxml import ElementTree as ET  # an uploaded file: no entity expansion, no external entities
 
     z = zipfile.ZipFile(io.BytesIO(data))
-    if z.getinfo("word/document.xml").file_size > 40_000_000:
-        raise ValueError("Za duży dokument")
+    document = cvfacts.docx_part(z, "word/document.xml", cvfacts.DOCX_BODY_MAX)
 
     def own(p) -> str:
         out: list[str] = []
@@ -138,12 +137,16 @@ def _docx_text(data: bytes) -> str:
 
     out: list[str] = []
     seen: set[str] = set()
-    for name in sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n)):
-        for t in walk(ET.fromstring(z.read(name))):
+    for name in sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n))[: cvfacts.DOCX_PARTS_MAX]:
+        try:
+            header = cvfacts.docx_part(z, name)
+        except ValueError:
+            continue
+        for t in walk(ET.fromstring(header)):
             if t.strip() and t.strip() not in seen:
                 seen.add(t.strip())
                 out.append(t)
-    body = ET.fromstring(z.read("word/document.xml")).find(_W + "body")
+    body = ET.fromstring(document).find(_W + "body")
     if body is not None:
         out.extend(walk(body))
     return "\n".join(out)
@@ -157,7 +160,8 @@ def _docx_hints(data: bytes) -> set[str]:
 
     hints: set[str] = set()
     try:
-        root = ET.fromstring(zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml"))
+        z = zipfile.ZipFile(io.BytesIO(data))
+        root = ET.fromstring(cvfacts.docx_part(z, "word/document.xml", cvfacts.DOCX_BODY_MAX))
     except Exception:
         return hints
     for p in root.iter(_W + "p"):
