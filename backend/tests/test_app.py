@@ -160,7 +160,9 @@ def test_running_the_search_counts_the_funnel_and_gives_the_offers(ola, db):
     assert ola.put("/api/search", json=SEARCH).status_code == 200
     run = ola.post("/api/search/run").json()
     assert run["funnel"] == [5, 4, 3, 3, 3, 3, 3, 2, 2]
-    assert run["scores"] == [10.0, 6.2]
+    # The second lacks Java and Kubernetes: Docker in the CV is close to Kubernetes (half of it), and React and Java, named by
+    # most of these adverts, weigh less than Kubernetes
+    assert run["scores"] == [10.0, 7.0]
     assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT")
     s = state(ola)
     assert s["searchedAt"] > 0 and s["last"] == {"left": 2, "of": 5} and s["adverts"] == 5
@@ -184,7 +186,8 @@ def test_a_skill_the_person_confirmed_counts_like_one_the_cv_gave(ola, db):
     ola.put("/api/search", json=SEARCH)
     assert ola.post("/api/search/run").json()["scores"] == [7.0]
     ola.put("/api/flow", json={"checks": {"hedge-Vue.js": True}})
-    assert ola.post("/api/search/run").json()["scores"] == [9.5]
+    # Confirmed, it counts like a skill the CV lists without dates (0.85 of one used in a job lately)
+    assert ola.post("/api/search/run").json()["scores"] == [9.1]
     assert ola.get("/api/offers").json()["offers"][0]["mu"] == [["React", 1], ["Vue.js", 1]]
 
 

@@ -68,6 +68,51 @@ def reparse() -> None:
 
 
 @app.command()
+def vocab(
+    write: bool = typer.Option(False, "--write", help="Keep the learned names and spellings in taxonomy/learned.json"),
+    top: int = typer.Option(40, help="How many of the still unknown tags to list"),
+) -> None:
+    """What the adverts' tags name and how much of it the dictionary knows; with --write it learns the rest."""
+    from rpjob.models import Offer
+    from rpjob.services import vocab as v
+
+    with get_sessionmaker()() as s:
+        tags = [list(m or []) + list(n or []) for m, n in s.execute(select(Offer.must_skills, Offer.nice_skills))]
+    if write:
+        data = v.learn(tags)
+        v.write(data)
+        typer.echo(f"learned {len(data['names'])} names and {len(data['spellings'])} spellings -> {v.LEARNED_FILE}")
+    c = v.coverage(tags)
+    typer.echo(f"{c['adverts']} adverts, {c['mentions']} skills named: {c['dictionary']} in the dictionary, {c['learned']} learned, "
+               f"{c['unknown']} unknown; {c['noise']} noise tags left out; every tag known in {c['adverts_all_known']}")
+    adverts, written = v.unknown_tags(tags)
+    learned = v._learned()["names"]
+    rest = [(written[n].most_common(1)[0][0], k) for n, k in adverts.most_common()
+            if n not in learned and not v._NOISE_RE.search(n) and n not in v._learned()["spellings"]][:top]
+    if rest:
+        typer.echo("still unknown: " + ", ".join(f"{name} ({k})" for name, k in rest))
+
+
+@app.command()
+def retag() -> None:
+    """Read the stored offers' tags again with the dictionary as it is now (after `vocab --write` or new names)."""
+    from rpjob.models import Offer
+    from rpjob.taxonomy import canonical_list
+
+    changed = 0
+    with get_sessionmaker()() as s:
+        for o in s.scalars(select(Offer)):
+            must = canonical_list(list(o.must_skills or []))
+            nice = [x for x in canonical_list(list(o.nice_skills or [])) if x not in must]
+            text = [x for x in canonical_list(list(o.text_skills or [])) if x not in must and x not in nice]
+            if (must, nice, text) != (o.must_skills, o.nice_skills, o.text_skills):
+                o.must_skills, o.nice_skills, o.text_skills = must, nice, text
+                changed += 1
+        s.commit()
+    typer.echo(f"retagged {changed} offers")
+
+
+@app.command()
 def repay() -> None:
     """Read the stored pays again (after changing how an amount's period is read). Not a change of pay: no history."""
     from rpjob.models import Offer

@@ -122,7 +122,7 @@
   ],
   "skills": {
    "C#": 155,
-   ".NET": 123,
+   ".NET": 155,
    "Azure": 93,
    "MS SQL": 129,
    "Angular": 30,
@@ -161,7 +161,7 @@
    "AWS": 66,
    "dbt": 66,
    "Snowflake": 66,
-   "SQL": 57,
+   "SQL": 123,
    "Oracle": 40,
    "Power BI": 40,
    "Tableau": 17

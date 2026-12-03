@@ -15,7 +15,7 @@ from rpjob.models import Application, CvDocument, Flow, Offer, Search
 from rpjob.services import payguess, reading
 from rpjob.services.cv import ANALYSIS_VERSION, analyze, read_cv
 from rpjob.services.offerview import company_of, offer_view
-from rpjob.services.search import Criteria, funnel, load_facts, loosen
+from rpjob.services.search import Criteria, funnel, load_facts, loosen, named_in
 
 log = logging.getLogger(__name__)
 
@@ -49,9 +49,9 @@ def search_of(s: Session, user_id: int) -> Search | None:
     return s.scalar(select(Search).where(Search.user_id == user_id))
 
 
-def skills_of(s: Session, user_id: int) -> set[str]:
+def skills_of(s: Session, user_id: int) -> reading.Have:
     cv = cv_of(s, user_id)
-    return reading.skills_of(cv.analysis if cv else None, reading.confirmed_of(flow_of(s, user_id)))
+    return reading.skills_of(cv.analysis if cv else None, reading.confirmed_of(flow_of(s, user_id)), named_in(s), len(load_facts(s)))
 
 
 def offers_by_id(s: Session, ids: list[int]) -> list[Offer]:

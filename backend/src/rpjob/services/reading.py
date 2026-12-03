@@ -8,11 +8,13 @@ There is no profile edited by hand: the skills an offer is compared with are the
 CV, plus the unsure ones the person confirmed (the analysis's "checks").
 """
 
+from collections.abc import Iterable
 from typing import Any
 
 from rpjob.models import CvDocument, Offer
 from rpjob.services.cv import LEVEL_WORDS, years_text
 from rpjob.taxonomy import SKILLS
+from rpjob.taxonomy.relations import NEAR
 
 #: A language level of the CV as the requirements count it (2 A2 ... 6 C2, 7 native); none given: B2
 LEVEL_NUMBER = {"A1": 2, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6, "ojczysty": 7}
@@ -21,15 +23,36 @@ UNKNOWN_LEVEL = 4
 POLISH_LETTERS = "ąćęłńśźż"
 POLISH_ENOUGH = 10
 
-#: A skill adverts ask for by its general name -> what in a CV shows the person works with it. Only
-#: a hint beside a gap ("W CV masz PostgreSQL. Jeśli to znasz, wystarczy dopisać."), never a match
-CLOSE_TO: dict[str, tuple[str, ...]] = {
-    "REST API": ("Node.js", "NestJS", "FastAPI", "Express", "Django", "Flask", "Spring", "ASP.NET", "Laravel"),
+#: A skill adverts ask for -> what in a CV comes close to it (taxonomy.relations.NEAR, and a few general names). A hint
+#: beside a gap ("W CV masz PostgreSQL. Jeśli to znasz, wystarczy dopisać.") and half the credit in the score, never a match
+GENERAL: dict[str, tuple[str, ...]] = {
+    "REST API": NEAR["REST API"],
     "SQL": ("PostgreSQL", "MySQL", "MS SQL", "Oracle", "MariaDB", "SQLite"),
     "NoSQL": ("MongoDB", "Redis", "Elasticsearch", "DynamoDB", "Cassandra"),
     "CI/CD": ("GitHub Actions", "GitLab CI", "Jenkins"),
 }
+CLOSE_TO: dict[str, tuple[str, ...]] = {**NEAR, **GENERAL}
 GAPS_SHOWN = 6
+#: A skill named by more than this share of the live adverts says little of a fit: it weighs less in the score
+COMMON_SHARE = 0.2
+#: What a skill the person confirmed by hand counts for: like one the CV lists; one used long ago like an old one
+CONFIRMED_CREDIT = 0.85
+CONFIRMED_STALE_CREDIT = 0.8
+
+
+class Have(set):
+    """The lower-cased names of the skills the person has (a set, as the matching always took), and what the CV says of
+    them: how sure each is (`credit`, 0-1), its months (`months`), what in the CV is close to a skill it lacks (`near`,
+    already halved), the years in IT (`years`, None without dated positions) and the names most adverts ask for (`common`)."""
+
+    def __init__(self, names: Iterable[str] = (), *, credit: dict[str, float] | None = None, months: dict[str, int] | None = None,
+                 near: dict[str, float] | None = None, years: int | None = None, common: set[str] | None = None) -> None:
+        super().__init__(names)
+        self.credit = credit or {}
+        self.months = months or {}
+        self.near = near or {}
+        self.years = years
+        self.common = common or set()
 
 
 def confirmed_of(flow: dict[str, Any] | None) -> set[str]:
@@ -37,15 +60,31 @@ def confirmed_of(flow: dict[str, Any] | None) -> set[str]:
     return {k for k, on in ((flow or {}).get("checks") or {}).items() if on}
 
 
-def skills_of(analysis: dict[str, Any] | None, confirmed: set[str]) -> set[str]:
-    """Lower-cased names of the skills the person has: read from the CV, or confirmed by them."""
+def skills_of(analysis: dict[str, Any] | None, confirmed: set[str], named: dict[str, int] | None = None, adverts: int = 0) -> Have:
+    """The skills the person has: read from the CV, or confirmed by them. `named`: how many of the `adverts` live now name
+    each skill (search.named_in), for the ones that weigh less."""
     if not analysis:
-        return set()
+        return Have()
     names = [x["name"] for x in analysis.get("skills", [])] + list(analysis.get("no_dates", []))
+    credits = {n.lower(): c for n, c in (analysis.get("credits") or {}).items()}
     for check in analysis.get("checks", []):
         if check["key"] in confirmed:
             names += check["names"]
-    return {n.lower() for n in names}
+            for n in check["names"]:
+                credits.setdefault(n.lower(), CONFIRMED_STALE_CREDIT if check["key"].startswith("stale-") else CONFIRMED_CREDIT)
+    months = {x["name"].lower(): x["months"] for x in analysis.get("skills", [])}
+    for x in analysis.get("no_dates_info", []):
+        if x.get("stated_months"):
+            months[x["name"].lower()] = x["stated_months"]
+    have = {n.lower() for n in names}
+    near: dict[str, float] = {}
+    for wanted, members in CLOSE_TO.items():
+        got = [credits.get(m.lower(), 1.0) for m in members if m.lower() in have]
+        if got and wanted.lower() not in have:
+            near[wanted.lower()] = 0.5 * max(got)
+    common = {n for n, k in (named or {}).items() if adverts and k / adverts > COMMON_SHARE}
+    years = analysis.get("total_years") if analysis.get("positions") else None
+    return Have(have, credit=credits, months=months, near=near, years=years, common=common)
 
 
 def _length(months: int) -> str:
@@ -164,7 +203,7 @@ def view(cv: CvDocument) -> dict[str, Any]:
         #: What the requirements start from; `near`: general names the CV does not use but shows work with
         #: ("SQL" beside PostgreSQL), so they are not offered among the technologies to leave out
         "facts": {"techs": a.get("focus", []), "roles": a.get("roles", []), "level": a.get("level") or "", "city": a.get("city") or "",
-                  "langs": known, "near": [n for n, members in CLOSE_TO.items() if any(m in listed for m in members)]},
+                  "langs": known, "near": [n for n, members in GENERAL.items() if any(m in listed for m in members)]},
     }
 
 
