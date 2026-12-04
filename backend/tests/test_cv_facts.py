@@ -281,3 +281,39 @@ def test_docx_parts_are_read_within_bounds():
     assert isinstance(_docx_hints(data), set)
     with zipfile.ZipFile(io.BytesIO(data)) as z, pytest.raises(ValueError):
         cvfacts.docx_part(z, "word/header1.xml")
+
+
+def test_the_view_sends_what_the_reading_tells_besides(ba, qa, dev):
+    """The analysis screen gets the new facts: years outside IT, education, certificates, team, contract, links, what the
+    person is only learning, the tools the dictionary does not know, and for each skill how sure the CV is of it and why."""
+    from datetime import datetime
+
+    from rpjob.services.reading import view
+
+    def shown(a: dict) -> dict:
+        return view(SimpleNamespace(analysis=a, text="", filename="cv.pdf", pages=1, size=1, updated_at=datetime(2026, 11, 6)))
+
+    v = shown(ba)
+    p = v["profile"]
+    assert (p["years"], p["years_all"], p["positions"], p["positions_it"]) == (8, 15, 3, 2)
+    assert p["education"] == {"degree": "magister", "field": "Informatyka i Ekonometria", "school": "Uniwersytet Ekonomiczny w Krakowie",
+                              "end": 2012, "ongoing": False}
+    assert [c["name"] for c in p["certs"]] == ["Professional Scrum Master", "IIBA"]
+    assert p["team"] == {"size": 6, "led": True}
+    assert (p["contract"], p["contract_at"]) == ("b2b", "PKO Bank Polski")
+    assert p["links"] == [{"kind": "github", "url": "github.com/ewa-przykladowa"}]
+    assert v["learning"] == ["Rust", "Go", "Python"] and v["unknown"] == ["Signavio", "Bizagi", "Balsamiq"]
+    src = {s["name"]: (s["source"]["kind"], s["source"]["of"], s["credit"]) for s in v["skills"]}
+    assert src["Business Analysis"] == ("title", "", 1.0)
+    assert src["Financial Services"] == ("domain", "", 1.0)
+    assert src["UML"] == ("via", "Enterprise Architect", 0.9)
+    assert src["SQL"] == ("basic", "", 0.6)
+    assert src["Scrum Master"] == ("cert", "Professional Scrum Master", 0.8)
+    assert src["Camunda"] == ("listed", "", 0.85)
+
+    src = {s["name"]: (s["source"]["kind"], s["source"]["of"]) for s in shown(qa)["skills"]}
+    assert src["Selenium"] == ("stated", "5 lat") and src["Performance Testing"] == ("via", "k6")
+    assert src["Playwright"] == ("job", "")
+
+    p = shown(dev)["profile"]
+    assert (p["roles_from"], p["team"], p["contract"], p["links"], p["certs"]) == ("stack", None, "", [], [])

@@ -33,6 +33,9 @@ export type Reading = {
   checks: Check[];
   profile: Profile;
   beyond: string[];
+  /** What the CV says the person is only learning (never counted), and the tools the dictionary does not know yet */
+  learning: string[];
+  unknown: string[];
   /** The longest any technology was used: the bars of the list are drawn against it */
   maxMonths: number;
 };
@@ -78,6 +81,8 @@ export function readingOf(cv: CvView): Reading {
     checks: cv.checks,
     profile: p,
     beyond: cv.beyond,
+    learning: cv.learning ?? [],
+    unknown: cv.unknown ?? [],
     maxMonths: Math.max(1, ...cv.skills.map((s) => s.months)),
   };
 }
@@ -92,6 +97,8 @@ const NO_CV: Reading = {
   checks: [],
   profile: { name: "", years: 0, since_first: 0, since: "", positions: 0, level: "", level_from: "", level_by_years: "", roles: [], city: "", languages: [] },
   beyond: [],
+  learning: [],
+  unknown: [],
   maxMonths: 1,
 };
 

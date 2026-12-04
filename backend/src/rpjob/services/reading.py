@@ -152,15 +152,20 @@ def view(cv: CvDocument) -> dict[str, Any]:
         if items:
             paper.append({"title": sec["title"], "items": items})
 
+    credits = a.get("credits") or {}
+    undated = {x["name"]: x for x in a.get("no_dates_info", [])}
     skills = [
         {
             "name": x["name"], "months": x["months"], "years": _years(x["months"]), "now": bool(x["current"]),
             "where": [{"company": w["company"] or w["role"], "dates": w["dates"], "length": _length(w["months"]), "via": w["via"] or ""}
                       for w in x.get("where", [])],
             "listed": bool(x.get("listed_in")), "last": "" if x["current"] else x["last"],
+            "credit": credits.get(x["name"], 1.0), "source": _dated_source(x),
         }
         for x in a.get("skills", [])
-    ] + [{"name": n, "months": 0, "years": "–", "now": False, "where": [], "listed": True, "last": ""} for n in a.get("no_dates", [])]
+    ] + [{"name": n, "months": 0, "years": "–", "now": False, "where": [], "listed": True, "last": "",
+          "credit": credits.get(n, 0.7), "source": _undated_source(n, undated.get(n) or {}, a.get("certs", []))}
+         for n in a.get("no_dates", [])]
 
     listed = {x["name"] for x in skills}
     languages = [{"code": x["code"], "name": x["name"], "level": x["level"], "n": LEVEL_NUMBER.get(x["level"], UNKNOWN_LEVEL)}
@@ -198,13 +203,68 @@ def view(cv: CvDocument) -> dict[str, Any]:
             "roles": a.get("roles", []),
             "city": a.get("city") or "",
             "languages": languages,
+            #: Years of all work, IT or not, and the positions in IT: "8 lat w IT · i 7 lat poza IT"
+            "years_all": a.get("total_years_all") or a.get("total_years") or 0,
+            "positions_it": a.get("positions_it", a.get("positions")) or 0,
+            #: Where the roles come from: "titles" (the positions' titles) or "stack" (the technologies used)
+            "roles_from": a.get("roles_from") or "",
+            "education": _education(a.get("education")),
+            "certs": [{"name": c["name"], "year": c.get("year") or 0} for c in a.get("certs", [])],
+            "team": {"size": team["size"], "led": bool(team.get("led"))} if (team := a.get("team")) and team.get("size") else None,
+            #: "b2b" | "uop" | "uz" | "", and the company the CV says it with
+            "contract": a.get("contract") or "",
+            "contract_at": next((c["company"] for c in a.get("contracts", []) if c.get("kind") == a.get("contract")), ""),
+            #: {"kind": "github" | "linkedin" | ..., "url": "github.com/name"}
+            "links": [{"kind": kind, "url": url} for kind, url in (a.get("links") or {}).items()],
         },
         "beyond": [x["name"] for x in a.get("competences", [])] + [x["name"] for x in a.get("domains", [])],
+        #: What the CV says the person is only learning: shown, never counted
+        "learning": a.get("learning", []),
+        #: Tools the CV lists that the dictionary does not know yet
+        "unknown": a.get("unknown", []),
         #: What the requirements start from; `near`: general names the CV does not use but shows work with
         #: ("SQL" beside PostgreSQL), so they are not offered among the technologies to leave out
         "facts": {"techs": a.get("focus", []), "roles": a.get("roles", []), "level": a.get("level") or "", "city": a.get("city") or "",
                   "langs": known, "near": [n for n, members in GENERAL.items() if any(m in listed for m in members)]},
     }
+
+
+def _dated_source(x: dict[str, Any]) -> dict[str, str]:
+    """How the reading knows a skill used at a job, for the word beside it: only through another one it implies ("via"),
+    only from the position's title or the employer's field, or named at the job ("job")."""
+    where = x.get("where", [])
+    hows = {w.get("how") for w in where}
+    if where and hows == {"implied"}:
+        return {"kind": "via", "of": next((w["via"] for w in where if w.get("via")), "")}
+    if where and hows <= {"title", "domain"}:
+        return {"kind": "title" if "title" in hows else "domain", "of": ""}
+    return {"kind": "job", "of": ""}
+
+
+def _undated_source(name: str, info: dict[str, Any], certs: list[dict[str, Any]]) -> dict[str, str]:
+    """How the reading knows a skill listed without dates; in the order services.cv credits them (listed_credit): the
+    person's own years, their rating, what implies it or a certificate, the list it stands in."""
+    if (info.get("stated_months") or 0) >= 12:
+        return {"kind": "stated", "of": _years(info["stated_months"])}
+    if info.get("rated") == "basic":
+        return {"kind": "basic", "of": ""}
+    if info.get("rated") in ("good", "advanced"):
+        return {"kind": "rated", "of": info["rated"]}
+    if info.get("implied_by"):
+        return {"kind": "via", "of": info["implied_by"][0]}
+    cert = next((c["name"] for c in certs if name in c.get("skills", [])), None)
+    if cert:
+        return {"kind": "cert", "of": cert}
+    return {"kind": "listed", "of": ""}
+
+
+def _education(e: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The highest degree the CV names: {"degree": "magister" | "inżynier" | "licencjat" | "technik" | "doktor", "field",
+    "school", "end": year or 0, "ongoing"}."""
+    if not e or not e.get("degree"):
+        return None
+    return {"degree": e["degree"], "field": e.get("field") or "", "school": e.get("school") or "", "end": e.get("end") or 0,
+            "ongoing": bool(e.get("ongoing"))}
 
 
 def _fact_changes(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:

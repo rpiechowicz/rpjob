@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty: co jeszcze pokazać w analizie CV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;color:inherit}
+.doc{max-width:1240px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:820px;color:#B5B0A6;font-size:14px;line-height:1.55}
+.new-list{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.new-list li{padding:3px 10px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03);font-size:13px;color:#B5B0A6}
+
+/* The switches: which variant, which CV */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:26px -30px 0;padding:12px 30px;background:rgba(10,9,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.seg{display:flex;padding:3px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.02)}
+.seg button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#8C877D;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.06);color:#B5B0A6;font-size:12px}
+.seg button.on{background:rgba(255,255,255,.09);color:#fff}
+.seg button.on b{background:#4460F0;color:#fff}
+.seg button:focus-visible{outline:2px solid #6F86FF;outline-offset:1px}
+.keys{font-size:12px;color:#57534A}
+
+/* The variant's note on the left, the analysis column on the right */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:40px;margin-top:30px;align-items:start}
+.note{position:sticky;top:96px}
+.note h2{margin:0;font-size:20px;letter-spacing:-0.02em}
+.note .lede{margin:10px 0 0;color:#B5B0A6;font-size:14px;line-height:1.6}
+.note h3{margin:22px 0 8px;font-size:12px;font-weight:500;letter-spacing:.06em;color:#8C877D;text-transform:uppercase}
+.note ul{margin:0;padding:0 0 0 18px;color:#B5B0A6;font-size:14px;line-height:1.6}
+.note li + li{margin-top:4px}
+.note .pro li::marker{color:#7CCFA4}
+.note .con li::marker{color:#F0A35E}
+
+/* The column as in the app: glass over the dark */
+.pane{padding:26px 30px 30px;border-radius:18px;background:linear-gradient(160deg,rgba(68,96,240,.08),transparent 40%),#131211;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.sec{margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,.07)}
+.sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding-bottom:12px}
+.hd h4{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-0.01em}
+.hd h4::before{content:"";flex:none;width:5px;height:5px;border-radius:1.5px;background:#4460F0}
+.hd .side{font-size:13px;color:#8C877D}
+.hd .who{font-size:15px;font-weight:600}
+.lede2{margin:-4px 0 12px;max-width:540px;font-size:14px;line-height:1.5;color:#B5B0A6}
+.foot{margin:12px 0 0;font-size:12px;line-height:1.5;color:#8C877D}
+.rest{margin-top:30px;padding:14px 16px;border:1px dashed rgba(255,255,255,.1);border-radius:12px;font-size:13px;line-height:1.5;color:#57534A}
+
+/* Profile rows: the coloured icon and the label, the value, where it comes from at the right edge */
+.facts{margin:0}
+.fact{display:grid;grid-template-columns:136px auto minmax(0,1fr);align-items:baseline;column-gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.fact dt{display:flex;align-items:center;gap:8px;align-self:center;font-size:13px;color:#B5B0A6}
+.fact dt svg{flex:none}
+.fact dd{margin:0}
+.fact .v{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.fact .s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:13px;color:#8C877D}
+.fact .s a{color:#93A5FF;text-decoration:none}
+.fact.nw .v::after{content:"nowe";margin-left:8px;padding:1px 5px;border-radius:4px;background:rgba(124,207,164,.12);color:#7CCFA4;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.02em;vertical-align:2px}
+.ok{color:#7CCFA4}.warn{color:#C98A52}
+
+/* Technology rows, as today: name, bar, years, chevron; a row opens why */
+.tech{list-style:none;margin:0;padding:0}
+.tech > li{border-top:1px solid rgba(255,255,255,.06)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 140px 58px 22px;align-items:center;column-gap:10px;width:100%;min-height:42px;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+.trow .nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;min-width:0}
+.trow .nm b{font-size:15px;font-weight:600}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8C877D;white-space:nowrap}
+.tag.basic{color:#C98A52}.tag.cert{color:#C9B8FF}.tag.via{color:#8C9EFF}.tag.rate{color:#7CCFA4}
+.track{display:block;height:4px;border-radius:2px;background:#22201C;overflow:hidden}
+.track i{display:block;height:100%;border-radius:2px;background:#57534A}
+.trow .y{font-size:14px;font-weight:600;text-align:right;white-space:nowrap;color:#B5B0A6}
+.trow svg{justify-self:end;transition:transform .2s}
+.tech > li.open .trow svg{transform:rotate(180deg)}
+.why{display:none;padding:2px 0 14px;font-size:13px;line-height:1.5;color:#8C877D}
+.tech > li.open .why{display:block}
+.why b{font-weight:600;color:#B5B0A6}
+.more{display:inline-flex;align-items:center;min-height:40px;margin-top:4px;padding:0 4px;border:0;background:transparent;color:#B5B0A6;font-size:14px;font-weight:600;cursor:pointer}
+
+/* Quiet tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5;color:#B5B0A6}
+.tags li{padding:3px 10px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03)}
+.tags li.dash{border-style:dashed;background:transparent;color:#8C877D}
+
+/* B: the technologies in groups by how sure the CV is of them */
+.grp{margin-top:14px}
+.grp:first-of-type{margin-top:4px}
+.gh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 8px}
+.gh .t{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.06em;color:#B5B0A6;text-transform:uppercase}
+.gh .t .k{color:#57534A}
+.meter{display:inline-flex;gap:2px}
+.meter i{display:block;width:10px;height:4px;border-radius:2px;background:#2B2924}
+.meter i.f{background:#6F86FF}
+.gh .c{font-size:12px;color:#8C877D}
+.grp .tech > li:first-child{border-top-color:rgba(255,255,255,.04)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.kv > div{display:flex;flex-direction:column;gap:1px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.kv .l{display:flex;align-items:center;gap:8px;font-size:12px;color:#8C877D}
+.kv .v{font-size:14px;font-weight:600}
+.kv .s{font-size:12px;color:#8C877D}
+
+/* C: the career on a line of years */
+.tl{position:relative;margin:2px 0 0}
+.lane{padding:8px 0 10px;border-top:1px solid rgba(255,255,255,.06)}
+.lane .lh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lane .lh b{font-size:14px;font-weight:600}
+.lane .lh span{font-size:12px;color:#8C877D}
+.lane.off .lh b{color:#8C877D}
+.lt{position:relative;height:10px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.025)}
+.lt .seg2{position:absolute;top:0;height:10px;border-radius:3px;background:#4460F0}
+.lt .seg2.b{background:#6F86FF}
+.lt .seg2.x{background:repeating-linear-gradient(135deg,#3A3732 0 4px,#2B2924 4px 8px)}
+.lt .up{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;border-radius:1px;background:#7CCFA4}
+.lt.sub{height:4px;margin-top:6px;background:transparent}
+.lt.sub .seg2{height:4px;background:#93A5FF;opacity:.7}
+.rl{margin-top:6px;font-size:12px;line-height:1.4;color:#8C877D}
+.rl .ar{color:#57534A}
+.rl .g{color:#7CCFA4}
+.rl.sub{margin-top:4px;color:#93A5FF}
+.rl.sub .mono{font-size:11px;color:#8C877D}
+.axis{position:relative;height:44px;margin-top:4px;border-top:1px solid rgba(255,255,255,.12)}
+.axis .yr{position:absolute;top:6px;font-size:11px;color:#57534A;transform:translateX(-50%)}
+.axis .mk{position:absolute;top:-5px;width:9px;height:9px;margin-left:-4.5px;border-radius:2px;transform:rotate(45deg)}
+.axis .ml{position:absolute;top:22px;font-size:11px;white-space:nowrap;transform:translateX(-50%)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:13px;color:#8C877D}
+.sum b{font-weight:600;color:#EFECE5}
+.sw{display:inline-block;width:10px;height:6px;margin-right:6px;border-radius:2px;vertical-align:1px}
+
+/* D: a paragraph a recruiter would say, its facts underlined in their colour */
+.para{margin:0;font-size:16px;line-height:1.75;color:#B5B0A6;text-wrap:pretty}
+.para b{font-weight:600;color:#EFECE5;border-bottom:1.5px solid var(--c,rgba(255,255,255,.2));padding-bottom:1px;cursor:default}
+.para b.dim{color:#8C877D;border-bottom-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:baseline;gap:7px;padding:5px 11px;border:1px solid rgba(255,255,255,.16);border-radius:8px;font-size:14px;font-weight:600;color:#EFECE5}
+.chips li small{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:#8C877D}
+.chips li.t2{border-color:rgba(255,255,255,.1);color:#C9C4BA}
+.chips li.t3{border-color:rgba(255,255,255,.07);color:#8C877D}
+.chips li.t4{border-style:dashed;border-color:rgba(255,255,255,.14);color:#8C877D;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12px;color:#8C877D}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.16)}
+.legend i.t2{border-color:rgba(255,255,255,.1)}.legend i.t3{border-color:rgba(255,255,255,.07)}.legend i.t4{border-style:dashed}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Co jeszcze pokazać w analizie CV</h1>
+  <p>Odczyt CV (wersja 9, same reguły) wie już więcej, niż pokazuje zakładka CV. Te rzeczy są w odpowiedzi API, ale nie ma ich na ekranie. Poniżej cztery sposoby, jak je pokazać w kolumnie analizy. Dane to prawdziwy odczyt trzech wymyślonych CV z testów: przełączaj je na górze, żeby zobaczyć, jak wariant znosi różne CV.</p>
+  <ul class="new-list">
+    <li>lata w IT osobno od innej pracy</li><li>wykształcenie</li><li>certyfikaty</li><li>wielkość zespołu</li><li>forma umowy</li><li>awanse</li><li>linki (GitHub, LinkedIn)</li><li>czego się uczysz (nie liczone)</li><li>pewność każdej technologii</li><li>Twoje oceny przy umiejętnościach</li><li>narzędzia, których słownik jeszcze nie zna</li>
+  </ul>
+
+  <div class="bar">
+    <div class="seg" id="vars" role="tablist" aria-label="Wariant"></div>
+    <div class="seg" id="cvs" role="tablist" aria-label="CV"></div>
+    <span class="keys mono">1–4 wariant · ← → CV</span>
+  </div>
+
+  <div class="stage">
+    <aside class="note" id="note"></aside>
+    <div class="pane" id="pane"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"id": "facts_ba_pl", "label": "Ewa · analityczka", "name": "Ewa Przykładowa", "title": "Senior Business Analyst", "city": "Warszawa", "years": 8, "yearsAll": 15, "since": "01.2019", "positions": 2, "positionsAll": 3, "level": "Senior", "levelFrom": "title", "roles": ["Analityk"], "rolesFrom": "titles", "languages": [{"name": "angielski", "level": "C1"}], "education": {"degree": "Magister", "field": "Informatyka i Ekonometria", "school": "Uniwersytet Ekonomiczny w Krakowie", "end": 2012, "ongoing": false, "it": true}, "certs": [{"name": "Professional Scrum Master", "year": 2020}, {"name": "IIBA", "year": 2020}], "team": {"size": 6, "led": true}, "contract": "B2B", "contractAt": "PKO Bank Polski", "promotions": [{"company": "PKO Bank Polski", "from": "Business Analyst", "to": "Senior Business Analyst", "year": 2021}], "links": [{"kind": "GitHub", "url": "github.com/ewa-przykladowa"}], "learning": ["Rust", "Go", "Python"], "unknown": ["Signavio", "Bizagi", "Balsamiq"], "jobs": [{"role": "Senior Business Analyst", "company": "PKO Bank Polski", "start": "2021-03", "end": null, "months": 70, "length": "5 lat 10 mies.", "it": true, "sub": "", "contract": "B2B"}, {"role": "", "company": "Projekt: bankowość mobilna", "start": "2022-03", "end": "2023-12", "months": 22, "length": "1 rok 10 mies.", "it": true, "sub": "PKO Bank Polski", "contract": "B2B"}, {"role": "Business Analyst", "company": "PKO Bank Polski", "start": "2019-01", "end": "2021-02", "months": 26, "length": "2 lata 2 mies.", "it": true, "sub": "", "contract": ""}, {"role": "Kierownik sklepu", "company": "Biedronka", "start": "2012-01", "end": "2018-12", "months": 84, "length": "7 lat", "it": false, "sub": "", "contract": ""}], "skills": [{"name": "Business Analysis", "months": 96, "years": "8 lat", "now": true, "last": "", "credit": 1.0, "basis": "z tytułu", "why": "Wynika z nazwy stanowiska.", "rating": ""}, {"name": "Financial Services", "months": 96, "years": "8 lat", "now": true, "last": "", "credit": 1.0, "basis": "z branży", "why": "Wynika z branży firmy, w której pracujesz.", "rating": ""}, {"name": "Requirements Analysis", "months": 22, "years": "1 rok", "now": false, "last": "2023", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "BPMN", "months": 22, "years": "1 rok", "now": false, "last": "2023", "credit": 1.0, "basis": "w pracy", "why": "", "rating": "zaawansowany"}, {"name": "Enterprise Architect", "months": 22, "years": "1 rok", "now": false, "last": "2023", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "UML", "months": 22, "years": "1 rok", "now": false, "last": "2023", "credit": 0.9, "basis": "z Enterprise Architect", "why": "Nie jest wpisana wprost: wynika z Enterprise Architect, którego używasz w pracy.", "rating": ""}, {"name": "SQL", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.6, "basis": "podstawy", "why": "Sam piszesz przy niej, że znasz ją w podstawach.", "rating": "podstawy"}, {"name": "Camunda", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "Lucidchart", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "Scrum Master", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.8, "basis": "certyfikat", "why": "Z certyfikatu Professional Scrum Master.", "rating": ""}], "checks": [{"names": ["User Stories", "UAT"], "why": "ostatnio w 2021 i nie ma ich w Umiejętnościach. Dodać z 1 rokiem?"}, {"names": ["Team Leadership", "Excel"], "why": "ostatnio w 2018 i nie ma ich w Umiejętnościach. Dodać z 1 rokiem?"}], "beyond": ["Prowadzenie zespołu"]}, {"id": "facts_qa_en", "label": "Tom · tester", "name": "Tom Example", "title": "QA Automation Engineer", "city": "Gdańsk", "years": 8, "yearsAll": 8, "since": "03.2019", "positions": 2, "positionsAll": 2, "level": "Senior", "levelFrom": "years", "roles": ["QA"], "rolesFrom": "titles", "languages": [{"name": "angielski", "level": "C1"}, {"name": "polski", "level": "ojczysty"}], "education": {"degree": "Licencjat", "field": "Computer Science", "school": "Gdańsk University of Technology", "end": 2019, "ongoing": false, "it": true}, "certs": [{"name": "ISTQB", "year": 2019}], "team": {"size": 4, "led": true}, "contract": "B2B", "contractAt": "Nordea", "promotions": [], "links": [{"kind": "LinkedIn", "url": "linkedin.com/in/tom-example-qa"}], "learning": ["Rust"], "unknown": [], "jobs": [{"role": "QA Automation Engineer", "company": "Nordea", "start": "2022-06", "end": null, "months": 55, "length": "4 lata 7 mies.", "it": true, "sub": "", "contract": "B2B"}, {"role": "Manual Tester", "company": "Orange Polska", "start": "2019-03", "end": "2022-05", "months": 39, "length": "3 lata 3 mies.", "it": true, "sub": "", "contract": ""}], "skills": [{"name": "Test Automation", "months": 55, "years": "4 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "Playwright", "months": 55, "years": "4 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "TypeScript", "months": 55, "years": "4 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "Financial Services", "months": 55, "years": "4 lata", "now": true, "last": "", "credit": 1.0, "basis": "z branży", "why": "Wynika z branży firmy, w której pracujesz.", "rating": ""}, {"name": "Test Design", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "dawniej", "why": "", "rating": ""}, {"name": "TestRail", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "dawniej", "why": "", "rating": ""}, {"name": "Postman", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "dawniej", "why": "", "rating": ""}, {"name": "Manual Testing", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "z tytułu", "why": "Wynika z nazwy stanowiska.", "rating": ""}, {"name": "Telecom", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "z branży", "why": "Wynika z branży firmy, w której pracujesz.", "rating": ""}, {"name": "JavaScript", "months": 55, "years": "4 lata", "now": true, "last": "", "credit": 0.9, "basis": "z TypeScript", "why": "Nie jest wpisana wprost: wynika z TypeScript, którego używasz w pracy.", "rating": ""}, {"name": "API Testing", "months": 39, "years": "3 lata", "now": false, "last": "2022", "credit": 0.8, "basis": "z Postman", "why": "Nie jest wpisana wprost: wynika z Postman, którego używasz w pracy.", "rating": ""}, {"name": "Selenium", "months": 0, "years": "–", "now": false, "last": "", "credit": 1.0, "basis": "5 lat wg CV", "why": "Piszesz przy niej: 5 lat.", "rating": "zaawansowany"}, {"name": "Cypress", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.6, "basis": "podstawy", "why": "Sam piszesz przy niej, że znasz ją w podstawach.", "rating": "podstawy"}, {"name": "k6", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "Gatling", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "Java", "months": 0, "years": "–", "now": false, "last": "", "credit": 1.0, "basis": "5 lat wg CV", "why": "Piszesz przy niej: 5 lat.", "rating": ""}, {"name": "ISTQB", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.8, "basis": "certyfikat", "why": "Z certyfikatu ISTQB.", "rating": ""}, {"name": "Performance Testing", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.8, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}], "checks": [], "beyond": ["Prowadzenie zespołu", "Finanse i płatności"]}, {"id": "facts_dev_pl", "label": "Piotr · po zmianie zawodu", "name": "Piotr Wzorcowy", "title": "Programista", "city": "Poznań", "years": 4, "yearsAll": 12, "since": "04.2023", "positions": 1, "positionsAll": 2, "level": "Mid", "levelFrom": "years", "roles": ["Frontend"], "rolesFrom": "stack", "languages": [], "education": {"degree": "Technik", "field": "Informatyczne", "school": "Technikum Informatyczne w Poznaniu", "end": 2015, "ongoing": false, "it": true}, "certs": [], "team": null, "contract": "", "contractAt": "", "promotions": [], "links": [], "learning": [], "unknown": [], "jobs": [{"role": "Programista", "company": "Software House Sp. z o.o.", "start": "2023-04", "end": null, "months": 45, "length": "3 lata 9 mies.", "it": true, "sub": "", "contract": ""}, {"role": "", "company": "Kelner, Restauracja Pod Lipą", "start": "2015-06", "end": "2023-03", "months": 94, "length": "7 lat 10 mies.", "it": false, "sub": "", "contract": ""}], "skills": [{"name": "Vue.js", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "Nuxt", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "TypeScript", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "Vitest", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 1.0, "basis": "w pracy", "why": "", "rating": ""}, {"name": "JavaScript", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 0.9, "basis": "z Vue.js", "why": "Nie jest wpisana wprost: wynika z Vue.js, którego używasz w pracy.", "rating": ""}, {"name": "HTML", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 0.9, "basis": "z Vue.js", "why": "Nie jest wpisana wprost: wynika z Vue.js, którego używasz w pracy.", "rating": ""}, {"name": "CSS", "months": 45, "years": "3 lata", "now": true, "last": "", "credit": 0.9, "basis": "z Vue.js", "why": "Nie jest wpisana wprost: wynika z Vue.js, którego używasz w pracy.", "rating": ""}, {"name": "Pinia", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "Tailwind", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.85, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}, {"name": "React", "months": 0, "years": "–", "now": false, "last": "", "credit": 0.7, "basis": "z listy", "why": "Jest w sekcji umiejętności, przy żadnym stanowisku.", "rating": ""}], "checks": [], "beyond": []}];
+const NOW = { y: 2026, m: 12 };
+
+const VARIANTS = [
+  {
+    key: "A", name: "Więcej wierszy w profilu",
+    lede: "Najbliżej dzisiejszego ekranu. Profil z CV dostaje nowe wiersze tam, gdzie CV coś mówi. Przy technologii stoi krótkie słowo, skąd ją znamy, a po rozwinięciu wiersza zdanie, ile z niej liczymy. Pod listą dwie małe sekcje: czego się uczysz i czego słownik jeszcze nie zna.",
+    pro: ["Ten sam układ i ten sam rytm co dziś: nic nie trzeba uczyć się od nowa", "Wiersz pojawia się tylko wtedy, gdy CV coś mówi, więc krótkie CV dalej jest krótkie", "Pewność widać w słowach, bez procentów na wierzchu"],
+    con: ["Profil robi się długi przy bogatym CV (u Ewy 10 wierszy)", "Kariera dalej jest tylko liczbą lat, bez kolejności stanowisk"],
+  },
+  {
+    key: "B", name: "Technologie według pewności",
+    lede: "Lista technologii dzieli się na grupy według tego, jak pewny jest odczyt. Każda grupa mówi wprost, ile z niej liczymy do dopasowania. Na dole „Czego się uczysz” jako ostatnia grupa, liczona na zero. Reszta faktów stoi pod profilem w zwartej siatce dwa na dwa.",
+    pro: ["Od razu widać, dlaczego oferta z Cypress daje mniej punktów niż z Selenium", "Wprost tłumaczy nowe liczenie dopasowania", "Siatka faktów jest krótka nawet przy bogatym CV"],
+    con: ["Zmienia kolejność listy: dziś technologie idą po latach", "Cztery nagłówki grup to więcej tekstu na ekranie"],
+  },
+  {
+    key: "C", name: "Oś kariery",
+    lede: "Doświadczenie jako linia lat. Każda firma ma swój pasek: niebieski w IT, kreskowany poza IT. Awans to zielona kreska w pasku, a projekt wewnątrz stanowiska to cienki pasek pod nim. Szkoła i certyfikaty siedzą na osi lat. Pod spodem zostają krótkie wiersze profilu i lista technologii jak w A.",
+    pro: ["Najlepiej tłumaczy, czemu liczymy 8 lat w IT, a nie 15", "Awans i projekt wewnątrz stanowiska widać bez czytania", "Szkoła i certyfikaty dostają miejsce w czasie, nie osobną tabelkę"],
+    con: ["Najwięcej nowego rysunku na ekranie", "Przy wielu krótkich pracach paski robią się wąskie, a na telefonie trzeba je ułożyć inaczej"],
+  },
+  {
+    key: "D", name: "Zdanie, jak powie rekruter",
+    lede: "Profil jako jeden akapit, który czyta się jak notatkę rekrutera. Każdy fakt jest podkreślony w swoim kolorze. Technologie są kafelkami w jednym ciągu, a ich jasność mówi o pewności: jasne z pracy, szare z listy lub pośrednio, przygaszone podstawy, z przerywanym obrysem to, czego się uczysz.",
+    pro: ["Najkrótszy: cały profil w kilku linijkach", "Mówi ludzkim językiem, bez etykiet i kolumn", "Pewność jest widoczna bez ani jednej liczby"],
+    con: ["Trudniej szybko znaleźć jedną rzecz niż w wierszach", "Tracimy słupki lat przy technologiach (lata stoją małe w kafelku)", "W ofertach wariant ze zdaniem (D) wcześniej nie przeszedł"],
+  },
+];
+
+let vi = 0, ci = 0;
+const openRows = new Set();
+let showAll = false;
+
+// ---------- Words ----------
+function plural(n, f) { const a = Math.abs(n) % 100, b = a % 10; if (n === 1) return f[0]; if (b >= 2 && b <= 4 && (a < 12 || a > 14)) return f[1]; return f[2]; }
+const yrs = (n) => `${n} ${plural(n, ["rok", "lata", "lat"])}`;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const list = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} i ${xs[xs.length - 1]}`;
+const pct = (c) => `${Math.round(c * 100)}%`;
+const LEVEL_FROM = { title: "z tytułu CV", role: "z tytułów stanowisk", years: "z lat pracy" };
+const ROLES_FROM = { titles: "z tytułów stanowisk", stack: "z technologii, których używasz", summary: "z podsumowania" };
+
+// ---------- Icons: small strokes, each fact its own hue ----------
+const ICON = {
+  exp: ['#8C9EFF', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'],
+  level: ['#7CCFA4', '<path d="M4 20h16"/><path d="M7 16V11"/><path d="M12 16V7"/><path d="M17 16V4"/>'],
+  roles: ['#C9B8FF', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+  city: ['#F0A35E', '<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'],
+  lang: ['#6CCBE0', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z"/>'],
+  edu: ['#E6C17A', '<path d="M2 9l10-5 10 5-10 5Z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>'],
+  cert: ['#F09AB8', '<circle cx="12" cy="9" r="5"/><path d="M9 13.5 8 21l4-2 4 2-1-7.5"/>'],
+  team: ['#7FD1C1', '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3 6"/>'],
+  deal: ['#B9C96B', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>'],
+  link: ['#A9B4C6', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'],
+  learn: ['#93A5FF', '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>'],
+  unk: ['#8C877D', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>'],
+};
+const icon = (k, size = 14) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${ICON[k][0]}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[k][1]}</svg>`;
+const CHEV = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+// ---------- The facts, worded once for every variant ----------
+function facts(p, { full }) {
+  const rows = [];
+  const yearsSrc = p.positions ? `od ${p.since} · ${p.positions} ${plural(p.positions, ["stanowisko", "stanowiska", "stanowisk"])}` : "brak dat przy stanowiskach";
+  const out = p.yearsAll - p.years;
+  rows.push({ k: "exp", l: "Doświadczenie", v: p.positions ? `${yrs(p.years)}${full && out > 0 ? " w IT" : ""}` : "–", s: full && out > 0 ? `${yearsSrc} · i ${yrs(out)} poza IT` : yearsSrc, nw: full && out > 0 });
+  rows.push({ k: "level", l: "Poziom", v: p.level || "–", s: p.level ? LEVEL_FROM[p.levelFrom] || "" : "nie wynika z CV" });
+  rows.push({ k: "roles", l: "Role", v: p.roles.join(" · ") || "–", s: ROLES_FROM[p.rolesFrom] || "", nw: full && p.rolesFrom === "stack" });
+  if (full && p.education) {
+    const e = p.education;
+    rows.push({ k: "edu", l: "Wykształcenie", v: `${e.degree}${e.field ? ` · ${e.field}` : ""}`, s: [e.school, e.ongoing ? "w trakcie" : e.end].filter(Boolean).join(" · "), nw: true });
+  }
+  if (full && p.certs.length) rows.push({ k: "cert", l: "Certyfikaty", v: p.certs.map((c) => c.name).join(", "), s: [...new Set(p.certs.map((c) => c.year).filter(Boolean))].join(", "), nw: true });
+  if (full && p.team) rows.push({ k: "team", l: "Zespół", v: p.team.led ? `prowadzisz ${p.team.size} ${plural(p.team.size, ["osobę", "osoby", "osób"])}` : `${p.team.size} ${plural(p.team.size, ["osoba", "osoby", "osób"])}`, s: "z opisu stanowiska", nw: true });
+  if (full && p.contract) rows.push({ k: "deal", l: "Umowa", v: p.contract, s: p.contractAt ? `w ${p.contractAt}` : "", nw: true });
+  rows.push({ k: "city", l: "Miasto", v: p.city || "–", s: p.city ? "z nagłówka CV" : "nie ma go w CV" });
+  const lead = p.languages.find((x) => x.level !== "ojczysty") || p.languages[0];
+  rows.push({ k: "lang", l: lead ? lead.name[0].toUpperCase() + lead.name.slice(1) : "Języki", v: lead ? lead.level || "bez poziomu" : "–", s: lead ? p.languages.filter((x) => x !== lead).map((x) => `${x.name} ${x.level}`).join(", ") : "nie ma ich w CV" });
+  if (full && p.links.length) rows.push({ k: "link", l: "Linki", v: p.links.map((x) => x.kind).join(" · "), s: p.links.map((x) => `<a href="https://${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>`).join(", "), nw: true, raw: true });
+  return rows;
+}
+const factRows = (rows) => `<dl class="facts">${rows.map((r) => `<div class="fact${r.nw ? " nw" : ""}"><dt>${icon(r.k)}${esc(r.l)}</dt><dd class="v">${esc(r.v)}</dd><dd class="s">${r.raw ? r.s : esc(r.s)}</dd></div>`).join("")}</dl>`;
+const profileHead = (p) => `<div class="hd"><h4>Profil z CV</h4><span class="who">${esc(p.name)}</span></div>`;
+
+// ---------- Technologies ----------
+function tagOf(s) {
+  if (s.months && s.basis === "w pracy") return s.now ? "" : `<span class="tag">do ${s.last}</span>`;
+  if (s.months && s.basis === "dawniej") return `<span class="tag">do ${s.last}</span>`;
+  const cls = s.basis === "podstawy" ? "basic" : s.basis === "certyfikat" ? "cert" : s.basis.startsWith("z ") && s.months ? "via" : s.basis.endsWith("wg CV") ? "rate" : "";
+  return `<span class="tag ${cls}">${esc(s.basis)}</span>`;
+}
+function whyOf(s) {
+  const how = s.months ? (s.why || (s.now ? `Używasz jej w pracy teraz, ${s.years}.` : `Ostatnio w pracy w ${s.last}.`)) : s.why;
+  return `${esc(how)} Do dopasowania liczymy ją w <b>${pct(s.credit)}</b>.`;
+}
+function techRows(skills, max) {
+  return `<ul class="tech">${skills.map((s) => {
+    const open = openRows.has(s.name);
+    const w = s.months ? Math.max(4, Math.round((s.months / max) * 100)) : 0;
+    return `<li class="${open ? "open" : ""}"><button type="button" class="trow" data-row="${esc(s.name)}" aria-expanded="${open}"><span class="nm"><b>${esc(s.name)}</b>${tagOf(s)}</span><span class="track"><i style="width:${w}%"></i></span><span class="y">${esc(s.years)}</span>${CHEV}</button><div class="why">${whyOf(s)}</div></li>`;
+  }).join("")}</ul>`;
+}
+const maxMonths = (p) => Math.max(1, ...p.skills.map((s) => s.months));
+function techSection(p, { side } = {}) {
+  const dated = p.skills.filter((s) => s.months).length;
+  const shown = showAll ? p.skills : p.skills.slice(0, 8);
+  return `<section class="sec"><div class="hd"><h4>Technologie</h4><span class="side mono">${side || `${p.skills.length} ${plural(p.skills.length, ["znaleziona", "znalezione", "znalezionych"])} · ${dated} z latami · ${p.skills.length - dated} bez dat`}</span></div>
+    ${techRows(shown, maxMonths(p))}
+    ${p.skills.length > 8 ? `<button type="button" class="more" data-all>${showAll ? "Pokaż mniej" : `Pokaż wszystkie (${p.skills.length})`}</button>` : ""}</section>`;
+}
+function learningSection(p) {
+  if (!p.learning.length) return "";
+  return `<section class="sec"><div class="hd"><h4>Czego się uczysz</h4><span class="side mono">nie liczymy do ofert</span></div>
+    <p class="lede2">CV mówi, że dopiero je poznajesz. Nie dajemy za nie punktów, dopóki nie pojawią się przy stanowisku albo w umiejętnościach.</p>
+    <ul class="tags">${p.learning.map((x) => `<li class="dash">${esc(x)}</li>`).join("")}</ul></section>`;
+}
+function unknownSection(p) {
+  if (!p.unknown.length) return "";
+  return `<section class="sec"><div class="hd"><h4>Tych nie znamy</h4><span class="side mono">jeszcze</span></div>
+    <p class="lede2">Wyglądają na narzędzia, ale słownik ich jeszcze nie ma, więc nie wpływają na dopasowanie. Uczy się z ogłoszeń: gdy zaczną się w nich pojawiać, policzymy je.</p>
+    <ul class="tags">${p.unknown.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+}
+const REST = `<div class="rest">Dalej bez zmian: Czego najczęściej brakuje · Do potwierdzenia · Poza technologiami · Czegoś tu brakuje?</div>`;
+
+// ---------- A ----------
+function variantA(p) {
+  return `<section class="sec">${profileHead(p)}${factRows(facts(p, { full: true }))}</section>${techSection(p)}${learningSection(p)}${unknownSection(p)}${REST}`;
+}
+
+// ---------- B ----------
+const TIERS = [
+  { key: "full", t: "Z pracy", c: "liczymy w pełni", n: 5, test: (s) => s.credit >= 0.95 },
+  { key: "high", t: "Pośrednio, z listy lub dawniej", c: "liczymy 80–90%", n: 4, test: (s) => s.credit >= 0.8 && s.credit < 0.95 },
+  { key: "low", t: "Wspomniane lub w podstawach", c: "liczymy 60–75%", n: 3, test: (s) => s.credit < 0.8 },
+];
+function variantB(p) {
+  const rows = facts(p, { full: false });
+  rows[0].v = p.positions ? `${yrs(p.years)} w IT` : "–";
+  rows[0].nw = p.yearsAll > p.years;
+  if (p.yearsAll > p.years) rows[0].s = `od ${p.since} · ${yrs(p.yearsAll)} łącznie`;
+  const more = [];
+  if (p.education) more.push(["edu", "Wykształcenie", `${p.education.degree}${p.education.field ? ` · ${p.education.field}` : ""}`, [p.education.school, p.education.end].filter(Boolean).join(" · ")]);
+  if (p.certs.length) more.push(["cert", "Certyfikaty", p.certs.map((c) => c.name).join(", "), [...new Set(p.certs.map((c) => c.year).filter(Boolean))].join(", ")]);
+  if (p.team) more.push(["team", "Zespół", p.team.led ? `prowadzisz ${p.team.size} ${plural(p.team.size, ["osobę", "osoby", "osób"])}` : `${p.team.size} ${plural(p.team.size, ["osoba", "osoby", "osób"])}`, "z opisu stanowiska"]);
+  if (p.contract) more.push(["deal", "Umowa", p.contract, p.contractAt ? `w ${p.contractAt}` : ""]);
+  if (p.promotions.length) more.push(["level", "Awans", `${p.promotions[0].from} → ${p.promotions[0].to}`, `${p.promotions[0].company}${p.promotions[0].year ? ` · ${p.promotions[0].year}` : ""}`]);
+  if (p.links.length) more.push(["link", "Linki", p.links.map((x) => x.kind).join(" · "), p.links.map((x) => x.url).join(", ")]);
+  const kv = more.length ? `<div class="kv" style="margin-top:14px">${more.map(([k, l, v, s]) => `<div><span class="l">${icon(k, 12)}${esc(l)}</span><span class="v">${esc(v)}</span><span class="s">${esc(s)}</span></div>`).join("")}</div>` : "";
+  const max = maxMonths(p);
+  const groups = TIERS.map((t) => ({ ...t, items: p.skills.filter(t.test) })).filter((g) => g.items.length);
+  const meter = (n) => `<span class="meter" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "f" : ""}"></i>`).join("")}</span>`;
+  const learn = p.learning.length ? `<div class="grp"><div class="gh"><span class="t">${meter(0)}Uczysz się <span class="k">${p.learning.length}</span></span><span class="c mono">nie liczymy</span></div><ul class="tags">${p.learning.map((x) => `<li class="dash">${esc(x)}</li>`).join("")}</ul></div>` : "";
+  return `<section class="sec">${profileHead(p)}${factRows(rows)}${kv}</section>
+    <section class="sec"><div class="hd"><h4>Technologie</h4><span class="side mono">według tego, jak pewne jest CV</span></div>
+      ${groups.map((g) => `<div class="grp"><div class="gh"><span class="t">${meter(g.n)}${esc(g.t)} <span class="k">${g.items.length}</span></span><span class="c mono">${esc(g.c)}</span></div>${techRows(g.items, max)}</div>`).join("")}
+      ${learn}
+      <p class="foot">Oferta, która wymaga czegoś z dolnych grup, daje mniej punktów niż ta, która wymaga czegoś z pracy. Żeby to zmienić, wpisz technologię przy stanowisku, na którym jej używasz.</p>
+    </section>${unknownSection(p)}${REST}`;
+}
+
+// ---------- C ----------
+const ym = (s) => { const [y, m] = s.split("-").map(Number); return y * 12 + (m - 1); };
+function variantC(p) {
+  const nowM = NOW.y * 12 + NOW.m - 1;
+  const jobs = p.jobs.map((j) => ({ ...j, a: ym(j.start), b: j.end ? ym(j.end) : nowM }));
+  // The school's end and the certificates on the axis, one mark a year: two in one year share it, or their words collide
+  const byYear = {};
+  const put = (y, name, c) => { (byYear[y] = byYear[y] || { names: [], cs: new Set() }).names.push(name); byYear[y].cs.add(c); };
+  if (p.education && p.education.end) put(p.education.end, p.education.degree.toLowerCase(), ICON.edu[0]);
+  p.certs.filter((c) => c.year).forEach((c) => put(c.year, c.name.replace(/^Professional /, ""), ICON.cert[0]));
+  const marks = Object.entries(byYear).map(([y, m]) => ({ y: Number(y), t: `${m.names.join(", ")} ${y}`, c: m.cs.size > 1 ? "#B5B0A6" : [...m.cs][0], dot: [...m.cs][0] }));
+  const lo = Math.min(...jobs.map((j) => j.a), ...marks.map((m) => m.y * 12)) - 6;
+  const hi = nowM + 3;
+  const x = (m) => `${(((m - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+  // A lane per company: its positions in a row, a promotion where one ends and the next begins, its projects under it
+  const lanes = [];
+  jobs.filter((j) => !j.sub).forEach((j) => {
+    const name = j.company || j.role;
+    let lane = lanes.find((l) => l.name === name);
+    if (!lane) lanes.push((lane = { name, it: j.it, parts: [], subs: [] }));
+    lane.parts.push(j);
+  });
+  jobs.filter((j) => j.sub).forEach((j) => { const lane = lanes.find((l) => l.name === j.sub); if (lane) lane.subs.push(j); });
+  lanes.forEach((l) => { l.parts.sort((a, b) => a.a - b.a); l.a = l.parts[0].a; l.b = Math.max(...l.parts.map((q) => q.b)); });
+  lanes.sort((a, b) => b.b - a.b || b.a - a.a);
+  const months = (n) => n >= 12 ? `${yrs(Math.round(n / 12))}` : `${n} mies.`;
+  const laneHtml = lanes.map((l) => {
+    const promo = p.promotions.find((q) => q.company === l.name);
+    const segs = l.parts.map((q, i) => `<span class="seg2${l.it ? (i % 2 ? " b" : "") : " x"}" style="left:${x(q.a)};width:calc(${x(q.b + 1)} - ${x(q.a)})" title="${esc(q.role || q.company)}"></span>`).join("");
+    const ups = promo ? l.parts.slice(1).map((q) => `<span class="up" style="left:${x(q.a)}" title="awans"></span>`).join("") : "";
+    // The roles in one line under the bar, in their order: positioned under their segments they run into each other
+    const roles = l.parts.map((q) => q.role).filter(Boolean).map(esc).join(' <span class="ar">→</span> ');
+    const label = `${roles}${promo ? ` <span class="g">· awans ${promo.year || ""}</span>` : ""}`;
+    const deal = l.parts.find((q) => q.contract);
+    const subs = l.subs.map((s) => `<div class="lt sub"><span class="seg2" style="left:${x(s.a)};width:calc(${x(s.b + 1)} - ${x(s.a)})"></span></div><div class="rl sub">${esc(s.company)} <span class="mono">· ${esc(s.length)}</span></div>`).join("");
+    return `<div class="lane${l.it ? "" : " off"}"><div class="lh"><b>${esc(l.name)}</b><span class="mono">${l.it ? "" : "poza IT · "}${months(l.b - l.a + 1)}${deal ? ` · ${esc(deal.contract)}` : ""}</span></div>
+      <div class="lt">${segs}${ups}</div>${label.trim() ? `<div class="rl">${label}</div>` : ""}${subs}</div>`;
+  }).join("");
+  const y0 = Math.ceil(lo / 12), y1 = Math.floor(hi / 12);
+  const step = y1 - y0 > 10 ? 3 : 2;
+  const years = []; for (let y = y0; y <= y1; y++) if ((y - y0) % step === 0) years.push(y);
+  const axis = `<div class="axis">${years.map((y) => `<span class="yr mono" style="left:${x(y * 12)}">${y}</span>`).join("")}${marks.map((m) => {
+    const at = ((m.y * 12 + 6 - lo) / (hi - lo)) * 100;
+    // Near an edge the label leans inwards instead of centring on its mark, so it stays inside the column
+    const lean = at < 14 ? "translateX(-8px)" : at > 86 ? "translateX(calc(-100% + 8px))" : "translateX(-50%)";
+    return `<span class="mk" style="left:${x(m.y * 12 + 6)};background:${m.dot}"></span><span class="ml" style="left:${x(m.y * 12 + 6)};color:${m.c};transform:${lean}">${esc(m.t)}</span>`;
+  }).join("")}</div>`;
+  const out = p.yearsAll - p.years;
+  const sum = `<div class="sum"><span><span class="sw" style="background:#4460F0"></span><b>${yrs(p.years)}</b> w IT</span>${out > 0 ? `<span><span class="sw" style="background:repeating-linear-gradient(135deg,#3A3732 0 3px,#2B2924 3px 6px)"></span><b>${yrs(out)}</b> poza IT, nie liczymy</span>` : ""}${p.learning.length ? `<span>teraz uczysz się: <b>${esc(list(p.learning))}</b></span>` : ""}</div>`;
+  const rows = facts(p, { full: true }).filter((r) => !["exp", "edu", "cert"].includes(r.k));
+  return `<section class="sec"><div class="hd"><h4>Kariera z CV</h4><span class="who">${esc(p.name)}</span></div>${sum}<div class="tl" style="margin-top:12px">${laneHtml}</div>${axis}</section>
+    <section class="sec"><div class="hd"><h4>Profil</h4><span class="side mono">${p.level ? `${esc(p.level)} · ${LEVEL_FROM[p.levelFrom] || ""}` : ""}</span></div>${factRows(rows.filter((r) => r.k !== "level"))}</section>
+    ${techSection(p)}${unknownSection(p)}${REST}`;
+}
+
+// ---------- D ----------
+function variantD(p) {
+  const f = (k, text, title) => `<b style="--c:${ICON[k][0]}" title="${esc(title || "")}">${esc(text)}</b>`;
+  const parts = [];
+  const cur = p.jobs.find((j) => !j.end && !j.sub && j.it) || p.jobs.find((j) => !j.sub && j.it);
+  const out = p.yearsAll - p.years;
+  // The CV's own title first (the level beside it when the title does not say it), then the city: a name in the nominative,
+  // since "z miasta Warszawa" reads as a form and the right case of a city cannot be made by rule
+  const title = p.title || p.roles.join(" i ") || "IT";
+  const levelIn = p.level && !title.toLowerCase().includes(p.level.toLowerCase());
+  let s1 = `${f("roles", title, p.title ? "z nagłówka CV" : ROLES_FROM[p.rolesFrom])}${levelIn ? `, poziom ${f("level", p.level, LEVEL_FROM[p.levelFrom])}` : ""}${p.city ? `, ${f("city", p.city, "z nagłówka CV")}` : ""}. `;
+  s1 += `Masz ${f("exp", `${yrs(p.years)} w IT`, `od ${p.since}`)}${out > 0 ? `, a wcześniej <b class="dim" title="tej pracy nie liczymy do lat w IT">${yrs(out)} poza IT</b>` : ""}.`;
+  if (p.rolesFrom === "stack") s1 += ` Z technologii wychodzi rola ${f("roles", p.roles.join(" i "), ROLES_FROM.stack)}.`;
+  parts.push(s1);
+  if (cur) {
+    const promo = p.promotions.find((q) => q.company === cur.company);
+    const same = cur.role && cur.role === p.title;
+    const tail = `${cur.contract ? ` na ${f("deal", cur.contract, "z opisu stanowiska")}` : ""}${promo ? `, po ${f("level", `awansie w ${promo.year}`, `${promo.from} → ${promo.to}`)}` : ""}`;
+    // "Sp. z o.o." ends the sentence by itself
+    parts.push(`${cur.end ? "Ostatnio" : "Teraz"} ${same || !cur.role ? "" : `${f("exp", cur.role, cur.length)} `}w ${esc(cur.company)}${tail}${!tail && cur.company.endsWith(".") ? "" : "."}`);
+  }
+  if (p.team) parts.push(p.team.led ? `Prowadzisz ${f("team", `zespół ${p.team.size} ${plural(p.team.size, ["osoby", "osób", "osób"])}`, "z opisu stanowiska")}.` : `Pracujesz w ${f("team", `zespole ${p.team.size} ${plural(p.team.size, ["osoby", "osób", "osób"])}`, "z opisu stanowiska")}.`);
+  if (p.education) parts.push(`${f("edu", `${p.education.degree}${p.education.field ? `, ${p.education.field}` : ""}`, [p.education.school, p.education.end].filter(Boolean).join(" · "))}.`);
+  if (p.certs.length) parts.push(`${p.certs.length > 1 ? "Certyfikaty" : "Certyfikat"} ${list(p.certs.map((c) => f("cert", c.name, c.year ? String(c.year) : "")))}.`);
+  const lead = p.languages.find((x) => x.level !== "ojczysty");
+  if (lead) parts.push(`${f("lang", `${lead.name[0].toUpperCase()}${lead.name.slice(1)} ${lead.level}`, "z sekcji Języki")}.`);
+  if (p.links.length) parts.push(`W CV jest ${list(p.links.map((x) => `<b style="--c:${ICON.link[0]}" title="${esc(x.url)}">${esc(x.kind)}</b>`))}.`);
+  if (p.learning.length) parts.push(`Uczysz się: <b class="dim" title="nie liczymy do ofert">${esc(list(p.learning))}</b>. Tego jeszcze nie liczymy.`);
+  const tier = (s) => s.credit >= 0.95 ? "" : s.credit >= 0.8 ? "t2" : "t3";
+  const chips = [...p.skills].sort((a, b) => b.credit - a.credit || b.months - a.months);
+  const unk = p.unknown.length ? `<p class="foot" style="margin-top:14px">Nie znamy jeszcze: ${esc(p.unknown.join(", "))}. Nie wpływają na dopasowanie, dopóki słownik się ich nie nauczy.</p>` : "";
+  return `<section class="sec">${profileHead(p)}<p class="para">${parts.join(" ")}</p></section>
+    <section class="sec"><div class="hd"><h4>Technologie</h4><span class="side mono">${p.skills.length} ${plural(p.skills.length, ["znaleziona", "znalezione", "znalezionych"])}</span></div>
+      <ul class="chips">${chips.map((s) => `<li class="${tier(s)}" title="${esc(s.why || (s.now ? "w pracy teraz" : s.last ? `w pracy do ${s.last}` : ""))} · liczymy ${pct(s.credit)}">${esc(s.name)}${s.months ? `<small>${esc(s.years)}</small>` : s.basis !== "z listy" ? `<small>${esc(s.basis)}</small>` : ""}</li>`).join("")}${p.learning.map((x) => `<li class="t4">${esc(x)}<small>uczysz się</small></li>`).join("")}</ul>
+      <div class="legend"><span><i></i>z pracy</span><span><i class="t2"></i>pośrednio, z listy, dawniej</span><span><i class="t3"></i>wspomniane, podstawy</span>${p.learning.length ? `<span><i class="t4"></i>uczysz się, nie liczymy</span>` : ""}</div>
+      ${unk}
+    </section>${REST}`;
+}
+
+const RENDER = [variantA, variantB, variantC, variantD];
+
+function draw() {
+  const v = VARIANTS[vi], p = DATA[ci];
+  document.getElementById("vars").innerHTML = VARIANTS.map((x, i) => `<button type="button" role="tab" aria-selected="${i === vi}" class="${i === vi ? "on" : ""}" data-v="${i}"><b>${x.key}</b>${esc(x.name)}</button>`).join("");
+  document.getElementById("cvs").innerHTML = DATA.map((x, i) => `<button type="button" role="tab" aria-selected="${i === ci}" class="${i === ci ? "on" : ""}" data-c="${i}">${esc(x.label)}</button>`).join("");
+  document.getElementById("note").innerHTML = `<h2>${v.key} · ${esc(v.name)}</h2><p class="lede">${esc(v.lede)}</p><h3>Za</h3><ul class="pro">${v.pro.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h3>Przeciw</h3><ul class="con">${v.con.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  document.getElementById("pane").innerHTML = RENDER[vi](p);
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-v],[data-c],[data-row],[data-all]");
+  if (!t) return;
+  if (t.dataset.v) { vi = Number(t.dataset.v); }
+  else if (t.dataset.c) { ci = Number(t.dataset.c); openRows.clear(); showAll = false; }
+  else if (t.dataset.row) { const n = t.dataset.row; openRows.has(n) ? openRows.delete(n) : openRows.add(n); }
+  else if ("all" in t.dataset) { showAll = !showAll; }
+  draw();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea")) return;
+  if (/^[1-4]$/.test(e.key)) { vi = Number(e.key) - 1; draw(); }
+  else if (e.key === "ArrowRight") { ci = (ci + 1) % DATA.length; openRows.clear(); showAll = false; draw(); }
+  else if (e.key === "ArrowLeft") { ci = (ci + DATA.length - 1) % DATA.length; openRows.clear(); showAll = false; draw(); }
+});
+draw();
+</script>
+</body>
+</html>

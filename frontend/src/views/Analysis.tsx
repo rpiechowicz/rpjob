@@ -8,7 +8,7 @@ import { Pill, Title } from "@/ui/Title";
 
 import { checksNow, cvOnFile, dropNewCv, keepChecks, keepNewCv, keepPicks, MAX_FOCUS, type NewCv, NO_DIFF, picksNow, searchedNow, sendNewCv, TOTAL_MS, TOTAL_TEXT } from "./analysis/data";
 import { AppFoot, StartFoot } from "./analysis/Foot";
-import { Beyond, Confirm, Diff, Gaps, Missing, Profile, Technologies } from "./analysis/Results";
+import { Beyond, Confirm, Diff, Gaps, Learning, Missing, Profile, roleSourceOf, Technologies, Unknown } from "./analysis/Results";
 import { Rules, stepAt } from "./analysis/Rules";
 import { Sheet } from "./analysis/Sheet";
 import { ease, useReading } from "./analysis/useReading";
@@ -235,7 +235,7 @@ function View({ mode }: { mode: Mode }) {
               {app || done ? (
                 <div className={`c-res${app && busy ? " dim" : ""}`}>
                   {app ? <Diff open={fresh} since={stored.file.since} diff={diff} onHover={setHover} /> : null}
-                  <Profile profile={said.profile} years={years} roleSource={app ? "z tytułów stanowisk" : "trafią do wyszukiwania"} onHover={setHover} />
+                  <Profile profile={said.profile} years={years} roleSource={app ? roleSourceOf(said.profile) : "trafią do wyszukiwania"} onHover={setHover} />
                   <Technologies
                     app={app}
                     skills={skills}
@@ -251,6 +251,8 @@ function View({ mode }: { mode: Mode }) {
                     onAll={() => setAll((v) => !v)}
                     onHover={setHover}
                   />
+                  <Learning items={said.learning} />
+                  <Unknown items={said.unknown} />
                   {app && phase === "rest" ? <Gaps gaps={gaps} /> : null}
                   <Confirm app={app} checks={said.checks} on={checks} onToggle={toggle} onHover={setHover} />
                   <Beyond items={said.beyond} />
