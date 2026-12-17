@@ -1,4 +1,4 @@
-"""The fetch schedule: the portals' offers at FETCH_HOURS (7:00 and 15:00, Warsaw time).
+"""The fetch schedule: the portals' offers at FETCH_HOURS (once a day, 18:00 Warsaw time).
 
 A worker that was off at one of its hours makes up for it when it starts: a portal with no good
 run since the last hour is fetched at once (the machine this runs on is not always on).

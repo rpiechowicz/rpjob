@@ -5,8 +5,8 @@ The site's own frontend reads a public JSON API:
   reaches 10 000 offers at most, so the list is walked once per experience level.
 - GET /api/candidate-api/offers/{slug}: one offer; it adds the advert's text and the company's size.
 
-The list already says nearly everything (required and welcome skills, languages, pay per contract,
-work mode, the day it expires), so an offer is whole before its detail is read.
+The list already says much (required and welcome skills, languages, pay per contract, work mode, the
+day it expires); the detail adds the advert's own words, which the requirements are read out of.
 """
 
 import logging
@@ -33,9 +33,6 @@ PAGE = 1000
 #: One walk's reach (the API refuses from + itemsCount over it)
 REACH = 10_000
 LEVELS = ["intern", "junior", "mid", "senior", "manager", "c_level"]
-#: The advert's text adds little here: it is read for these categories only, a few hundred a run, the newest first
-DETAIL_CATEGORIES = ["backend", "fullstack", "frontend"]
-MAX_DETAILS_PER_RUN = 400
 
 #: JustJoin's category -> ours (NFJ's names). One not listed is not kept (HR, marketing, sales, "other")
 CATEGORY = {
@@ -202,6 +199,7 @@ def parse_detail(d: dict[str, Any]) -> Detail:
         languages=_languages(d),
         # The advert is one text: the requirements are read out of it
         requirements_html=d.get("body"),
+        whole=True,
         description_html=d.get("body"),
         remote_days=days if isinstance(days, int) else None,
         mode=d.get("workplaceType") if d.get("workplaceType") in ("remote", "hybrid", "office") else None,

@@ -2,6 +2,8 @@
 
     technologies, role, level, where, pay, contract, language, not wanted
 
+The role is what the advert's title names (taxonomy.roles.role_of), the portal's category where it names none.
+
 An empty choice lets everything through. The funnel says how many adverts are left after each
 requirement, which is what the search view counts down; the adverts that pass all eight are the
 person's offers. Offers are read into plain facts once and cached until the offers table changes
@@ -16,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from rpjob.models import Offer, Search
-from rpjob.taxonomy.roles import CATEGORY_ROLE, LEVEL_COVERS, ROLES
+from rpjob.taxonomy.roles import LEVEL_COVERS, ROLES, role_of
 
 _SENIORITY_LEVEL = {s: lv for lv, ss in LEVEL_COVERS.items() for s in ss}
 STEPS = ("tech", "role", "level", "where", "pay", "contract", "language", "excluded")
@@ -96,7 +98,7 @@ def facts_of(o: Offer) -> Facts:
     return Facts(
         id=o.id,
         company_id=o.company_id,
-        role=CATEGORY_ROLE.get(o.category or "", "Inne"),
+        role=role_of(o.category, o.title),
         levels=frozenset(_SENIORITY_LEVEL[s] for s in o.seniority or [] if s in _SENIORITY_LEVEL),
         mode=o.mode,
         cities=frozenset(o.cities or []),

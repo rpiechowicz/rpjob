@@ -23,7 +23,7 @@ def fetch(
     list_file: Path | None = typer.Option(None, help="Read the NFJ list from a saved /api/posting JSON instead"),
     source: str | None = typer.Option(None, help="Only this portal (nfj, ...); every one when left out"),
 ) -> None:
-    """Fetch the offers now (what the worker does at 7:00 and 15:00)."""
+    """Fetch the offers now (what the worker does at its hour)."""
     from rpjob.services.ingest import run_source
     from rpjob.sources import SOURCES
 
@@ -123,13 +123,15 @@ def repay() -> None:
     with get_sessionmaker()() as s:
         for o in s.scalars(select(Offer).where(Offer.pay_raw.is_not(None))):
             raw = dict(o.pay_raw or {})
-            if not raw or any(isinstance(r, dict) and "said" in r for r in raw.values()):
+            if not raw:
                 continue
             pay: dict = {"pay_raw": {}}
             for kind, r in raw.items():
                 if not isinstance(r, dict):
                     continue
-                one = pay_from_types({kind: {"period": r.get("period"), "range": [r.get("min"), r.get("max")]}}, r.get("currency") or "PLN")
+                # Read from what the advert called it, where we had read it otherwise
+                written = {"period": r.get("said") or r.get("period"), "range": [r.get("min"), r.get("max")]}
+                one = pay_from_types({kind: written}, r.get("currency") or "PLN")
                 pay["pay_raw"] |= one["pay_raw"]
                 pay |= {k: v for k, v in one.items() if k in PAY_FIELDS}
             if pay["pay_raw"] == raw:

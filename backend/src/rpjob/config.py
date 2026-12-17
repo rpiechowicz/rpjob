@@ -24,12 +24,17 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://rpjob:rpjob@127.0.0.1:5434/rpjob"
 
     timezone: str = "Europe/Warsaw"
-    #: Hours the worker fetches offers at (comma-separated in the environment)
-    fetch_hours: Annotated[list[int], NoDecode] = [7, 15]
+    #: Hours the worker fetches offers at (comma-separated in the environment). Once a day, at 18:00: nine in ten
+    #: adverts of a day are up by then (the portals publish from 8 to 17), and the fetch is done before the evening
+    fetch_hours: Annotated[list[int], NoDecode] = [18]
 
-    #: NFJ detail pages (requirements, tasks, benefits) are fetched only for these categories.
-    #: Empty = every IT category. The list itself always covers all of IT.
-    nfj_detail_categories: Annotated[list[str], NoDecode] = ["backend", "fullstack", "frontend"]
+    #: Detail pages (the advert's text: requirements, tasks, benefits) are fetched only for these categories.
+    #: Empty = every IT category, on every portal. The list itself always covers all of IT.
+    detail_categories: Annotated[list[str], NoDecode] = []
+    #: At most this many detail pages from one portal in one run (a first run after a long break has thousands to read)
+    max_details_per_run: int = 4000
+    #: This many detail pages failing one after another end the round: the portal is refusing us, not one advert
+    detail_failures_stop: int = 12
     #: An unchanged offer's detail is fetched again after this many days
     detail_refresh_days: int = 7
 
@@ -80,7 +85,7 @@ class Settings(BaseSettings):
     def allowed_origins(self) -> set[str]:
         return {self.app_url.rstrip("/"), *(o.rstrip("/") for o in self.cors_origins)}
 
-    @field_validator("fetch_hours", "nfj_detail_categories", "cors_origins", mode="before")
+    @field_validator("fetch_hours", "detail_categories", "cors_origins", mode="before")
     @classmethod
     def _lists(cls, value: object) -> object:
         return _split(value)
