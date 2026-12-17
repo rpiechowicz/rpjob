@@ -2,7 +2,7 @@
 //   - the database, the API and the worker in Docker (the API restarts when backend/src changes),
 //   - the frontend on this machine (Vite: a change shows in the browser at once), opened in the browser.
 // your@address: an account is made for it if there is none; sign in with it and the code 000000.
-// --fetch: fetch the offers from No Fluff Jobs now, in the background (the first time takes long).
+// --fetch: fetch the offers from the portals now, in the background (the first time takes long).
 // Without an address: http://localhost:5173/demo opens the sample account.
 const { spawnSync, spawn } = require("child_process");
 const fs = require("fs");

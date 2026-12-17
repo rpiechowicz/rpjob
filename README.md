@@ -1,6 +1,6 @@
 # rpjob
 
-Prywatny agregator ofert pracy w IT: pobiera ogłoszenia z No Fluff Jobs, czyta Twoje CV i układa oferty od najlepiej
+Prywatny agregator ofert pracy w IT: pobiera ogłoszenia z No Fluff Jobs, JustJoin.it i solid.jobs, czyta Twoje CV i układa oferty od najlepiej
 dopasowanej. Backend: FastAPI + Postgres (`backend/`). Frontend: React + Vite (`frontend/`). Makiety widoków i zasady ich
 przenoszenia: `design/`.
 
@@ -22,8 +22,8 @@ To jedno polecenie:
 Logowanie: podany adres i kod **000000** (tylko lokalnie; maile z kodami nie są wysyłane).
 
 - `node dev.cjs` (bez adresu) otwiera konto przykładowe: `http://localhost:5173/demo`.
-- `node dev.cjs twoj@adres.pl --fetch` dodatkowo pobiera w tle oferty z No Fluff Jobs (pierwszy raz trwa długo;
-  bez tego worker pobiera je o 7:00 i 15:00).
+- `node dev.cjs twoj@adres.pl --fetch` dodatkowo pobiera w tle oferty ze wszystkich portali (pierwszy raz trwa długo;
+  bez tego worker pobiera je raz dziennie o 18:00).
 - Zatrzymanie: Ctrl+C kończy frontend; backend: `docker compose --profile full down`.
 
 ## Sprawdzanie zmian
@@ -40,4 +40,4 @@ i `develop`.
 
 ## Praca nad kodem
 
-Zmiany idą na gałąź `develop`.
+Zmiany idą na gałąź `develop`. Co jest do zrobienia i w jakiej kolejności: [ROADMAP.md](ROADMAP.md).
