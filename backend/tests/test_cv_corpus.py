@@ -14,6 +14,7 @@ from datetime import date
 
 import pytest
 
+from rpjob.api.dev import SAMPLE_CV
 from rpjob.services.cv import (
     _one,
     analyze,
@@ -131,7 +132,7 @@ def test_files_that_cannot_be_read_say_so():
 
 def test_never_breaks_on_odd_input():
     """Shuffled, cut, salted with junk: the analysis comes back whole every time, with sane positions."""
-    base = (DIR.parent / "cv_sample.txt").read_text(encoding="utf8").split("\n") + \
+    base = SAMPLE_CV.read_text(encoding="utf8").split("\n") + \
         (DIR.parent / "cv_layered.txt").read_text(encoding="utf8").split("\n")
     junk = ["", " ", "–", "2019 –", "obecnie", "• ", "D O Ś", "|||", "Firma:", "Stanowisko:", "od 2019", "III 2019 – II 2018",
             "2099 – 2100", "1960 – 1965", "", "ﬁ", "a" * 600, "Doświadczenie", "Skills: ", "(4 years 2 months)",

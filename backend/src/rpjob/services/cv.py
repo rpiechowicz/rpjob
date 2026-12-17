@@ -10,8 +10,16 @@
 4. Skills from the same dictionary the offers use (rpjob.taxonomy); in lists ("Stack: ...", skill
    groups) every item is looked up whole, so short names like Vue or Express count there. A skill
    named in a position gets its months (overlaps once); one only "integrated with" does not.
-5. Level from the title words (header first) and the years; roles from the titles.
-6. Languages (A1-C2, native, also with the level on the next line) and the city.
+   A name the adverts use that the dictionary lacks (taxonomy learned.json) counts too; an item of a
+   skills list known to neither is kept as "unknown", for the dictionary to learn.
+5. How sure each skill is ("credit"): used in a job lately, used long ago, only implied, only listed,
+   rated by the person ("Python – zaawansowany", "Docker (3 lata)", ★★★☆☆), only in a project or a
+   course. What the CV says is only being learned ("uczę się Rusta") is no skill.
+6. A project with its own dates inside a position is part of it, not a position; years in IT are
+   counted apart from other work; level from the title words (header first) and those years; roles
+   from the titles, or from the stack when the titles say none.
+7. Languages (A1-C2, native, also with the level on the next line), the city, certificates, the
+   highest degree, the biggest team, the form of contract, links to profiles (also behind a link's text).
 
 What is unsure (named with "a bit", not used for years) goes to "checks" for the user to decide.
 Everything keeps its place in the text, so the app shows where each finding came from.
@@ -24,12 +32,15 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from rpjob.taxonomy import find_spans, group_of
+from rpjob.services import cvfacts
+from rpjob.taxonomy import find_learned, find_spans, group_of, is_noise, learned_name
+from rpjob.taxonomy.relations import IMPLIES as _IMPLIES
+from rpjob.taxonomy.relations import implied_by
 from rpjob.taxonomy.roles import CITY_ALIASES
 from rpjob.taxonomy.skills import _index, _norm
 
 #: Bump when the rules change: a stored CV is read again with the new ones
-ANALYSIS_VERSION = 8
+ANALYSIS_VERSION = 9
 MAX_CHARS = 120_000
 
 # ---------- Text ----------
@@ -57,10 +68,7 @@ def normalize_text(text: str) -> str:
     return _PUA.sub(" ", text)
 
 
-#: What a CV's file may hold: its text unpacked, the page headers read, its pages
-MAX_DOCX_BODY = 20_000_000
-MAX_DOCX_HEADER = 2_000_000
-MAX_DOCX_HEADERS = 6
+#: The pages a CV's file may have (what a DOCX may unpack to is cvfacts.docx_part's to say)
 MAX_PDF_PAGES = 40
 
 
@@ -74,10 +82,8 @@ def _docx_text(data: bytes) -> str:
     from defusedxml import ElementTree as ET  # an uploaded file: no entity expansion, no external entities
 
     z = zipfile.ZipFile(io.BytesIO(data))
-    headers = sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n))[:MAX_DOCX_HEADERS]
     # A few kilobytes of zip can unpack to gigabytes: every part is measured before it is read
-    if z.getinfo("word/document.xml").file_size > MAX_DOCX_BODY or any(z.getinfo(n).file_size > MAX_DOCX_HEADER for n in headers):
-        raise ValueError("Za duży dokument")
+    document = cvfacts.docx_part(z, "word/document.xml", cvfacts.DOCX_BODY_MAX)
 
     def own(p) -> str:
         out: list[str] = []
@@ -138,15 +144,43 @@ def _docx_text(data: bytes) -> str:
 
     out: list[str] = []
     seen: set[str] = set()
-    for name in headers:
-        for t in walk(ET.fromstring(z.read(name))):
+    for name in sorted(n for n in z.namelist() if re.fullmatch(r"word/header\d*\.xml", n))[: cvfacts.DOCX_PARTS_MAX]:
+        try:
+            header = cvfacts.docx_part(z, name)
+        except ValueError:
+            continue
+        for t in walk(ET.fromstring(header)):
             if t.strip() and t.strip() not in seen:
                 seen.add(t.strip())
                 out.append(t)
-    body = ET.fromstring(z.read("word/document.xml")).find(_W + "body")
+    body = ET.fromstring(document).find(_W + "body")
     if body is not None:
         out.extend(walk(body))
     return "\n".join(out)
+
+
+def _docx_hints(data: bytes) -> set[str]:
+    """Paragraphs in a heading style or bold throughout: the document's own headings (and titles, names)."""
+    import zipfile
+
+    from defusedxml import ElementTree as ET
+
+    hints: set[str] = set()
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        root = ET.fromstring(cvfacts.docx_part(z, "word/document.xml", cvfacts.DOCX_BODY_MAX))
+    except Exception:
+        return hints
+    for p in root.iter(_W + "p"):
+        style = p.find(f"{_W}pPr/{_W}pStyle")
+        runs = [r for r in p.iter(_W + "r") if "".join(t.text or "" for t in r.iter(_W + "t")).strip()]
+        bold = bool(runs) and all(r.find(f"{_W}rPr/{_W}b") is not None for r in runs)
+        name = (style.get(_W + "val") or "") if style is not None else ""
+        if bold or re.match(r"(?:heading|nag[lł][oó]wek|title|tytu[lł])", name, re.I):
+            t = "".join(x.text or "" for x in p.iter(_W + "t")).strip()
+            if 2 < len(t) <= 48:
+                hints.add(hint_key(t))
+    return hints
 
 
 def split_columns(text: str) -> str:
@@ -191,7 +225,39 @@ def split_columns(text: str) -> str:
     return "\n".join(out + lefts + rights)
 
 
-def _pdf_texts(data: bytes) -> tuple[list[str], int]:
+def hint_key(text: str) -> str:
+    """A line as the font hints know it: folded, without spaces (letter-spaced headings are the same line)."""
+    return re.sub(r"[\s:]+", "", fold(normalize_text(text)))
+
+
+def _pdf_hints(reader: Any) -> set[str]:
+    """Lines set larger than the body text, or in bold: the PDF's own headings (and its titles, names, companies;
+    the reading sorts those out)."""
+    chunks: list[tuple[str, float, bool]] = []
+
+    def visit(text: str, cm: Any, tm: Any, font: Any, size: float) -> None:
+        if not text or not text.strip():
+            return
+        scale = abs(tm[3]) if tm and tm[3] else 1.0
+        scale *= abs(cm[3]) if cm and cm[3] else 1.0
+        name = str((font or {}).get("/BaseFont", "")) if hasattr(font, "get") else ""
+        chunks.append((text.strip(), round(size * scale, 1), "bold" in name.lower() or "black" in name.lower()))
+
+    try:
+        for page in reader.pages[:6]:
+            page.extract_text(visitor_text=visit)
+    except Exception:
+        return set()
+    weight: dict[float, int] = {}
+    for t, sz, _ in chunks:
+        weight[sz] = weight.get(sz, 0) + len(t)
+    if not weight:
+        return set()
+    body = max(weight, key=weight.get)
+    return {hint_key(t) for t, sz, bold in chunks if 2 < len(t) <= 48 and (sz >= body * 1.12 or bold)}
+
+
+def _pdf_texts(data: bytes) -> tuple[list[str], int, set[str]]:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(data))
@@ -203,6 +269,7 @@ def _pdf_texts(data: bytes) -> tuple[list[str], int]:
     if len(reader.pages) > MAX_PDF_PAGES:
         # Reading takes time with every page, and no CV has this many
         raise ValueError(f"Ten plik ma ponad {MAX_PDF_PAGES} stron. To na pewno CV?")
+    hints = _pdf_hints(reader)
     texts = ["\n".join(page.extract_text() or "" for page in reader.pages)]
     try:
         layout = [page.extract_text(extraction_mode="layout") or "" for page in reader.pages]
@@ -211,21 +278,26 @@ def _pdf_texts(data: bytes) -> tuple[list[str], int]:
     for t in ("\n".join(split_columns(p) for p in layout), "\n".join(layout)) if layout else ():
         if t.strip() and t not in texts:
             texts.append(t)
-    return texts, len(reader.pages)
+    return texts, len(reader.pages), hints
 
 
 def extract_candidates(data: bytes, filename: str) -> tuple[list[str], int]:
     """Every way of reading the file's text (a PDF: plain, keeping its layout, column by column) and its
     page count. A ValueError says what cannot be read."""
+    return _extract(data, filename)[:2]
+
+
+def _extract(data: bytes, filename: str) -> tuple[list[str], int, set[str]]:
+    """extract_candidates, and the lines the file sets as headings (bigger, bold, a heading style)."""
     name = filename.lower()
     if data[:4] == b"\xd0\xcf\x11\xe0":
         raise ValueError("To stary format Worda (.doc). Zapisz CV jako PDF albo DOCX.")
     if name.endswith(".pdf") or data[:5] == b"%PDF-":
-        texts, pages = _pdf_texts(data)
-        return [normalize_text(t) for t in texts], pages
+        texts, pages, hints = _pdf_texts(data)
+        return [normalize_text(t) for t in texts], pages, hints
     if name.endswith(".docx") or data[:2] == b"PK":
         text = normalize_text(_docx_text(data))
-        return [text], max(1, round(len(text) / 2800))
+        return [text], max(1, round(len(text) / 2800)), _docx_hints(data)
     raise ValueError("Obsługujemy PDF i DOCX")
 
 
@@ -320,10 +392,16 @@ HEADINGS: dict[str, tuple[str, ...]] = {
     "interests": ("zainteresowania", "hobby", "interests", "hobbies"),
     "contact": ("kontakt", "dane kontaktowe", "contact", "contact information", "contact info", "dane osobowe",
                 "personal information", "personal details", "informacje osobiste"),
+    "volunteer": ("wolontariat", "volunteering", "volunteer experience", "volunteer work", "dzialalnosc spoleczna",
+                  "dzialalnosc dodatkowa", "organizacje", "organizations", "memberships", "czlonkostwo"),
+    "talks": ("publikacje", "publications", "wystapienia", "konferencje", "conferences", "talks", "prelekcje", "speaking"),
+    "additional": ("dodatkowe informacje", "informacje dodatkowe", "additional information", "inne", "other", "misc",
+                   "referencje", "references", "linki", "links", "social media", "online"),
 }
 SECTION_NAME = {"experience": "Doświadczenie", "skills": "Umiejętności", "languages": "Języki", "education": "Edukacja",
                 "projects": "Projekty", "certs": "Certyfikaty", "summary": "O mnie", "strengths": "Mocne strony",
-                "interests": "Zainteresowania", "contact": "Kontakt"}
+                "interests": "Zainteresowania", "contact": "Kontakt", "volunteer": "Wolontariat", "talks": "Wystąpienia",
+                "additional": "Dodatkowe informacje"}
 #: What the descriptions say besides technologies: ways of working (matched in folded text, so
 #: Polish without diacritics). Shown with where they come from; not used for matching offers.
 COMPETENCES: tuple[tuple[str, str, re.Pattern[str]], ...] = tuple((k, n, re.compile(p)) for k, n, p in (
@@ -529,11 +607,130 @@ ROLE_MAP = [("Fullstack", r"full[\s-]?stack"), ("Frontend", r"front[\s-]?end|ui 
             ("Data", r"\bdata\b|machine learning|\bml\b|\bbi\b"), ("QA", r"\bqa\b|tester|test automation"),
             ("Security", r"security|bezpiecze"), ("Embedded", r"embedded"), ("Architekt", r"architect|architekt"),
             ("PM", r"project manager|product owner|product manager|scrum master"), ("Analityk", r"analyst|analityk"),
-            ("UX", r"\bux\b|\bui designer|product designer")]
+            ("UX", r"\bux\b|\bui designer|product designer"),
+            ("Support", r"help ?desk|service desk|\bit support|support (?:engineer|specialist)|technical support"
+                        r"|wsparci\w* (?:it|techniczn)"),
+            ("ERP", r"\bsap\b|\berp\b|\babap\b|dynamics 365|\bodoo\b"), ("GameDev", r"\bgame\w*|\bgier\b|gamedev|unity developer")]
 HEDGE = re.compile(r"\b(trochę|troche|podstaw\w*|basic\w*|familiar|some|elementarn\w*)\b", re.IGNORECASE)
 #: Named in a position only as what it talks to: "integrated with a PHP / Laravel backend"
-WEAK = re.compile(r"\b(integrat\w* (?:with|into)|interfac\w* with|zintegrowan\w* z|integracj\w* z|"
+WEAK = re.compile(r"\b(integrat\w* (?:with|into)|interfac\w* with|zintegrowan\w* z|integracj\w* z|work\w* closely with|together with|"
+                  r"report\w* to|razem z|pod kierownictwem|"
                   r"wsp[oó][lł]prac\w* z|in collaboration with|alongside|connected to|po[lł][aą]czon\w* z)\b", re.IGNORECASE)
+#: A position's title names these as the person's own work ("Business Analyst", "Scrum Master"); in a sentence
+#: the same words name a colleague, so only the title counts
+TITLE_SKILLS: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(p, re.I), c) for p, c in (
+    (r"\bproject manager\b|\bkierownik\w* projekt\w*|\bdelivery manager\b", "Project Management"),
+    (r"\bproduct (?:owner|manager)\b", "Product Management"),
+    (r"\bbusiness analyst\b|\banalityk\w* biznesow\w*", "Business Analysis"),
+    (r"\bsystems? analyst\b|\banalityk\w* systemow\w*", "System Analysis"),
+    (r"\bdata analyst\b|\banalityk\w* danych\b", "Data Analysis"),
+    (r"\bscrum master\b", "Scrum Master"),
+    (r"\b(?:team|tech|technical|engineering) (?:lead|leader|manager)\b|\blider\w* (?:zespo\w*|techniczn\w*)|\bkierownik\w* zespo\w*"
+     r"|\bhead of\b|\bengineering manager\b", "Team Leadership"),
+    (r"\bsolutions? architect\b|\barchitekt\w* rozwi[aą]za\w*", "Solution Architecture"),
+    (r"\b(?:software|system|application|it) architect\b|\barchitekt\w* (?:oprogramowania|system\w*|it|aplikacji)\b",
+     "Software Architecture"),
+    (r"\bmanual (?:tester|qa)\b|\btester\w*\b(?! automat)", "Manual Testing"),
+    (r"\b(?:test )?automation (?:tester|engineer)\b|\bautomat\w* test\w*|\btester\w* automat\w*|\bqa automation\b|\bsdet\b",
+     "Test Automation"),
+    (r"\bhelp ?desk\b|\bservice desk\b|\bit support\b|\bwsparci\w* (?:it|techniczn\w*|u[zż]ytkownik\w*)|\bsupport (?:engineer|specialist)\b"
+     r"|\btechnik\w* it\b|\bit technician\b", "IT Support"),
+    (r"\b(?:ux|ui|ux/ui|ui/ux|product) designer\b|\bprojektant\w* (?:ux|ui|interfejs\w*)", "UX Design"),
+    (r"\bux research\w*\b", "UX Research"),
+    (r"\bsre\b|\bsite reliability\b", "SRE"),
+    (r"\bpenetration tester\b|\bpentester\b|\bethical hacker\b", "Penetration Testing"),
+    (r"\bsoc analyst\b|\banalityk\w* soc\b", "Incident Response"),
+))
+
+
+def title_skills(role: str) -> list[str]:
+    """What a position's title says the person did: "QA Automation Engineer" -> Test Automation (not manual testing)."""
+    out = [c for pat, c in TITLE_SKILLS if pat.search(role or "")]
+    if "Test Automation" in out and "Manual Testing" in out and not re.search(r"manual", role, re.I):
+        out.remove("Manual Testing")
+    return out
+
+
+#: The kind of business a position was in: (the company's or the title's words, the description's words, the skill),
+#: matched in folded text. A bank's name says it; a description only with words that name the business, not "a payment"
+DOMAIN_SKILLS: tuple[tuple[re.Pattern[str], re.Pattern[str], str], ...] = tuple((re.compile(o), re.compile(t), c) for o, t, c in (
+    (r"bank\w*|fintech|\bleasing|brokerage|dom maklerski|\btfi\b|financial|finanse|payments?\b|revolut|\bpaypal|\bblik\b",
+     r"core banking|bankowo\w*|banking|sektor\w* (?:bankow|finansow)\w*|dla bank\w*|for (?:an? |one of the )?(?:\w+ )?banks?\b|fintech"
+     r"|capital markets|trading platform|brokerage|dom\w* maklersk\w*|financial (?:services|sector|institutions?)|instytucj\w* finansow\w*",
+     "Financial Services"),
+    (r"insurance|ubezpiecz\w*|\bpzu\b|\bwarta\b|allianz|\baxa\b|generali|ergo hestia|\baviva\b|\buniqa\b|compensa|\blink4\b|metlife"
+     r"|\baegon\b|signal iduna|interrisk",
+     r"insurance|ubezpiecz\w*|underwriting|claims? (?:handling|processing|management)|likwidacj\w* szk[oó]d", "Insurance"),
+    (r"e-?commerce|\ballegro\b|zalando|\bebay\b|\bolx\b|modivo|eobuwie|\bceneo\b|answear|morele|x-kom|e-?shop|sklep\w* internetow",
+     r"e-?commerce|sklep\w* internetow\w*|online (?:shop|store)s?|marketplace|shopping cart|checkout|magento|shopify|prestashop"
+     r"|woocommerce", "E-commerce"),
+    (r"\btelco\b|telecom\w*|telekom\w*|\borange\b|polkomtel|t-mobile|\bnetia\b|vectra|\bupc\b|ericsson|\bnokia\b|vodafone|\bp4\b",
+     r"\btelco\b|telecom\w*|telekomunikac\w*|\boss/bss\b|\bbss\b|\b5g\b|\blte\b|operator\w* (?:telekomunik|komork)\w*|mobile operators?",
+     "Telecom"),
+    (r"automotive|motoryzac\w*|volkswagen|\bbmw\b|mercedes|daimler|stellantis|\bfiat\b|toyota|\bvolvo\b|scania|\baptiv\b|\bdelphi\b"
+     r"|\bvaleo\b|\bzf\b|tesla|\bskoda\b|\baudi\b|porsche|faurecia|forvia|\bharman\b",
+     r"automotive|motoryzac\w*|samochod\w*|autosar|\becu\b|in-vehicle|infotainment|\badas\b|pojazd\w*|vehicles?", "Automotive"),
+))
+
+
+def domain_skills(company: str, role: str, lines: list[str]) -> list[str]:
+    """The business a position was in, from its company and title, or its description's words for it."""
+    head = fold(f"{company} {role}")
+    body = fold(" ".join(lines))
+    return [c for org, txt, c in DOMAIN_SKILLS if org.search(head) or txt.search(body)]
+
+
+#: A position in IT by its title (a CV may hold years of other work: those are no years in IT)
+IT_ROLE = re.compile(r"developer|programist|programmer|software|tester|\bqa\b|devops|\bsre\b|administrat\w*|\bit\b|help ?desk"
+                     r"|service desk|support engineer|data (?:engineer|scien\w*|analy\w*)|\bbi\b|front[\s-]?end|back[\s-]?end"
+                     r"|full[\s-]?stack|scrum master|product owner|architect|architekt|cloud|security|cyber|bezpiecze\w*|network|sieci"
+                     r"|analityk|analyst|\bux\b|\bui\b|machine learning|\bml\b|\bai\b|embedded|\berp\b|\bsap\b|\bcrm\b|salesforce|\bweb\b"
+                     r"|\bphp\b|java|python|\.net|informaty\w*|teleinformaty\w*|in[zż]ynier\w* (?:oprogramowania|system\w*|danych)"
+                     r"|(?:software|systems?|test|data|platform|cloud|network|devops|qa|ml|computer) engineer|technik\w* it", re.I)
+#: Skills that alone do not make a position IT work: a shop's spreadsheets, a construction site's project management
+NOT_IT_GROUPS = {"domain", "management", "compliance"}
+NOT_IT_SKILLS = {"Excel", "Microsoft 365", "Google Workspace", "Windows", "Data Analysis"}
+#: A dated line inside a position that heads a project of it, not another job
+_PROJECT_HEAD = re.compile(r"^\s*(?:projekt\w*|project|klient|client|dla klienta|for (?:a )?client)\b")
+#: The labels a position's description has ("Obowiązki:", "Key achievements"): never a section of their own
+_ENTRY_LABEL = re.compile(r"^\s*(?:obowiazk\w*|zadania|zakres\w*|responsibilit\w*|duties|achievements?|key achievements|osiagniec\w*"
+                          r"|projekty|projects?|key projects|technologie|technologies|stack|tools|narzedzia|srodowisko|environment"
+                          r"|opis|description|tasks|main tasks|glowne zadania|sukcesy|results|rezultaty)\b")
+#: The words a contract is named with, kept out of a position's company: "Senior Dev | Acme | B2B"
+_CONTRACT_PART = re.compile(r"(?:b2b|uop|umowa o prace|umowa zlecenie|umowa o dzielo|kontrakt(?: b2b)?|contract|freelance|self-employed"
+                            r"|full[- ]time|part[- ]time|(?:pelny|caly) etat|pol etatu|1/2 etatu)")
+#: "5 lat doświadczenia w Javie", "3+ years of experience with React and Node.js": years for the skills named next
+STATED_SKILL = re.compile(r"(\d{1,2})\+?\s*(?:years?|yrs?|lat[a]?)\s+(?:of\s+)?(?:(?:commercial|professional|hands-on)\s+)?"
+                          r"(?:experience\s+|do[sś]wiadczenia\s+(?:komercyjnego\s+|zawodowego\s+)?)?"
+                          r"(?:with|in|using|w|z|programowania w)\s+",
+                          re.I)
+LEVEL_RANK = {"Junior": 1, "Mid": 2, "Senior": 3, "Lead": 4}
+_RATE_RANK = {"basic": 0, "good": 1, "advanced": 2}
+#: Without a title that names a role: the role the stack shows ("Vue, Nuxt, Pinia" -> Frontend), each group with how much
+#: it says (a developer lists Docker and Jest too: they say less of the role than Spring does)
+STACK_ROLES = {"frontend": ("Frontend", 1.0), "backend": ("Backend", 1.0), "api": ("Backend", 0.6), "mobile": ("Mobile", 1.0),
+               "cloud": ("DevOps", 0.5), "infra": ("DevOps", 0.7), "network": ("DevOps", 0.7), "data": ("Data", 1.0),
+               "ai": ("Data", 1.0), "testing": ("QA", 0.4), "security": ("Security", 1.0), "embedded": ("Embedded", 1.0),
+               "analysis": ("Analityk", 1.0), "management": ("PM", 0.5), "design": ("UX", 1.0), "erp": ("ERP", 1.0)}
+#: Databases: every backend has one, they make no data engineer
+DATABASES = {"SQL", "PostgreSQL", "MySQL", "MS SQL", "Oracle", "SQLite", "MariaDB", "MongoDB", "Redis", "NoSQL", "Elasticsearch",
+             "DynamoDB", "Cassandra", "Cosmos DB", "DB2", "PL/SQL", "Neo4j", "ORM", "Firebase"}
+
+
+def stack_roles(weights: dict[str, float]) -> list[str]:
+    """Roles from how much of each group a CV shows (months, a listed skill counting as a few): the roles near the top."""
+    by_role: dict[str, float] = {}
+    for g, w in weights.items():
+        if g in STACK_ROLES:
+            role, share = STACK_ROLES[g]
+            by_role[role] = by_role.get(role, 0) + w * share
+    if not by_role:
+        return []
+    top = max(by_role.values())
+    roles = [r for r, w in sorted(by_role.items(), key=lambda kv: -kv[1]) if w >= 0.5 * top][:3]
+    if "Frontend" in roles and "Backend" in roles:
+        roles.insert(0, "Fullstack")
+    return roles[:3]
 LOCATION = re.compile(r"\b(remote|zdalnie|zdalna|hybrid|hybrydowo|hybrydowa|on-?site|onsite|stacjonarnie|w biurze|office)\b", re.IGNORECASE)
 STRONG_SEP = re.compile(r"\s+(?:\||·|•|—|–|@)\s+|\s{3,}")
 WEAK_SEP = re.compile(r"\s+(?:-|at|w)\s+|,\s+")
@@ -576,6 +773,11 @@ STATED_YEARS = re.compile(r"(?:nearly|almost|over|ponad|prawie|blisko|około|ok\
                           re.IGNORECASE)
 
 
+def level_in(text: str) -> str | None:
+    """The level a title's words name: "Senior Java Developer" -> Senior."""
+    return next((lvl for lvl, pat in LEVEL_WORDS if pat.search(text or "")), None)
+
+
 def plural(n: int, forms: tuple[str, str, str]) -> str:
     a, b = abs(n) % 100, abs(n) % 10
     if n == 1:
@@ -600,7 +802,7 @@ def _exact(token: str) -> str | None:
     if n in idx:
         return idx[n]
     stripped = re.sub(r"\s*\d+(?:[./]\d+)*\+?$", "", n)  # "Vue 2.6", "Nuxt 2/3", "Java 21"
-    return idx.get(stripped)
+    return idx.get(stripped) or learned_name(token) or learned_name(stripped)
 
 
 def is_list_line(line: str) -> bool:
@@ -621,15 +823,8 @@ def is_skill_items(line: str) -> bool:
     return hits == len(items) or (len(items) >= 3 and hits >= 0.7 * len(items))
 
 
-#: Using one means using the other: Nuxt is Vue, NestJS runs on Node.js, Laravel is PHP...
-IMPLIES: dict[str, tuple[str, ...]] = {
-    "Nuxt": ("Vue.js", "JavaScript"), "Pinia": ("Vue.js",), "Vuex": ("Vue.js",), "Vuetify": ("Vue.js",), "Quasar": ("Vue.js",),
-    "Vue.js": ("JavaScript", "HTML", "CSS"), "React": ("JavaScript", "HTML", "CSS"), "Angular": ("JavaScript", "HTML", "CSS"),
-    "Svelte": ("JavaScript", "HTML", "CSS"),
-    "Next.js": ("React", "JavaScript"), "React Native": ("React", "JavaScript"), "Redux": ("React",),
-    "NestJS": ("Node.js",), "Express.js": ("Node.js",), "Laravel": ("PHP",), "Symfony": ("PHP",),
-    "Spring": ("Java",), "ABAP": ("SAP",), "Django": ("Python",), "FastAPI": ("Python",), "Flask": ("Python",), ".NET": ("C#",),
-}
+#: Using one means using the other: Nuxt is Vue, NestJS runs on Node.js, Laravel is PHP (taxonomy.relations)
+IMPLIES: dict[str, tuple[str, ...]] = _IMPLIES
 
 
 #: Names that are also plain words ("go", "rust", "node"): counted in running text only written as names
@@ -637,7 +832,8 @@ IMPLIES: dict[str, tuple[str, ...]] = {
 _AMBIGUOUS = {"Go": "Go", "Golang": "Go", "Rust": "Rust", "Swift": "Swift", "Ruby": "Ruby", "Dart": "Dart", "Spark": "Apache Spark",
               "Rails": "Ruby on Rails", "Helm": "Helm", "Electron": "Electron", "Express": "Express.js", "Node": "Node.js",
               "Mongo": "MongoDB", "Bash": "Linux", "Unix": "Linux", "Lambda": "AWS", "S3": "AWS", "SQS": "AWS", "ECS": "AWS"}
-_AMBIGUOUS_RE = re.compile(r"(?<![\w.+#/-])(" + "|".join(sorted(_AMBIGUOUS, key=len, reverse=True)) + r")(?![\w+#])")
+_AMBIGUOUS_RE = re.compile(r"(?<![\w.+#/-])(" + "|".join(sorted(_AMBIGUOUS, key=len, reverse=True)) + r")(?![\w+#])"
+                           r"|(?<![\w.+#/&'’-])([CR])(?![\w+#&'’-])")  # the languages C and R, never "C-level" or "R&D"
 
 
 def skill_spans(line: str) -> list[tuple[int, int, str]]:
@@ -647,8 +843,12 @@ def skill_spans(line: str) -> list[tuple[int, int, str]]:
     if found:
         for m in _AMBIGUOUS_RE.finditer(line):
             if not any(a < m.end() and m.start() < b for a, b, _ in found):
-                found.append((m.start(), m.end(), _AMBIGUOUS[m.group(1)]))
-    if is_list_line(line):
+                found.append((m.start(), m.end(), _AMBIGUOUS.get(m.group(1) or "") or m.group(2)))
+    if found or is_list_line(line):
+        # The adverts' own names ("TestRail", "Apache Beam"), where the line names skills already
+        found += find_learned(line, found)
+    # "Rust, Go": two items are a list too (one alone is a title or a word: "Business Analyst", "Express")
+    if is_list_line(line) or (re.search(r"[,;·|]", line) and is_skill_items(line)):
         lead = STACK_PREFIX.match(line) or _GROUP_RE.match(fold(line))
         start = lead.end() if lead else 0
         for m in re.finditer(r"[^,;·|•]+", line[start:]):
@@ -689,6 +889,12 @@ class Entry:
     lines: list[Line] = field(default_factory=list)
     skills: list[str] = field(default_factory=list)
     weak: list[str] = field(default_factory=list)
+    #: A project inside a position ("Projekt: bankowość mobilna", its own dates within the position's): the position's name
+    sub_of: str = ""
+    #: The form of contract its header names: b2b, uop, uz
+    contract: str | None = None
+    #: Work in IT (by its title or the technologies it names): only these count as years in IT
+    it: bool = True
 
     @property
     def months(self) -> int:
@@ -783,6 +989,8 @@ def _split_head(text: str) -> tuple[str, str, str]:
     parts = [_tidy(p) for p in STRONG_SEP.split(text) if _tidy(p)]
     if len(parts) <= 1:
         parts = [_tidy(p) for p in WEAK_SEP.split(text) if _tidy(p)] if text.strip() else []
+    # "B2B", "(umowa o pracę)": the contract, not the company
+    parts = [p for p in parts if not _CONTRACT_PART.fullmatch(fold(p).strip("() "))]
     places = [p for p in parts if _is_place(p)]
     rest = [p for p in parts if not _is_place(p)]
     location = " · ".join(places)
@@ -796,7 +1004,9 @@ def _split_head(text: str) -> tuple[str, str, str]:
     return rest[role_i], company, location
 
 
-def analyze(text: str, pages: int, filename: str, today: date | None = None) -> dict[str, Any]:
+def analyze(text: str, pages: int, filename: str, today: date | None = None, hints: set[str] | None = None) -> dict[str, Any]:
+    """`hints`: the lines the file sets apart as headings (bigger or bold type, hint_key of each): a line there the
+    dictionary of headings does not know starts a section of its own, when it reads like a heading."""
     today = today or date.today()
     now = (today.year, today.month)
     # A CV is a few pages: past MAX_CHARS it is not one, and reading it all would only take time
@@ -825,8 +1035,33 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             if k_name is not None:
                 name_block = (k_name, k_head)
 
+    def hinted_heading(k: int, at: str) -> bool:
+        """A line set in heading type that no heading of the dictionary names: a section of its own ("Toolbox",
+        "Hackathony"), unless it is a title, a company, a date, a skill, a place, a name, a label or a sentence."""
+        t = lines_raw[k][0].strip()
+        if not hints or hint_key(t) not in hints or not sections:
+            return False
+        f = fold(t)
+        # "Side Activities" reads like a name too: it is the person's name only where the header has none yet
+        named_up = [ln.text for ln in header.lines[:6] if _name_like(ln.text)]
+        if _name_like(t) and (not named_up or t in named_up):
+            return False
+        if (len(t.split()) > 5 or len(t) > 40 or not re.search(r"[^\W\d_]{3}", t) or re.search(r"\d", t) or ROLE_WORDS.search(t)
+                or find_range(t) or skill_spans(t) or _is_place(t) or _GROUP_RE.match(f) or SCHOOL.search(t)
+                or LANG_RE.search(t) or _ENTRY_LABEL.match(f) or _sentence(t) or CITY_RE.search(t) or "@" in t):
+            return False
+        nxt = [x for x, _ in lines_raw[k + 1:k + 7]]
+        if at in ("experience", "projects", "education", "volunteer"):
+            # In a list of positions or projects, bold lines are their names: a heading has no dates under it
+            if t.endswith(":") or any(find_range(x) for x in nxt):
+                return False
+            if at == "projects" and nxt and not (is_list_line(nxt[0]) or is_skill_items(nxt[0])):
+                return False
+        return True
+
     cur = header
     in_group = False
+    others = 0
     for idx, (t, b) in enumerate(lines_raw):
         if name_block and name_block[0] <= idx < name_block[1]:
             header.lines.append(Line(t, b))
@@ -834,6 +1069,11 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
         key = heading_of(t)
         if key and not b:
             cur = section(key, t)
+            in_group = False
+            continue
+        if not key and not b and hinted_heading(idx, cur.key):
+            others += 1
+            cur = section(f"other-{others}", _tidy(t).rstrip(":").strip() or t)
             in_group = False
             continue
         # "Skills: React, TypeScript", "Języki: angielski B2": a heading with its content on one line
@@ -856,6 +1096,15 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             continue
         in_group = group if cur.key == "skills" else False
         cur.lines.append(Line(t, b, label=only_label and cur.key == "skills"))
+
+    # A section of its own that is a list of skills ("Toolbox", "Chmura"): part of the skills, its title a group's label
+    for sec in [s for s in sections if s.key.startswith("other-")]:
+        body = [ln for ln in sec.lines if ln.text.strip()]
+        listy = [ln for ln in body if (is_list_line(ln.text) and skill_spans(ln.text)) or is_skill_items(ln.text)]
+        if body and len(listy) >= 0.6 * len(body):
+            sections.remove(sec)
+            del by_key[sec.key]
+            section("skills", "Umiejętności").lines += [Line(sec.title, label=True)] + sec.lines
 
     # Positions: each date range in the experience section starts one. Without that section (no headings,
     # an unknown one), the part with the most dated roles is the experience
@@ -952,10 +1201,14 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
                 group = ""
             claimed |= head
             heads.append((head, Entry(role=_pretty_role(role), company=company, location=location,
-                                      dates=ln.text[m.start():m.end()], start=start, end=end, current=current)))
+                                      dates=ln.text[m.start():m.end()], start=start, end=end, current=current,
+                                      contract=cvfacts.contract_of(" ".join(lines[k].text for k in sorted(head))))))
         for n, (head, e) in enumerate(heads):
             stop = min(heads[n + 1][0]) if n + 1 < len(heads) else len(lines)
             e.lines = [lines[k] for k in range(max(head) + 1, stop) if k not in claimed]
+            # "Forma współpracy: B2B" under the header
+            e.contract = e.contract or next((cvfacts.contract_of(x.text) for x in e.lines[:4]
+                                             if len(x.text) <= 50 and cvfacts.contract_of(x.text)), None)
         # A school with dates is not a job: back to the education
         for _head, e in heads:
             if not ROLE_WORDS.search(e.role or "") and SCHOOL.search(f"{e.role} {e.company}"):
@@ -963,6 +1216,13 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
                 edu.lines += [Line(" · ".join(x for x in (e.company, e.role, e.dates) if x))] + e.lines
                 continue
             entries.append(e)
+        # A project with its own dates inside an earlier position, with no title of a job ("Projekt: bankowość mobilna
+        # 03.2019 – 12.2020", "Klient: PZU"): part of that position. Its skills keep its own months
+        for k, e in enumerate(entries):
+            host = next((p for p in entries[:k] if not p.sub_of and p.start <= e.start and e.end <= p.end), None)
+            if host is not None and (not ROLE_WORDS.search(e.role or "") or _PROJECT_HEAD.match(fold(e.company or ""))):
+                e.sub_of = host.company or host.role or host.dates
+                e.contract = e.contract or host.contract
         exp.entries = entries
         # A "Stack: ..." line the PDF put elsewhere (after the last page, in another section) goes
         # to the position whose skills it shares most with
@@ -1037,16 +1297,23 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     implied_from: dict[str, list[str]] = {}
     named_spans: dict[str, list] = {}
     where_by_skill: dict[str, list[dict[str, Any]]] = {}
+    learning: list[str] = []
     pos = 0
     for e in entries:
         found: list[str] = []
         weak: list[str] = []
         stacked: list[str] = []
+        how: dict[str, str] = {}
         for t in [e.role] + [ln.text for ln in e.lines]:
             # A clause that only connects to it: from "integrated with" to the end of the sentence
             weak_from = [(w.start(), (t.find(".", w.end()) + 1 or len(t) + 1) - 1) for w in WEAK.finditer(t)]
+            # "chcę poznać Rusta", "currently learning Go": not used there
+            learn_from = cvfacts.learning_spans(t)
             in_stack = bool(STACK_PREFIX.match(t))
             for a, _b, canon in skill_spans(t):
+                if any(ls <= a < le for ls, le in learn_from):
+                    learning.append(canon)
+                    continue
                 first_pos.setdefault(canon, pos + a)
                 if HEDGE.search(t[max(0, a - 22):a]):
                     hedged.add(canon)
@@ -1059,6 +1326,16 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             pos += len(t) + 1
         # The stack line lists the project's stack: what the text says was only connected to stays so
         found += [c for c in dict.fromkeys(stacked) if c not in found and c not in weak]
+        # What the title says was the work ("Business Analyst"), the business it was in (a bank, an insurer)
+        for kind, names in (("title", title_skills(e.role)), ("domain", domain_skills(e.company, e.role, [ln.text for ln in e.lines]))):
+            for canon in names:
+                if canon not in found:
+                    found.append(canon)
+                    how[canon] = kind
+                    first_pos.setdefault(canon, pos)
+        # IT work: an IT title, or a technology of its own (not only a spreadsheet, a business, a way of managing)
+        e.it = bool(IT_ROLE.search(e.role or "")) or any(
+            how.get(c) is None and group_of(c) not in NOT_IT_GROUPS and c not in NOT_IT_SKILLS for c in found)
         direct = set(found)
         via: dict[str, str] = {}
         named.update(found)
@@ -1079,17 +1356,49 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             weak_only.setdefault(canon, []).append(label)
         for canon in found:
             where_by_skill.setdefault(canon, []).append({"company": e.company, "role": e.role, "dates": e.dates, "months": e.months,
-                                                         "how": "named" if canon in direct else "implied", "via": via.get(canon)})
+                                                         "how": how.get(canon) or ("named" if canon in direct else "implied"),
+                                                         "via": via.get(canon)})
             spans_by_skill.setdefault(canon, []).append((e.start, e.end))
             if label not in src_by_skill.setdefault(canon, []):
                 src_by_skill[canon].append(label)
             if canon not in last_by_skill or e.end > last_by_skill[canon]:
                 last_by_skill[canon] = e.end
+    # A CV whose positions name no technology at all, under an IT title: its positions are IT work all the same
+    head_title = next((ln.text for ln in header.lines[:6] if ROLE_WORDS.search(ln.text) and len(ln.text) < 80), "")
+    if entries and not any(e.it for e in entries) and IT_ROLE.search(head_title):
+        for e in entries:
+            e.it = True
+
+    # Listed skills: where they are listed, how the person rates them, what they are only learning
     listed: list[str] = []
     listed_in: dict[str, list[str]] = {}
-    for key in LISTING:
+    listed_kind: dict[str, set[str]] = {}
+    ratings: dict[str, dict[str, Any]] = {}
+
+    def rate(canon: str, r: dict[str, Any] | None) -> None:
+        if not r:
+            return
+        old = ratings.setdefault(canon, {})
+        if r.get("level") and _RATE_RANK[r["level"]] > _RATE_RANK.get(old.get("level", ""), -1):
+            old["level"] = r["level"]
+        if r.get("months") and r["months"] > old.get("months", 0):
+            old["months"] = r["months"]
+
+    def list_it(canon: str, place: str, kind: str) -> None:
+        if canon not in listed:
+            listed.append(canon)
+        if place not in listed_in.setdefault(canon, []):
+            listed_in[canon].append(place)
+        listed_kind.setdefault(canon, set()).add(kind)
+
+    listing = [k for k in LISTING if k in by_key] + [s.key for s in sections if s.key.startswith("other-")]
+    for key in listing:
         project = ""
-        for ln in by_key[key].lines if key in by_key else []:
+        kind = "skills" if key in ("skills", "summary", "strengths") else "projects" if key == "projects" else \
+            "course" if key == "certs" else "other"
+        rate_block: dict[str, Any] | None = None  # "Zaawansowane:" over a list
+        learn_block = False  # "W trakcie nauki:" over a list
+        for ln in by_key[key].lines:
             spans = skill_spans(ln.text)
             t = ln.text.strip()
             # A project's name: a short line of its own ("Scoffie"), not a list and not its address
@@ -1097,38 +1406,126 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
             if key == "projects" and not spans and short and t[:1].isupper() and not re.search(r"[,.:;/]", t):
                 project = t
             place = f"Projekt {project}" if key == "projects" and project else by_key[key].title
-            for _a, _b, canon in spans:
-                if canon not in listed:
-                    listed.append(canon)
-                if place not in listed_in.setdefault(canon, []):
-                    listed_in[canon].append(place)
+            label = cvfacts.RATE_LABEL.match(ln.text)
+            if not spans:
+                rate_block = cvfacts.rating_of(label.group(0)) if label else None
+                learn_block = bool(cvfacts.LEARNING.search(t)) and not label
+                continue
+            listy = is_list_line(ln.text) or is_skill_items(ln.text) or (key == "skills" and len(t) <= 60) or bool(label)
+            if not listy:
+                rate_block, learn_block = None, False
+            learn_from = cvfacts.learning_spans(ln.text)
+            prefix = cvfacts.rating_of(label.group(0)) if label else None
+            for n_, (a, b_, canon) in enumerate(spans):
+                if learn_block or any(ls <= a < le for ls, le in learn_from):
+                    learning.append(canon)
+                    continue
+                list_it(canon, place, kind)
+                if listy:
+                    # What stands after it, to the next item: "– zaawansowany", "(3 lata)", "★★★★☆", "4/5"
+                    seg = ln.text[b_:spans[n_ + 1][0] if n_ + 1 < len(spans) else len(ln.text)]
+                    seg = seg[:seg.index(")") + 1] if seg.lstrip().startswith("(") and ")" in seg else re.split(r"[,;|•·]", seg)[0]
+                    rate(canon, cvfacts.rating_of(seg) or prefix or rate_block)
+            if not listy:
+                # "5 lat doświadczenia w Javie", "3+ years of experience with React and Node.js"
+                for m in STATED_SKILL.finditer(ln.text):
+                    prev = m.end()
+                    for a, b_, canon in spans:
+                        if a < m.end():
+                            continue
+                        gap = ln.text[prev:a]
+                        if (prev == m.end() and gap.strip()) or (prev != m.end() and not re.fullmatch(r"\s*(?:,|/|&|and|i|oraz)\s*", gap)):
+                            break
+                        rate(canon, {"months": int(m.group(1)) * 12})
+                        prev = b_
+    # Certificates: wherever the CV names them, but in a position's description (there it may be the team's)
+    cert_lines = [ln.text for ln in header.lines] + [ln.text for s in sections if s.key not in ("experience", "projects") for ln in s.lines]
+    certs = cvfacts.certificates(cert_lines)
+    for c in certs:
+        for canon in c["skills"]:
+            list_it(canon, f"Certyfikat {c['name']}", "cert")
+    learning = [c for c in dict.fromkeys(learning) if c not in spans_by_skill and c not in listed]
+    # What the listed skills imply: Nuxt in the skills is Vue.js too
+    implied_listed = {k: v for k, v in implied_by(listed).items() if k not in spans_by_skill and k not in listed}
+
     skills: list[dict[str, Any]] = []
     checks: list[dict[str, Any]] = []
     stale: dict[int, list[str]] = {}
+    now_m = now[0] * 12 + now[1]
+    credits: dict[str, float] = {}
     for canon, spans in spans_by_skill.items():
         months = union_months(spans)
         last = last_by_skill[canon]
         if canon in hedged and canon not in listed:
             checks.append({"key": f"hedge-{canon}", "names": [canon], "why": "wspomniane raz, z dopiskiem „trochę”.", "years": 1})
             continue
-        if (now[0] * 12 + now[1]) - (last[0] * 12 + last[1]) > 60 and canon not in listed:
+        if now_m - (last[0] * 12 + last[1]) > 60 and canon not in listed:
             stale.setdefault(last[0], []).append(canon)
             continue
+        # How sure: used in the last three years, only implied by another, rated "basic" by the person
+        credit = 1.0 if now_m - (last[0] * 12 + last[1]) <= 36 else 0.8
+        if canon not in named:
+            credit = min(credit, 0.9)
+        if (ratings.get(canon) or {}).get("level") == "basic":
+            credit = min(credit, 0.75)
+        credits[canon] = credit
         skills.append({"name": canon, "months": months, "years": months // 12, "sources": src_by_skill[canon],
                        "last": f"{last[0]}", "current": last == now,
                        "named_months": union_months(named_spans.get(canon, [])),
                        "group": group_of(canon), "listed_in": listed_in.get(canon, []),
                        "where": where_by_skill.get(canon, []),
                        # Never named, only follows from others: "HTML" from "Vue.js"
-                       "implied_by": [] if canon in named else implied_from.get(canon, [])[:2]})
+                       "implied_by": [] if canon in named else implied_from.get(canon, [])[:2],
+                       "rated": (ratings.get(canon) or {}).get("level"), "credit": credit})
     for year in sorted(stale, reverse=True):
         checks.append({"key": f"stale-{year}", "names": stale[year],
                        "sources": list(dict.fromkeys(src for c in stale[year] for src in src_by_skill.get(c, []))),
                        "why": f"ostatnio w {year} i nie ma ich w Umiejętnościach. Dodać z 1 rokiem?", "years": 1})
     # What the CV names first (Vue, Nuxt, TypeScript), what follows from it (HTML from Vue) after
     skills.sort(key=lambda x: (-x["named_months"], -x["months"], first_pos.get(x["name"], 10**9)))
-    no_dates = [c for c in listed if c not in spans_by_skill]
-    no_dates_info = [{"name": c, "group": group_of(c), "listed_in": listed_in.get(c, [])} for c in no_dates]
+    no_dates = [c for c in listed if c not in spans_by_skill] + list(implied_listed)
+
+    def listed_credit(c: str) -> float:
+        """Listed without dates: the person's own years or rating say most, then where it is listed."""
+        r = ratings.get(c) or {}
+        if r.get("months", 0) >= 12:
+            return 1.0
+        if r.get("level") == "basic":
+            return 0.6
+        if r.get("level") in ("good", "advanced"):
+            return 0.9
+        kinds = listed_kind.get(c, set())
+        if c in implied_listed or "cert" in kinds:
+            return 0.8
+        return 0.85 if "skills" in kinds else 0.75 if "projects" in kinds else 0.7
+
+    for c in no_dates:
+        credits[c] = listed_credit(c)
+    no_dates_info = [{"name": c, "group": group_of(c), "listed_in": listed_in.get(c, []),
+                      "implied_by": [implied_listed[c]] if c in implied_listed else [],
+                      "rated": (ratings.get(c) or {}).get("level"), "stated_months": (ratings.get(c) or {}).get("months"),
+                      "credit": credits[c]} for c in no_dates]
+
+    # Items of the skills' lists neither the dictionary nor the adverts know: for the dictionary to learn
+    unknown: list[str] = []
+    for ln in by_key["skills"].lines if "skills" in by_key else []:
+        if ln.label or not (is_list_line(ln.text) or is_skill_items(ln.text) or len(ln.text) <= 40):
+            continue
+        lead = STACK_PREFIX.match(ln.text) or _GROUP_RE.match(fold(ln.text)) or cvfacts.RATE_LABEL.match(ln.text)
+        start = lead.end() if lead else 0
+        for m in re.finditer(r"[^,;·|•]+", ln.text[start:]):
+            raw = m.group(0)
+            a = start + m.start() + (len(raw) - len(raw.lstrip()))
+            item = raw.strip().rstrip(" .")
+            if not item or any(x < a + len(item) and a < y for x, y, _k in ln.marks):
+                continue
+            item = re.sub(r"\s*\([^)]*\)?", "", item).strip(" -–:*")
+            if (2 <= len(item) <= 40 and len(item.split()) <= 4 and re.match(r"[^\W_]", item) and re.search(r"[^\W\d_]", item)
+                    and not is_noise(item) and not LANG_RE.search(item) and not LEVEL_ONLY.match(item) and not cvfacts.rating_of(item)
+                    and not heading_of(item) and not find_range(item) and not _sentence(item) and item not in unknown
+                    and not cvfacts.LEARNING.search(item) and not cvfacts.RATE_LABEL.match(item)):
+                unknown.append(item)
+    unknown = unknown[:30]
 
     # Ways of working and domains, from every line that describes work: where each was found
     def phrases(rules: tuple[tuple[str, str, re.Pattern[str]], ...]) -> list[dict[str, Any]]:
@@ -1153,18 +1550,19 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     competences = phrases(COMPETENCES)
     domains = phrases(DOMAINS)
 
-    # Years, level, roles
-    worked = union_months([(e.start, e.end) for e in entries])
-    first = min((e.start for e in entries), default=None)
+    # Years, level, roles: years in IT (a CV may hold years of other work), the level from the title's words or those years
+    positions = [e for e in entries if not e.sub_of]
+    it_entries = [e for e in entries if e.it]
+    worked_all = union_months([(e.start, e.end) for e in entries])
+    worked = union_months([(e.start, e.end) for e in it_entries])
+    first = min((e.start for e in it_entries or entries), default=None)
     since_first = months_between(first, now) // 12 if first else 0
     total_years = round(worked / 12) if worked else 0
-    latest = max(entries, key=lambda e: (e.end, e.start), default=None)
+    total_years_all = round(worked_all / 12) if worked_all else 0
+    latest = max(positions, key=lambda e: (e.end, e.start), default=None)
     person_name = next((ln.text for ln in header.lines[:5] if _name_like(ln.text)), "")
     title = next((ln.text for ln in header.lines[:6] if ROLE_WORDS.search(ln.text) and len(ln.text) < 80 and ln.text != person_name), "") \
         or (latest.role if latest else "")
-
-    def level_in(text_: str) -> str | None:
-        return next((lvl for lvl, pat in LEVEL_WORDS if pat.search(text_)), None)
 
     title_level = level_in(title) if title else None
     role_level = level_in(latest.role) if latest else None
@@ -1172,20 +1570,62 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     level = title_level or role_level or (by_years if entries else None)
     stated = next((int(m.group(1)) for s in ("summary", "strengths") if s in by_key for ln in by_key[s].lines
                    for m in [STATED_YEARS.search(ln.text)] if m and 0 < int(m.group(1)) < 45), None)
-    if not entries:
+    other_years = total_years_all - total_years
+    if not entries or first is None:
         level_why = "Nie znalazłem stanowisk z datami: poziom ustawisz sam."
     else:
-        years_part = f"{years_text(total_years)} pracy według dat (od {first[1]:02d}.{first[0]})"
+        years_part = f"{years_text(total_years)} pracy w IT według dat (od {first[1]:02d}.{first[0]})"
+        if other_years > 0:
+            years_part += f", poza IT jeszcze {years_text(other_years)}"
         if stated:
             years_part += f", w opisie {years_text(stated)}"
         source = f"„{title_level}” w tytule CV" if title_level else f"„{role_level}” w ostatnim stanowisku" if role_level else "lata pracy"
         level_why = f"Poziom {level}: {years_part}; decyduje {source}."
     roles: list[str] = []
-    for text_ in [title] + [e.role for e in sorted(entries, key=lambda e: (e.end, e.start), reverse=True)]:
+    for text_ in [title] + [e.role for e in sorted(positions, key=lambda e: (e.end, e.start), reverse=True)]:
         hits = sorted((m.start(), name) for name, pat in ROLE_MAP for m in [re.search(pat, text_ or "", re.IGNORECASE)] if m)
         for _, name in hits:  # in the order the title names them: "Frontend / Full Stack" -> Frontend first
             if name not in roles:
                 roles.append(name)
+    roles_from = "titles" if roles else None
+    if not roles:
+        # "Software Engineer", "Programista": the titles name no role, the stack does
+        weights: dict[str, float] = {}
+        for x in skills:
+            if x["name"] in named and x["group"] and x["name"] not in DATABASES:
+                weights[x["group"]] = weights.get(x["group"], 0) + (x["named_months"] or x["months"])
+        for c in no_dates:
+            g = group_of(c)
+            if g and c not in DATABASES:
+                weights[g] = weights.get(g, 0) + 6
+        roles = stack_roles(weights)
+        roles_from = "stack" if roles else None
+
+    # Education, team, contract, promotions, links
+    edu_lines = [ln.text for ln in by_key["education"].lines] if "education" in by_key else []
+    edu_ranges: list[tuple[int, Any]] = []
+    for k, t_ in enumerate(edu_lines):
+        h = find_range(t_)
+        s0 = _one(h.group(1) or "", False) if h else None
+        if h and s0:
+            edu_ranges.append((k, (s0, _one(h.group(2), True) if h.group(2) else None)))
+    education = cvfacts.education(edu_lines, edu_ranges)
+    team = cvfacts.team_size([e.role for e in it_entries] + [ln.text for e in it_entries for ln in e.lines]
+                             + [ln.text for s in ("summary", "strengths") if s in by_key for ln in by_key[s].lines])
+    by_end = sorted(positions, key=lambda e: (e.end, e.start), reverse=True)
+    contract = next((e.contract for e in by_end if e.contract), None)
+    promotions: list[dict[str, Any]] = []
+    at_company: dict[str, list[Entry]] = {}
+    for e in positions:
+        if e.company:
+            at_company.setdefault(fold(e.company).strip(), []).append(e)
+    for es in at_company.values():
+        es.sort(key=lambda e: e.start)
+        for p, q in zip(es, es[1:], strict=False):
+            rp, rq = LEVEL_RANK.get(level_in(p.role) or "", 0), LEVEL_RANK.get(level_in(q.role) or "", 0)
+            if rq > rp and p.role != q.role:
+                promotions.append({"company": q.company, "from": p.role, "to": q.role, "year": q.start[0]})
+    links = cvfacts.links_in([t for t, _ in lines_raw])
 
     # The stars: the tagline under the title ("Vue · Nuxt · TypeScript"), else what is used now
     known = {s["name"] for s in skills} | set(no_dates)
@@ -1200,30 +1640,34 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     focus = tagline or [s["name"] for s in skills if s["current"]][:2] or [s["name"] for s in skills][:2]
 
     # The steps as the app shows them
-    named = len({*spans_by_skill, *listed})
-    found_secs = [SECTION_NAME[s.key] for s in sections if s.key in SECTION_NAME]
+    n_named = len({*spans_by_skill, *listed})
+    found_secs = [SECTION_NAME.get(s.key, s.title) for s in sections if s.key in SECTION_NAME or s.key.startswith("other-")]
     lang_txt = ", ".join(f"{x['name']} {x['level']}".strip() for x in languages)
     kept_chars = sum(len(t) + 1 for t, _ in lines_raw)
-    chars = f"{kept_chars:,}".replace(",", " ")
+    chars = f"{kept_chars:,}".replace(",", " ")
     read = f"{pages} {plural(pages, ('strona', 'strony', 'stron'))}, {chars} {plural(kept_chars, ('znak', 'znaki', 'znaków'))} tekstu"
     if repeated:
         read += f" (bez {repeated} powtórzonych linii)"
     weak_names = [n for n in weak_only if n not in spans_by_skill]
+    tech_detail = f"{n_named} {plural(n_named, ('nazwa', 'nazwy', 'nazw'))} ze słownika i z ogłoszeń, z aliasami (np. „TS” to TypeScript)"
+    if learning:
+        tech_detail += f"; {', '.join(learning[:3])} dopiero w nauce"
+    subs = len(entries) - len(positions)
     dates_detail = "Nie znalazłem zakresów dat przy stanowiskach"
-    if entries:
-        dates_detail = (f"{len(entries)} {plural(len(entries), ('stanowisko', 'stanowiska', 'stanowisk'))} od {first[1]:02d}.{first[0]}, "
-                        "lata dla każdej technologii")
+    if positions and first:
+        dates_detail = (f"{len(positions)} {plural(len(positions), ('stanowisko', 'stanowiska', 'stanowisk'))} od {first[1]:02d}.{first[0]}"
+                        + (f", w nich {subs} {plural(subs, ('projekt', 'projekty', 'projektów'))} z własnymi datami" if subs else "")
+                        + ", lata dla każdej technologii")
         if weak_names:
             dates_detail += f"; {', '.join(weak_names[:3])} tylko we wzmiance, bez lat"
     level_detail = "Za mało danych"
     if level:
         why = f" i „{title_level}” w tytule" if title_level else f" i ostatnio „{role_level}”" if role_level else ""
-        level_detail = f"{years_text(total_years)}{why}: poziom {level}"
+        level_detail = f"{years_text(total_years)} w IT{why}: poziom {level}"
     steps = [
         {"label": "Czytam plik", "detail": read},
         {"label": "Dzielę na sekcje", "detail": ", ".join(dict.fromkeys(found_secs)) or "Brak nagłówków sekcji: czytam całość"},
-        {"label": "Szukam technologii",
-         "detail": f"{named} {plural(named, ('nazwa', 'nazwy', 'nazw'))} ze słownika, z aliasami (np. „TS” to TypeScript)"},
+        {"label": "Szukam technologii", "detail": tech_detail},
         {"label": "Liczę lata z dat", "detail": dates_detail},
         {"label": "Ustalam poziom", "detail": level_detail},
         {"label": "Języki i miasto", "detail": " · ".join(x for x in (lang_txt, city or "") if x) or "Nie znalazłem"},
@@ -1232,7 +1676,8 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
     def entry_out(e: Entry) -> dict[str, Any]:
         return {"role": e.role, "company": e.company, "location": e.location, "dates": e.dates,
                 "start": f"{e.start[0]}-{e.start[1]:02d}", "end": None if e.current else f"{e.end[0]}-{e.end[1]:02d}",
-                "months": e.months, "skills": e.skills, "weak": e.weak, "lines": [ln.out() for ln in e.lines]}
+                "months": e.months, "skills": e.skills, "weak": e.weak, "lines": [ln.out() for ln in e.lines],
+                "sub_of": e.sub_of, "contract": e.contract, "it": e.it}
 
     return {
         "version": ANALYSIS_VERSION,
@@ -1244,13 +1689,21 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
         "skills": skills,
         "no_dates": no_dates,
         "no_dates_info": no_dates_info,
+        #: How sure each skill is, 0-1: what the matching weighs it with
+        "credits": credits,
+        "learning": learning,
+        "ratings": ratings,
+        "unknown": unknown,
         "competences": competences,
         "domains": domains,
         "weak": [{"name": n, "sources": weak_only[n]} for n in weak_names],
         "checks": checks,
-        "positions": len(entries),
+        "positions": len(positions),
+        "positions_it": sum(1 for e in positions if e.it),
         "first_job": f"{first[0]}-{first[1]:02d}" if first else None,
+        #: Years in IT; with the other work too in total_years_all
         "total_years": total_years,
+        "total_years_all": total_years_all,
         "since_first_years": since_first,
         "stated_years": stated,
         "level": level,
@@ -1258,9 +1711,17 @@ def analyze(text: str, pages: int, filename: str, today: date | None = None) -> 
         "level_from": ("title" if title_level else "role" if role_level else "years") if level else None,
         "level_why": level_why,
         "roles": roles,
+        "roles_from": roles_from,
         "languages": languages,
         "city": city,
         "focus": focus,
+        "certs": [{"name": c["name"], "skills": c["skills"], "year": c["year"]} for c in certs],
+        "education": education,
+        "team": team,
+        "contract": contract,
+        "contracts": [{"company": e.company or e.role, "kind": e.contract} for e in by_end if e.contract],
+        "promotions": promotions,
+        "links": links,
         "steps": steps,
     }
 
@@ -1283,12 +1744,14 @@ def _score(a: dict[str, Any]) -> float:
 def read_cv(data: bytes, filename: str, today: date | None = None) -> tuple[str, int, dict[str, Any]]:
     """Read the file every way it can be read and keep the reading that makes the most sense:
     (text, pages, analysis). A ValueError says what cannot be read."""
-    texts, pages = extract_candidates(data, filename)
+    texts, pages, hints = _extract(data, filename)
     best: tuple[float, str, dict[str, Any]] | None = None
     for k, t in enumerate(texts):
-        a = analyze(t, pages, filename, today)
+        a = analyze(t, pages, filename, today, hints=hints)
         sc = _score(a) - 0.01 * k  # a tie: the plainest reading
         if best is None or sc > best[0]:
             best = (sc, t, a)
     assert best is not None
+    # A link's address the page shows only as "GitHub": the file keeps it
+    best[2]["links"] = {**cvfacts.links_in(cvfacts.file_links(data, filename)), **best[2].get("links", {})}
     return best[1], pages, best[2]

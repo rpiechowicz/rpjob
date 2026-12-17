@@ -26,6 +26,7 @@ from rpjob.taxonomy.roles import IT_CATEGORIES
 log = logging.getLogger(__name__)
 
 SOURCE = "nfj"
+NAME = "No Fluff Jobs"
 BASE = "https://nofluffjobs.com"
 LOGO_BASE = "https://static.nofluffjobs.com/"
 

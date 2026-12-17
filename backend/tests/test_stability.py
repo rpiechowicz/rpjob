@@ -11,6 +11,7 @@ from sqlalchemy import delete, func, select
 
 from rpjob.models import Company, LoginCode, Offer, RateLimit
 from rpjob.services import cv as cv_service
+from rpjob.services import cvfacts
 
 # --- the size of a request ---------------------------------------------------------------------
 
@@ -50,15 +51,19 @@ def docx_with(parts: dict[str, bytes]) -> bytes:
 BODY = b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body/></w:document>'
 
 
-@pytest.mark.parametrize("parts", [
-    {"word/document.xml": BODY, "word/header1.xml": b" " * (cv_service.MAX_DOCX_HEADER + 1)},
-    {"word/document.xml": b" " * (cv_service.MAX_DOCX_BODY + 1)},
-])
-def test_a_docx_that_unpacks_to_too_much_is_refused_before_it_is_unpacked(parts):
-    data = docx_with(parts)
+def test_a_docx_that_unpacks_to_too_much_is_refused_before_it_is_unpacked():
+    data = docx_with({"word/document.xml": b" " * (cvfacts.DOCX_BODY_MAX + 1)})
     assert len(data) < 100_000
     with pytest.raises(ValueError, match="Za duży dokument"):
         cv_service.extract_candidates(data, "cv.docx")
+
+
+def test_a_docx_header_that_unpacks_to_too_much_is_left_unread():
+    # The body is the CV; a page header past its limit is skipped, not unpacked, and the file is still read
+    data = docx_with({"word/document.xml": BODY, "word/header1.xml": b" " * (cvfacts.DOCX_PART_MAX + 1)})
+    assert len(data) < 100_000
+    texts, _pages = cv_service.extract_candidates(data, "cv.docx")
+    assert texts == [""]
 
 
 def test_a_pdf_of_too_many_pages_is_not_read():

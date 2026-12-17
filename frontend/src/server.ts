@@ -64,6 +64,11 @@ export const api = {
   del: <T = void>(path: string, more?: More) => call<T>("DELETE", path, undefined, more),
 };
 
+/** The address of something the browser fetches itself (a file to download) */
+export function apiUrl(path: string): string {
+  return `${BASE}/api${path}`;
+}
+
 /** Sends a file as a form's field "file". `onSent`: how much of it has left the browser, 0–100 */
 export function sendFile<T>(path: string, file: File, onSent: (pct: number) => void, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -105,6 +110,12 @@ export type CvSkill = {
   where: { company: string; dates: string; length: string; via: string }[];
   listed: boolean;
   last: string;
+  /** How much of it counts in an offer's score, 0–1 (missing in an account saved before the server sent it) */
+  credit?: number;
+  /** How the reading knows it: at a job ("job"), only through another it implies ("via", `of` names it), from the position's
+      title or the employer's field; listed with the person's own years ("stated", `of` = "5 lat"), their rating ("rated",
+      `of` = good | advanced, or "basic"), a certificate ("cert", `of` names it), or only in a list ("listed") */
+  source?: { kind: "job" | "via" | "title" | "domain" | "stated" | "rated" | "basic" | "cert" | "listed"; of: string };
 };
 export type CvCheck = { key: string; names: string[]; why: string; years: number };
 export type CvProfile = {
@@ -119,6 +130,18 @@ export type CvProfile = {
   roles: string[];
   city: string;
   languages: { code: string; name: string; level: string; n: number }[];
+  /* What the reading tells besides (missing in an account saved before the server sent it) */
+  /** Years of all work, IT or not; `years` is the IT ones */
+  years_all?: number;
+  positions_it?: number;
+  /** Where the roles come from: the positions' titles or the technologies used */
+  roles_from?: "titles" | "stack" | "";
+  education?: { degree: "magister" | "inżynier" | "licencjat" | "technik" | "doktor"; field: string; school: string; end: number; ongoing: boolean } | null;
+  certs?: { name: string; year: number }[];
+  team?: { size: number; led: boolean } | null;
+  contract?: "b2b" | "uop" | "uz" | "";
+  contract_at?: string;
+  links?: { kind: string; url: string }[];
 };
 /** A CV as the rules read it (rpjob.services.reading.view) */
 export type CvView = {
@@ -131,6 +154,9 @@ export type CvView = {
   checks: CvCheck[];
   profile: CvProfile;
   beyond: string[];
+  /** What the CV says the person is only learning (never counted), and the tools it lists that the dictionary does not know */
+  learning?: string[];
+  unknown?: string[];
   /** What the requirements start from; `near`: general names ("SQL") the CV shows work with without using them */
   facts: { techs: string[]; roles: string[]; level: string; city: string; langs: Record<string, number>; near: string[] };
 };
@@ -141,6 +167,9 @@ export type CvDiff = {
   note: string;
   same: string;
 };
+
+/** A requirement that holds adverts back: letting it alone go would bring `more` of them */
+export type Loosen = { key: string; more: number };
 
 export type Gaps = { offers: number; items: { name: string; offers: number; required: number; have: string }[] };
 

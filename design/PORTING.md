@@ -25,8 +25,8 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 - Motion is the point. Keep every transition, keyframe, delay and minimum time of the board. Where the board restarts an animation by
   alternating keyframe names (`…A` / `…B`), do the same or use a changing `key`. Nothing may pop in or flash by.
 - All data access goes through `views/<name>/data.ts`, which reads and changes the account (`@/account`). A component never fetches.
-  The API is spoken to in `src/server.ts` only; besides `account.ts`, three `data.ts` files call it: the gate (codes), Welcome and
-  Analysis (a CV's upload), Searching (the search's run).
+  The API is spoken to in `src/server.ts` only; besides `account.ts`, four `data.ts` files call it: the gate (codes), Welcome and
+  Analysis (a CV's upload), Searching (the search's run), Offers (an open offer's whole description, `GET /offers/{id}/about`).
 - Links between views use `PATHS` from `@/ui/Shell` and `<Link>` from `react-router`.
 - Comments say why, in plain English. No leftovers, no TODO piles.
 
@@ -52,6 +52,9 @@ Sample data in a board (a CV, offers, applications) shows the shape of what the 
 - `/demo` (development build only; the API needs `DEV_TOOLS=true`) makes the sample account on the local server and signs it
   in past the first run: a return after three days with applications under way; `/demo?stan=nowe` is the moment after the
   first search. It is made anew on every visit.
+- `/reset` (same conditions) sets the signed-in account back to its first day (no CV, no search, no marks, no applications),
+  signs it out and opens the gate, so the whole path can be walked from zero with one's own address; `/reset?zostan`
+  keeps it signed in and opens Welcome.
 - Not designed yet, so provisional where the real backend needed them: the screen for a server that cannot be reached
   (`ui/Unreachable.tsx`), also shown when a view cannot be drawn or loaded (`ui/Failed.tsx`, the one class
   component: React catches a render's error no other way), the line that says a change is not saved yet or was refused

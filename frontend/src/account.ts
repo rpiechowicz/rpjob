@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { api, ApiError, type CvView, type Gaps, onSessionEnd, type ServerApplication, type ServerSearch, type ServerState } from "@/server";
+import { api, ApiError, type CvView, type Gaps, type Loosen, onSessionEnd, type ServerApplication, type ServerSearch, type ServerState } from "@/server";
 import { dayNo } from "@/ui/format";
 import type { Application, AppEvent, Closed, Offer as AppliedOffer } from "@/views/applications/data";
 import type { Marks, Offer } from "@/views/offers/data";
@@ -53,6 +53,7 @@ let account: Account | null = null;
 let offers: Offer[] = [];
 let byId = new Map<number, Offer>();
 let gaps: Gaps = NO_GAPS;
+let loosen: Loosen[] = [];
 const listeners = new Set<() => void>();
 
 function changed(): void {
@@ -86,6 +87,10 @@ export function getGaps(): Gaps {
 }
 export function useGaps(): Gaps {
   return useSyncExternalStore(subscribe, getGaps);
+}
+/** The requirements that hold back the most adverts, the tightest first */
+export function getLoosen(): Loosen[] {
+  return loosen;
 }
 
 /** The first run is over once a search has run to its end: from then on the app opens on the offers */
@@ -185,13 +190,14 @@ function accountOf(st: ServerState): Account {
 
 /* Reading */
 
-type Found = { offers: Offer[]; gaps: Gaps };
+type Found = { offers: Offer[]; gaps: Gaps; loosen?: Loosen[] };
 
 function put(next: Account | null, found: Found | null): void {
   account = next;
   if (found || !next) {
     offers = found?.offers ?? [];
     gaps = found?.gaps ?? NO_GAPS;
+    loosen = found?.loosen ?? [];
     byId = new Map(offers.map((o) => [o.id, o]));
   }
   changed();

@@ -8,17 +8,45 @@ import { type Check, type Diff as Changes, MAX_FOCUS, type Profile as Facts, SHO
 
 const H2: React.CSSProperties = { margin: 0, fontSize: 17, lineHeight: 1.3, fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
 const HEAD: React.CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "2px 16px" };
-const SIDE: React.CSSProperties = { fontSize: 12.5, color: "#8C877D" };
-const DT: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12, fontSize: 13.5, color: "#8C877D" };
-const DD: React.CSSProperties = { margin: 0, fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
-const SRC: React.CSSProperties = { margin: 0, minWidth: 0, textAlign: "right", fontSize: 12, color: "#8C877D" };
-const section = (delay?: number, top = 36): React.CSSProperties => ({ marginTop: top, borderTop: "1px solid #2B2924", paddingTop: 22, animationDelay: delay ? `${delay}ms` : undefined });
+const SIDE: React.CSSProperties = { fontSize: 13, color: "#8C877D" };
+const DT: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#B5B0A6" };
+const DD: React.CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.35, fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
+const SRC: React.CSSProperties = { margin: 0, minWidth: 0, fontSize: 13, lineHeight: 1.45, color: "#8C877D" };
+const section = (delay?: number, top = 28): React.CSSProperties => ({ marginTop: top, borderTop: "1px solid rgba(255,255,255,.07)", paddingTop: 20, animationDelay: delay ? `${delay}ms` : undefined });
 
-function FactIcon({ children }: { children: React.ReactNode }) {
+/** Each fact's icon in a hue of its own, so the list is told apart at a glance */
+const HUE = { exp: "#8C9EFF", level: "#7CCFA4", roles: "#C9B8FF", edu: "#E6C17A", cert: "#F09AB8", team: "#7FD1C1", deal: "#B9C96B", city: "#F0A35E", lang: "#6CCBE0", link: "#A9B4C6" };
+
+function FactIcon({ hue, children }: { hue: string; children: React.ReactNode }) {
   return (
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C877D" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={hue} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
+  );
+}
+
+const DEGREE: Record<NonNullable<Facts["education"]>["degree"], string> = { magister: "Magister", inżynier: "Inżynier", licencjat: "Licencjat", technik: "Technik", doktor: "Doktor" };
+const CONTRACT: Record<string, string> = { b2b: "B2B", uop: "Umowa o pracę", uz: "Zlecenie lub dzieło" };
+const LINK: Record<string, string> = { github: "GitHub", gitlab: "GitLab", bitbucket: "Bitbucket", linkedin: "LinkedIn", stackoverflow: "Stack Overflow", behance: "Behance", dribbble: "Dribbble", medium: "Medium", kaggle: "Kaggle", devto: "DEV" };
+
+/** Where the profile's roles come from, as its row says it in the app */
+export function roleSourceOf(p: Facts): string {
+  return p.roles_from === "stack" ? "z technologii, których używasz" : "z tytułów stanowisk";
+}
+
+/** A row of the profile: the coloured icon and the label, the value, where it comes from */
+function Fact({ hue, icon, label, value, source, ...rest }: { hue: string; icon: React.ReactNode; label: string; value: React.ReactNode; source: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="a-fact" {...rest}>
+      <dt style={DT}>
+        <FactIcon hue={hue}>{icon}</FactIcon>
+        {label}
+      </dt>
+      <dd style={DD}>{value}</dd>
+      <dd className="src" style={SRC}>
+        {source}
+      </dd>
+    </div>
   );
 }
 
@@ -74,43 +102,49 @@ export function Profile({ profile: p, years, roleSource, onHover }: HoverProps &
   const lead = p.languages.find((l) => l.level !== "ojczysty") ?? p.languages[0];
   const others = p.languages.filter((l) => l !== lead).map((l) => `${l.name} ${l.level}`.trim());
   const levelFrom = p.level_from === "title" ? "z tytułu CV" : p.level_from === "role" ? "z tytułów stanowisk" : "z lat pracy";
+  // Years of work outside IT stand beside the IT ones, which are what counts; positions in IT only
+  const outside = Math.max(0, (p.years_all ?? p.years) - p.years);
+  const positions = p.positions_it || p.positions;
+  const edu = p.education;
+  const certs = p.certs ?? [];
+  const links = p.links ?? [];
   return (
-    <section className="a-res" aria-labelledby="a-h-prof" style={{ borderTop: "1px solid #2B2924", paddingTop: 22 }}>
+    <section className="a-res" aria-labelledby="a-h-prof" style={{ borderTop: "1px solid rgba(255,255,255,.07)", paddingTop: 20 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, paddingBottom: 14 }}>
         <h2 id="a-h-prof" style={H2}>
           Profil z CV
         </h2>
-        <span className="w-mono" style={SIDE}>
-          {p.name}
-        </span>
+        <span style={{ fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{p.name}</span>
       </div>
-      <dl style={{ margin: 0 }}>
-        <div className="a-fact" {...over("@dates")}>
-          <dt style={DT}>
-            <FactIcon>
+      <dl className="a-facts" style={{ margin: 0 }}>
+        <Fact
+          {...over("@dates")}
+          hue={HUE.exp}
+          icon={
+            <>
               <rect x="3" y="7" width="18" height="13" rx="2" />
               <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            </FactIcon>
-            Doświadczenie
-          </dt>
-          <dd style={DD}>{p.positions ? `${years} ${plural(years, ["rok", "lata", "lat"])}` : "–"}</dd>
-          <dd className="src w-mono" style={SRC}>
-            {p.positions ? `od ${p.since} · ${p.positions} ${plural(p.positions, ["stanowisko", "stanowiska", "stanowisk"])}` : "brak dat przy stanowiskach"}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@level")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Doświadczenie"
+          value={p.positions ? `${years} ${plural(years, ["rok", "lata", "lat"])}${outside ? " w IT" : ""}` : "–"}
+          source={p.positions ? `od ${p.since} · ${positions} ${plural(positions, ["stanowisko", "stanowiska", "stanowisk"])}${outside ? ` · i ${outside} ${plural(outside, ["rok", "lata", "lat"])} poza IT` : ""}` : "brak dat przy stanowiskach"}
+        />
+        <Fact
+          {...over("@level")}
+          hue={HUE.level}
+          icon={
+            <>
               <path d="M4 20h16" />
               <path d="M7 16V11" />
               <path d="M12 16V7" />
               <path d="M17 16V4" />
-            </FactIcon>
-            Poziom
-          </dt>
-          <dd style={DD}>{p.level || "–"}</dd>
-          <dd className="src w-mono" style={SRC}>
-            {!p.level ? (
+            </>
+          }
+          label="Poziom"
+          value={p.level || "–"}
+          source={
+            !p.level ? (
               "nie wynika z CV"
             ) : p.level_from === "years" || !p.level_by_years ? (
               levelFrom
@@ -122,49 +156,130 @@ export function Profile({ profile: p, years, roleSource, onHover }: HoverProps &
               <>
                 {levelFrom} · <span style={{ color: "#C98A52" }}>z dat: {p.level_by_years}</span>
               </>
-            )}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@roles")}>
-          <dt style={DT}>
-            <FactIcon>
+            )
+          }
+        />
+        <Fact
+          {...over("@roles")}
+          hue={HUE.roles}
+          icon={
+            <>
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21a8 8 0 0 1 16 0" />
-            </FactIcon>
-            Role
-          </dt>
-          <dd style={DD}>{p.roles.join(" · ") || "–"}</dd>
-          <dd className="src w-mono" style={SRC}>
-            {roleSource}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@city")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Role"
+          value={p.roles.join(" · ") || "–"}
+          source={roleSource}
+        />
+        {/* What the CV tells besides: a row only where it tells it */}
+        {edu ? (
+          <Fact
+            hue={HUE.edu}
+            icon={
+              <>
+                <path d="M2 9l10-5 10 5-10 5Z" />
+                <path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" />
+              </>
+            }
+            label="Wykształcenie"
+            value={`${DEGREE[edu.degree] ?? cap(edu.degree)}${edu.field ? ` · ${edu.field}` : ""}`}
+            source={[edu.school, edu.ongoing ? "w trakcie" : edu.end || ""].filter(Boolean).join(" · ")}
+          />
+        ) : null}
+        {certs.length ? (
+          <Fact
+            hue={HUE.cert}
+            icon={
+              <>
+                <circle cx="12" cy="9" r="5" />
+                <path d="M9 13.5 8 21l4-2 4 2-1-7.5" />
+              </>
+            }
+            label={certs.length > 1 ? "Certyfikaty" : "Certyfikat"}
+            value={certs.map((c) => c.name).join(", ")}
+            source={[...new Set(certs.map((c) => c.year).filter(Boolean))].join(", ")}
+          />
+        ) : null}
+        {p.team ? (
+          <Fact
+            hue={HUE.team}
+            icon={
+              <>
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M3 20a6 6 0 0 1 12 0" />
+                <path d="M16 4.5a3.5 3.5 0 0 1 0 7" />
+                <path d="M18 14a6 6 0 0 1 3 6" />
+              </>
+            }
+            label="Zespół"
+            value={p.team.led ? `prowadzisz ${p.team.size} ${plural(p.team.size, ["osobę", "osoby", "osób"])}` : `${p.team.size} ${plural(p.team.size, ["osoba", "osoby", "osób"])}`}
+            source="z opisu stanowiska"
+          />
+        ) : null}
+        {p.contract ? (
+          <Fact
+            hue={HUE.deal}
+            icon={
+              <>
+                <path d="M7 3h7l5 5v13H7z" />
+                <path d="M14 3v5h5" />
+                <path d="M10 13h6M10 17h4" />
+              </>
+            }
+            label="Umowa"
+            value={CONTRACT[p.contract] ?? p.contract}
+            source={p.contract_at ? `w ${p.contract_at}` : "z opisu stanowiska"}
+          />
+        ) : null}
+        <Fact
+          {...over("@city")}
+          hue={HUE.city}
+          icon={
+            <>
               <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" />
               <circle cx="12" cy="10" r="3" />
-            </FactIcon>
-            Miasto
-          </dt>
-          <dd style={DD}>{p.city || "–"}</dd>
-          <dd className="src w-mono" style={SRC}>
-            {p.city ? "z nagłówka CV" : "nie ma go w CV"}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@lang")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Miasto"
+          value={p.city || "–"}
+          source={p.city ? "z nagłówka CV" : "nie ma go w CV"}
+        />
+        <Fact
+          {...over("@lang")}
+          hue={HUE.lang}
+          icon={
+            <>
               <circle cx="12" cy="12" r="9" />
               <path d="M3 12h18" />
               <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z" />
-            </FactIcon>
-            {lead ? cap(lead.name) : "Języki"}
-          </dt>
-          <dd style={DD}>{lead ? lead.level || "bez poziomu" : "–"}</dd>
-          <dd className="src w-mono" style={SRC}>
-            {lead ? others.join(", ") : "nie ma ich w CV"}
-          </dd>
-        </div>
+            </>
+          }
+          label={lead ? cap(lead.name) : "Języki"}
+          value={lead ? lead.level || "bez poziomu" : "–"}
+          source={lead ? others.join(", ") : "nie ma ich w CV"}
+        />
+        {links.length ? (
+          <Fact
+            hue={HUE.link}
+            icon={
+              <>
+                <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+                <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+              </>
+            }
+            label="Linki"
+            value={links.map((l) => LINK[l.kind] ?? cap(l.kind)).join(" · ")}
+            source={links.map((l, i) => (
+              <span key={l.url}>
+                {i ? ", " : null}
+                <a href={`https://${l.url}`} target="_blank" rel="noopener noreferrer" className="a-lnk" style={{ textDecoration: "none" }}>
+                  {l.url}
+                </a>
+              </span>
+            ))}
+          />
+        ) : null}
       </dl>
     </section>
   );
@@ -189,6 +304,69 @@ type TechProps = HoverProps & {
   onAll: () => void;
 };
 
+const TAG: React.CSSProperties = { fontSize: 12, color: "#8C877D", whiteSpace: "nowrap" };
+const RATED: Record<string, string> = { advanced: "zaawansowany", good: "dobry" };
+
+/** The word beside a technology: how the reading knows it, when not from a job's own lines (then, as before, until when) */
+function SourceTag({ s }: { s: Skill }) {
+  const src = s.source;
+  const tag = (text: string, color = "#8C877D") => (
+    <span className="w-mono" style={{ ...TAG, color }}>
+      {text}
+    </span>
+  );
+  if (s.months > 0) {
+    if (src?.kind === "via") return tag(`z ${src.of}`, "#8C9EFF");
+    if (src?.kind === "title") return tag("z tytułu", "#8C9EFF");
+    if (src?.kind === "domain") return tag("z branży", "#8C9EFF");
+    return s.now ? null : tag(`do ${s.last}`);
+  }
+  switch (src?.kind) {
+    case "stated":
+      return tag(`${src.of} wg CV`, "#7CCFA4");
+    case "rated":
+      return tag(RATED[src.of] ?? src.of, "#7CCFA4");
+    case "basic":
+      return tag("podstawy", "#C98A52");
+    case "via":
+      return tag(`z ${src.of}`, "#8C9EFF");
+    case "cert":
+      return tag("certyfikat", "#C9B8FF");
+    case "listed":
+      return tag("z listy");
+    default:
+      return tag("bez dat");
+  }
+}
+
+/** What opens under a technology used at a job, before where it is listed: how it was found when not named there */
+function datedWhy(s: Skill): string {
+  const src = s.source;
+  if (src?.kind === "via") return `Nie jest wpisana wprost: wynika z ${src.of} przy stanowisku. `;
+  if (src?.kind === "title") return "Wynika z nazwy stanowiska. ";
+  if (src?.kind === "domain") return "Wynika z branży firmy. ";
+  return "";
+}
+
+/** What opens under a technology listed without dates: why it is in the profile */
+function undatedWhy(s: Skill): string {
+  const src = s.source;
+  switch (src?.kind) {
+    case "stated":
+      return `Przy żadnym stanowisku, ale piszesz przy niej: ${src.of}.`;
+    case "rated":
+      return `Przy żadnym stanowisku, ale piszesz przy niej poziom: ${RATED[src.of] ?? src.of}.`;
+    case "basic":
+      return "Piszesz przy niej, że znasz ją w podstawach.";
+    case "via":
+      return `Nie ma jej przy żadnym stanowisku: wynika z ${src.of} w CV.`;
+    case "cert":
+      return `Z certyfikatu ${src.of}, przy żadnym stanowisku.`;
+    default:
+      return "Bez dat: jest w CV, ale przy żadnym stanowisku. Trafi do profilu bez lat.";
+  }
+}
+
 /** The technologies with their years; a row opens the evidence: where in the CV each was found */
 export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsure, maxMonths, open, onOpen, all, onAll, onHover }: TechProps) {
   const count = Object.keys(picks).length;
@@ -198,7 +376,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
   const found = skills.length + unsure;
   const list = all ? skills : skills.slice(0, SHOWN);
   return (
-    <section className="a-res" aria-labelledby="a-h-tech" style={section(50)}>
+    <section className="a-res" aria-labelledby="a-h-tech" style={section(90)}>
       <div style={HEAD}>
         <h2 id="a-h-tech" style={H2}>
           Technologie
@@ -211,14 +389,14 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
         {app ? (
           <>
             <p style={{ margin: 0, maxWidth: 440, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>Lata liczymy z dat przy stanowiskach. Z tą listą porównujemy wymagania każdej oferty.</p>
-            <Link to={PATHS.myRequirements} className="a-lnk w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, margin: "-11px 0", borderRadius: 8, fontSize: 13.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
+            <Link to={PATHS.myRequirements} className="a-lnk w-f" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, margin: "-11px 0", borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
               Zmień, w czym szukasz
             </Link>
           </>
         ) : (
           <>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6" }}>Zaznacz do {MAX_FOCUS}, w których chcesz pracować. Od nich zacznie się wyszukiwanie.</p>
-            <span className="w-mono" aria-live="polite" style={{ fontSize: 12.5, color: "#93A5FF" }}>
+            <span className="w-mono" aria-live="polite" style={{ fontSize: 13, color: "#93A5FF" }}>
               {count} z {MAX_FOCUS}
             </span>
           </>
@@ -254,23 +432,14 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
                     <span className="a-nm" style={{ fontSize: 15, fontWeight: 600, color: on ? "#FFFFFF" : "#EFECE5" }}>
                       {s.name}
                     </span>
-                    {dated && !s.now ? (
-                      <span className="w-mono" style={{ fontSize: 11.5, color: "#8C877D" }}>
-                        do {s.last}
-                      </span>
-                    ) : null}
-                    {dated ? null : (
-                      <span className="w-mono" style={{ fontSize: 11.5, color: "#8C877D" }}>
-                        bez dat
-                      </span>
-                    )}
+                    <SourceTag s={s} />
                     {app && on ? (
-                      <span className="w-mono" style={{ fontSize: 11.5, color: "#93A5FF" }}>
+                      <span className="w-mono" style={{ fontSize: 12, color: "#93A5FF" }}>
                         szukasz
                       </span>
                     ) : null}
                     {fresh && freshOf[s.name] ? (
-                      <span className="w-mono" style={{ fontSize: 11.5, color: "#7CCFA4" }}>
+                      <span className="w-mono" style={{ fontSize: 12, color: "#7CCFA4" }}>
                         {freshOf[s.name]}
                       </span>
                     ) : null}
@@ -278,10 +447,10 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
                   <span className="bar" aria-hidden="true" style={{ display: "block", height: 4, borderRadius: 2, background: "#22201C", overflow: "hidden" }}>
                     <span
                       className="a-fill"
-                      style={{ display: "block", height: "100%", width: dated ? `${Math.max(4, Math.round((s.months / maxMonths) * 100))}%` : "0%", borderRadius: 2, background: on ? "#4460F0" : "#57534A", animationDelay: `${Math.min(i, 12) * 25}ms` }}
+                      style={{ display: "block", height: "100%", width: dated ? `${Math.max(4, Math.round((s.months / maxMonths) * 100))}%` : "0%", borderRadius: 2, background: on ? "#4460F0" : "#57534A", animationDelay: `${Math.min(i, 12) * 40}ms` }}
                     />
                   </span>
-                  <span style={{ fontSize: 13.5, fontWeight: 600, textAlign: "right", whiteSpace: "nowrap", color: "#B5B0A6" }}>{s.years}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600, textAlign: "right", whiteSpace: "nowrap", color: "#B5B0A6" }}>{s.years}</span>
                   <svg className="a-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C877D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ justifySelf: "end" }}>
                     <path d="m6 9 6 6 6-6" />
                   </svg>
@@ -289,19 +458,32 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
               </div>
               <div className={`a-fold2${isOpen ? "" : " shut"}`}>
                 <div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: app ? "0 0 14px" : "0 0 14px 40px" }}>
-                    {s.where.map((w, wi) => (
-                      <div key={wi} className="w-mono" style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 14px", fontSize: 12, lineHeight: 1.5, color: "#B5B0A6" }}>
-                        <span style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: "#EFECE5" }}>{w.company}</span>
-                        <span>{w.dates}</span>
-                        <span>{w.length}</span>
-                        <span style={{ color: w.via ? "#8C877D" : "#7CCFA4" }}>{w.via ? `przez ${w.via}` : "wprost"}</span>
+                  {/* Where it was found: a small table, one post a line (company, dates, how long, named or implied) */}
+                  <div className="a-ev" style={{ margin: app ? "2px 0 14px" : "2px 0 14px 40px" }}>
+                    {s.where.length ? (
+                      <div className="a-evt">
+                        {s.where.map((w, wi) => (
+                          <div key={wi} className="a-evr">
+                            <span className="co">{w.company}</span>
+                            <span className="sub">
+                              <span className="dt w-mono">{w.dates}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="ln">{w.length}</span>
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                    <span style={{ fontSize: 12.5, lineHeight: 1.5, color: "#8C877D" }}>
+                    ) : null}
+                    <span className="nt">
                       {dated
-                        ? `${s.listed ? "Jest też w sekcji Umiejętności" : "Nie ma w sekcji Umiejętności"}${s.now ? " · używasz teraz" : ` · ostatnio w ${s.last}`}`
-                        : "Bez dat: jest w sekcji Umiejętności, ale przy żadnym stanowisku. Trafi do profilu bez lat."}
+                        ? `${datedWhy(s)}${s.listed ? "Jest też w sekcji Umiejętności" : "Nie ma w sekcji Umiejętności"}${s.now ? " · używasz teraz" : ` · ostatnio w ${s.last}`}${s.credit !== undefined ? "." : ""}`
+                        : undatedWhy(s)}
+                      {s.credit !== undefined ? (
+                        <>
+                          {" "}
+                          Do dopasowania liczymy ją w <span style={{ fontWeight: 600, color: "#B5B0A6" }}>{Math.round(s.credit * 100)}%</span>.
+                        </>
+                      ) : null}
                     </span>
                   </div>
                 </div>
@@ -311,7 +493,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
         })}
       </ul>
       {skills.length > SHOWN ? (
-        <button type="button" className="a-more w-f" aria-expanded={all} onClick={onAll} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4, padding: "0 4px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
+        <button type="button" className="a-more w-f" aria-expanded={all} onClick={onAll} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4, padding: "0 4px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
           {all ? "Pokaż mniej" : `Pokaż wszystkie (${skills.length})`}
         </button>
       ) : null}
@@ -323,7 +505,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
 export function Gaps({ gaps }: { gaps: GapList }) {
   if (!gaps.items.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-gap" style={section(80)}>
+    <section className="a-res" aria-labelledby="a-h-gap" style={section(140)}>
       <div style={HEAD}>
         <h2 id="a-h-gap" style={H2}>
           Czego najczęściej brakuje
@@ -344,7 +526,7 @@ export function Gaps({ gaps }: { gaps: GapList }) {
               <span className="bar" aria-hidden="true" style={{ display: "block", height: 4, borderRadius: 2, background: "#22201C", overflow: "hidden" }}>
                 <span className="a-fill" style={{ display: "block", height: "100%", width: `${Math.round((g.offers / gaps.offers) * 100)}%`, borderRadius: 2, background: "#C98A52", animationDelay: `${i * 60}ms` }} />
               </span>
-              <span style={{ fontSize: 13.5, fontWeight: 600, textAlign: "right", whiteSpace: "nowrap", color: "#EFECE5" }}>
+              <span style={{ fontSize: 14, fontWeight: 600, textAlign: "right", whiteSpace: "nowrap", color: "#EFECE5" }}>
                 {g.offers} {plural(g.offers, ["oferta", "oferty", "ofert"])}
               </span>
               <span className="how w-mono" style={{ fontSize: 12, textAlign: "right", whiteSpace: "nowrap", color: "#8C877D" }}>
@@ -378,7 +560,7 @@ type ConfirmProps = HoverProps & {
 export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
   if (!checks.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-chk" style={section(110)}>
+    <section className="a-res" aria-labelledby="a-h-chk" style={section(180)}>
       <div style={HEAD}>
         <h2 id="a-h-chk" style={H2}>
           Do potwierdzenia
@@ -387,40 +569,87 @@ export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
           {checks.length} {plural(checks.length, ["pozycja", "pozycje", "pozycji"])}
         </span>
       </div>
-      {checks.map((c, i) => {
-        const isOn = !!on[c.key];
-        const names = c.names.join(", ");
-        const one = c.names.length === 1;
-        // The reason as the reading words it, without its closing question: the switch beside it asks that
-        const why = cap(c.why.replace(/\s*Dodać[^?]*\?\s*$/, ""));
-        const span = c.years ? ` · ${c.years} ${plural(c.years, ["rok", "lata", "lat"])}` : "";
-        return (
-          <div
-            key={c.key}
-            style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px 28px", marginTop: i ? 0 : 12, paddingTop: 12, paddingBottom: i < checks.length - 1 ? 12 : 0, borderTop: "1px solid #22201C" }}
-            onMouseEnter={() => onHover(c.names[0])}
-            onMouseLeave={() => onHover(null)}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: "1 1 260px", minWidth: 0 }}>
-              <span style={{ fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{names}</span>
-              <span style={{ fontSize: 13.5, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>
-                {why} {one ? "Nie trafi do profilu, dopóki go nie włączysz." : "Nie trafią do profilu, dopóki ich nie włączysz."}
-              </span>
-              {app && isOn ? (
-                <span className="w-mono w-pop" style={{ fontSize: 12, lineHeight: 1.5, color: "#7CCFA4" }}>
-                  Zapisane. Oceny ofert liczą już {names}.
+      <p style={{ margin: "6px 0 14px", fontSize: 14, lineHeight: 1.5, color: "#B5B0A6" }}>Znalezione w CV, ale niepewne. Nie trafią do profilu, dopóki ich nie włączysz.</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {checks.map((c) => {
+          const isOn = !!on[c.key];
+          const names = c.names.join(", ");
+          // The reason as the reading words it, without its closing question: the switch beside it asks that
+          const why = cap(c.why.replace(/\s*Dodać[^?]*\?\s*$/, ""));
+          const span = c.years ? ` · ${c.years} ${plural(c.years, ["rok", "lata", "lat"])}` : "";
+          return (
+            <div key={c.key} className={`a-ask${isOn ? " on" : ""}`} onMouseEnter={() => onHover(c.names[0])} onMouseLeave={() => onHover(null)}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: "1 1 220px", minWidth: 0 }}>
+                <span style={{ fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{names}</span>
+                <span style={{ fontSize: 13, lineHeight: 1.5, color: "#8C877D", textWrap: "pretty" }}>{why}</span>
+                {app && isOn ? (
+                  <span className="w-mono w-pop" style={{ fontSize: 12, lineHeight: 1.5, color: "#7CCFA4" }}>
+                    Zapisane. Oceny ofert liczą już {names}.
+                  </span>
+                ) : null}
+              </div>
+              <button type="button" role="switch" className="a-swb w-f" aria-checked={isOn} onClick={() => onToggle(c.key)} style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 12, minHeight: 44, margin: "-6px 0", padding: "0 2px", border: 0, borderRadius: 8, background: "transparent", color: isOn ? "#EFECE5" : "#B5B0A6", font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                <span>{isOn ? `W profilu${span}` : `Dodaj${span}`}</span>
+                <span className="a-sw" aria-hidden="true">
+                  <i />
                 </span>
-              ) : null}
+              </button>
             </div>
-            <button type="button" role="switch" className="a-swb w-f" aria-checked={isOn} onClick={() => onToggle(c.key)} style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 12, minHeight: 44, padding: "0 2px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
-              <span>{isOn ? `W profilu${span}` : `Dodaj${span}`}</span>
-              <span className="a-sw" aria-hidden="true">
-                <i />
-              </span>
-            </button>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** What the CV says the person is only learning: shown so they see it was read, never counted */
+export function Learning({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="a-res" aria-labelledby="a-h-learn" style={section(115)}>
+      <div style={HEAD}>
+        <h2 id="a-h-learn" style={H2}>
+          Czego się uczysz
+        </h2>
+        <span className="w-mono" style={SIDE}>
+          nie liczymy do ofert
+        </span>
+      </div>
+      <p style={{ margin: "6px 0 0", maxWidth: 560, paddingBottom: 14, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>
+        CV mówi, że dopiero je poznajesz. Nie dajemy za nie punktów, dopóki nie pojawią się przy stanowisku albo w umiejętnościach.
+      </p>
+      <ul className="a-tags" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.5, color: "#8C877D" }}>
+        {items.map((item) => (
+          <li key={item} className="dash">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Tools the CV lists that the dictionary does not know yet: they do not count, and the person should know why */
+export function Unknown({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="a-res" aria-labelledby="a-h-unk" style={section(130)}>
+      <div style={HEAD}>
+        <h2 id="a-h-unk" style={H2}>
+          Tych nie znamy
+        </h2>
+        <span className="w-mono" style={SIDE}>
+          jeszcze
+        </span>
+      </div>
+      <p style={{ margin: "6px 0 0", maxWidth: 560, paddingBottom: 14, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>
+        Wyglądają na narzędzia, ale słownik ich jeszcze nie zna, więc nie wpływają na dopasowanie.
+      </p>
+      <ul className="a-tags" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.5, color: "#B5B0A6" }}>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -429,7 +658,7 @@ export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
 export function Beyond({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <section className="a-res" aria-labelledby="a-h-more" style={section(150)}>
+    <section className="a-res" aria-labelledby="a-h-more" style={section(260)}>
       <div style={HEAD}>
         <h2 id="a-h-more" style={H2}>
           Poza technologiami
@@ -438,7 +667,7 @@ export function Beyond({ items }: { items: string[] }) {
           nie wpływa na dopasowanie
         </span>
       </div>
-      <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: "6px 22px", fontSize: 14.5, lineHeight: 1.5, color: "#B5B0A6" }}>
+      <ul className="a-tags" style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.5, color: "#B5B0A6" }}>
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -450,7 +679,7 @@ export function Beyond({ items }: { items: string[] }) {
 /** The tab's closing word: there is no editing by hand, the CV is the source */
 export function Missing() {
   return (
-    <section className="a-res" aria-labelledby="a-h-miss" style={section(190)}>
+    <section className="a-res" aria-labelledby="a-h-miss" style={section(340)}>
       <div style={HEAD}>
         <h2 id="a-h-miss" style={H2}>
           Czegoś tu brakuje?
@@ -459,7 +688,7 @@ export function Missing() {
           bez ręcznych poprawek
         </span>
       </div>
-      <p style={{ margin: "12px 0 0", maxWidth: 560, fontSize: 14.5, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>
+      <p style={{ margin: "12px 0 0", maxWidth: 560, fontSize: 15, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>
         Dopisz to w CV i wgraj je jeszcze raz. Czytamy tylko to, co przeczyta rekruter: czego nie ma w CV, tego nie ma też dla niego.
       </p>
     </section>

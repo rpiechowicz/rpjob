@@ -1,0 +1,173 @@
+{
+ "id": "62ed9515-b30b-4b24-ad3d-4773bc71a928",
+ "slug": "arval-competence-centre-warsaw-tech-lead-warszawa-java",
+ "title": "Tech Lead",
+ "experienceLevel": "senior",
+ "category": {
+  "key": "java",
+  "parentKey": null
+ },
+ "companyName": "Arval Competence Centre Warsaw",
+ "companyUrl": "",
+ "body": "<p><strong>What we expect</strong></p><ul><li>At least 5 years of experience in Java development</li><li>Good knowledge of Spring Boot and PostgreSQL</li></ul>",
+ "locationId": "1d56cd2e-6694-4020-9486-1d26bda6582b",
+ "city": "Warszawa",
+ "street": "Wołoska 24",
+ "countryCode": "PL",
+ "latitude": 52.1857317,
+ "longitude": 21.0036851,
+ "companySize": "",
+ "informationClause": "",
+ "futureConsent": null,
+ "customConsent": null,
+ "companyLogoUrl": "https://s3.eu-west-1.amazonaws.com/images.justjoin.it/organization-units/e8a041c332a646928248ce213fd6ee8a/logos/1792681411_01a16423836676778a0748f5e113932c.png",
+ "employmentTypes": [
+  {
+   "from": null,
+   "fromPerUnit": null,
+   "to": null,
+   "toPerUnit": null,
+   "currency": "USD",
+   "currencySource": "conversion",
+   "type": "permanent",
+   "unit": "month",
+   "gross": true
+  },
+  {
+   "from": null,
+   "fromPerUnit": null,
+   "to": null,
+   "toPerUnit": null,
+   "currency": "GBP",
+   "currencySource": "conversion",
+   "type": "permanent",
+   "unit": "month",
+   "gross": true
+  },
+  {
+   "from": null,
+   "fromPerUnit": null,
+   "to": null,
+   "toPerUnit": null,
+   "currency": "EUR",
+   "currencySource": "conversion",
+   "type": "permanent",
+   "unit": "month",
+   "gross": true
+  },
+  {
+   "from": null,
+   "fromPerUnit": null,
+   "to": null,
+   "toPerUnit": null,
+   "currency": "CHF",
+   "currencySource": "conversion",
+   "type": "permanent",
+   "unit": "month",
+   "gross": true
+  },
+  {
+   "from": null,
+   "fromPerUnit": null,
+   "to": null,
+   "toPerUnit": null,
+   "currency": "PLN",
+   "currencySource": "original",
+   "type": "permanent",
+   "unit": "month",
+   "gross": true
+  }
+ ],
+ "workplaceType": "hybrid",
+ "requiredSkills": [
+  {
+   "skillId": "e39c51fe-9b8d-489b-9306-2d587387f8b6",
+   "name": "Test & learn",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "1034603d-9678-4671-9903-a09797089fda",
+   "name": "DevOps",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "56bb0a1c-c185-4210-a688-064a9ae7a3f1",
+   "name": "Scrum",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "c1de3825-a114-42b7-8645-3db0ccdcc5fe",
+   "name": "Agile",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "6b3e392b-d82b-46c1-ac92-28423fb05fbd",
+   "name": "Kanban",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "0fecf5a8-4014-484e-9917-480934df3c59",
+   "name": "Agile@scale",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "e1e6246f-e1c0-4c07-a32b-fe0134a21ad7",
+   "name": "Design Thinking",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "efc71435-8d0e-48e6-ae29-2a91c27b1c93",
+   "name": "Analytical Thinking",
+   "level": 5,
+   "group": null
+  },
+  {
+   "skillId": "c7fe4cf1-6da4-4a99-abb1-6bec33ec5dc1",
+   "name": "Java",
+   "level": 5,
+   "group": null
+  }
+ ],
+ "niceToHaveSkills": [],
+ "workingTime": "full_time",
+ "applyUrl": "https://bwelcome.hr.bnpparibas/externalcareers/JobDetails?jobId=113800&source=JustJoinIT",
+ "publishedAt": "2026-12-01T09:45:01.8Z",
+ "companyProfileSlug": "arval-tech-centre-bnp-paribas-group",
+ "companyProfileCoverPhotoUrl": "https://imgproxy.justjoinit.tech/6ohcsINnXO9E4VFEKF-rnYyOZDSHNN3b-vHoCy492NI/w:1200/q:90/f:webp/plain/https://s3.eu-west-1.amazonaws.com/public.justjoin.com/company_profiles/images/1793015214_01a17808f1777c72b68d29d907bc44ec.jpg-cropped-01a17808f3eb7372b2ac5c4e66f73ff5_published.webp",
+ "companyProfileShortDescription": "",
+ "isOpenToHireUkrainians": false,
+ "locations": [
+  {
+   "city": "Warszawa",
+   "street": "Wołoska 24",
+   "latitude": 52.1857317,
+   "longitude": 21.0036851,
+   "slug": "arval-competence-centre-warsaw-tech-lead-warszawa-java"
+  }
+ ],
+ "videoUrl": null,
+ "bannerUrl": null,
+ "isActive": true,
+ "expiredAt": "2027-02-11T22:59:59.999999Z",
+ "languages": [
+  {
+   "code": "en",
+   "level": "C1"
+  }
+ ],
+ "coverImage": "https://og-image.justjoin.it/ogimage/justjoinit/arval-competence-centre-warsaw-tech-lead-warszawa-java",
+ "appliedAt": null,
+ "hybridWorkSchedule": {
+  "officeDays": null,
+  "remoteDays": null
+ },
+ "url": "https://justjoin.it/job-offer/arval-competence-centre-warsaw-tech-lead-warszawa-java",
+ "canonicalSlug": "arval-competence-centre-warsaw-tech-lead-warszawa-java"
+}

@@ -30,15 +30,26 @@ export function Sheet({ app, name, rows, onPick, note }: SheetProps) {
   return (
     <section className="a-sheet" aria-label="Twoje wyszukiwanie">
       <span className="a-fold" aria-hidden="true" />
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-        <span className="w-mono" style={{ fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
-          SZUKAM
+      {/* The head of the sheet, as the CV's has its file (the owner, 2026-12-03: "tu górę bardziej pokaż"): an icon, a small
+          caption, and the search in a few words: the level in white, the technologies after it */}
+      <div className="q-top">
+        <span className="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
         </span>
-        <span className="w-mono" style={{ minWidth: 0, fontSize: 12, lineHeight: "16px", color: "#B5B0A6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {name}
+        <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <span className="w-mono" style={{ fontSize: 12, lineHeight: "14px", letterSpacing: "0.08em", color: "#8C877D" }}>
+            SZUKASZ
+          </span>
+          <span style={{ minWidth: 0, fontSize: 15, lineHeight: "20px", fontWeight: 600, color: "#EFECE5", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {name.split(" · ")[0]}
+            {name.includes(" · ") ? <span style={{ fontWeight: 400, color: "#B5B0A6" }}>{` · ${name.split(" · ").slice(1).join(" · ")}`}</span> : null}
+          </span>
         </span>
       </div>
-      <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
+      <span style={{ display: "block", height: 1, marginTop: 16, background: "rgba(255,255,255,.1)" }} />
 
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {rows.map((r, j) => (
@@ -64,10 +75,19 @@ function SheetRow({ app, at, row, onPick }: { app: boolean; at: number; row: Row
       <span className="lb">{row.label}</span>
       <span className="vl" style={{ minWidth: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.35, color: row.state === "todo" ? "#8C877D" : "#EFECE5" }}>
         <span className="q-ink" style={{ animationName: !ink.n ? "none" : ink.n % 2 ? "qInkA" : "qInkB" }}>
-          {row.value}
+          {/* The joining words ("lub", "i") step back, so the names themselves are what is read */}
+          {row.value.split(/( lub | i )/).map((part, k) =>
+            k % 2 ? (
+              <span key={k} style={{ fontSize: 13, fontWeight: 400, color: "#8C877D" }}>
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
         </span>
         {row.cv ? (
-          <span className="w-mono" style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 400, color: "#8C877D", whiteSpace: "nowrap" }}>
+          <span className="w-mono" style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: "#8C877D", whiteSpace: "nowrap" }}>
             z CV
           </span>
         ) : null}

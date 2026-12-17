@@ -180,7 +180,8 @@ pdf_lines("classic_pl.pdf", [
 EXPECTED["classic_pl.pdf"] = {
     "name": "Tomasz Zieliński", "city": "Rzeszów", "level": "Senior",
     "positions": [["Senior .NET Developer", "Asseco Poland", 93], [".NET Developer", "Sii Polska", 30], ["Programista C#", "Infover", 36]],
-    "skills": {"C#": 155, ".NET": 123, "Azure": 93, "MS SQL": 129, "Angular": 30, "RabbitMQ": 93},
+    # WPF is .NET
+    "skills": {"C#": 155, ".NET": 155, "Azure": 93, "MS SQL": 129, "Angular": 30, "RabbitMQ": 93},
     "languages": {"en": "C1", "de": "A2"},
 }
 
@@ -200,8 +201,8 @@ pdf_two_columns("twocol_en.pdf", [
 EXPECTED["twocol_en.pdf"] = {
     "name": "Maria Lewandowska", "city": "Gdańsk", "level": "Senior",
     "positions": [["Senior Data Engineer", "Spotify", 66], ["Data Engineer", "Nordea", 40], ["Junior BI Developer", "Kainos", 17]],
-    "skills": {"Python": 106, "Apache Spark": 66, "Airflow": 66, "AWS": 66, "dbt": 66, "Snowflake": 66, "SQL": 57, "Oracle": 40,
-               "Power BI": 40, "Tableau": 17},
+    "skills": {"Python": 106, "Apache Spark": 66, "Airflow": 66, "AWS": 66, "dbt": 66, "Snowflake": 66, "SQL": 123, "Oracle": 40,
+               "Power BI": 40, "Tableau": 17},  # SQL at Spotify too: dbt is SQL
     "languages": {"en": "C1", "pl": "ojczysty"},
 }
 

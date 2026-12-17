@@ -35,7 +35,7 @@ export function BackArrow() {
   );
 }
 
-const LINK: React.CSSProperties = { minHeight: 44, padding: "0 4px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const LINK: React.CSSProperties = { minHeight: 44, padding: "0 4px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" };
 
 /** An editor's head: the point's number and name, and on the right the word that clears the point (when there is something to clear) */
 export function PaneHead({ at, name, clear, onClear }: { at: number; name: string; clear?: string; onClear?: () => void }) {
@@ -79,7 +79,7 @@ export function Opt({ name, sub, on, onClick, className, style }: OptProps) {
       ) : (
         <span style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0, padding: "4px 0" }}>
           <span className="nm">{name}</span>
-          <span style={{ fontSize: 13.5, color: "#8C877D" }}>{sub}</span>
+          <span style={{ fontSize: 14, color: "#8C877D" }}>{sub}</span>
         </span>
       )}
     </button>

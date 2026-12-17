@@ -33,6 +33,9 @@ export type Reading = {
   checks: Check[];
   profile: Profile;
   beyond: string[];
+  /** What the CV says the person is only learning (never counted), and the tools the dictionary does not know yet */
+  learning: string[];
+  unknown: string[];
   /** The longest any technology was used: the bars of the list are drawn against it */
   maxMonths: number;
 };
@@ -46,16 +49,19 @@ export const NO_DIFF: Diff = { lines: [], fresh: {}, note: "", same: "" };
 export const ROLE_CYCLE = ["Frontend Developer", "DevOps Engineer", "Data Engineer", "QA Engineer", "Backend Developer", "Cloud Architect", "Mobile Developer", "Security Analyst"];
 
 /** The wait before the first rule starts, and the least time an upload is shown */
-export const READ_DELAY = 400;
+export const READ_DELAY = 350;
 export const UPLOAD_MS = 800;
 
 /** Rows of the technology list before "Pokaż wszystkie", and how many can be picked to search in */
 export const SHOWN = 8;
 export const MAX_FOCUS = 6;
 
-/** How long each rule takes, and all of them together: the same for every CV, the clock of the reading runs on it */
-export const RULE_MS = [400, 450, 600, 500, 350, 350];
+/** How long each rule takes, and all of them together: the same for every CV, the clock of the reading runs on it.
+    Half of what the board gives it (the owner, 2026-12-01, asked for the long animations to be shortened) */
+export const RULE_MS = [300, 400, 600, 500, 300, 300];
 export const TOTAL_MS = RULE_MS.reduce((a, b) => a + b, 0);
+/** The reading's time as the view says it: "2,4 s" */
+export const TOTAL_TEXT = `${(TOTAL_MS / 1000).toFixed(1).replace(".", ",")} s`;
 
 function pagesText(n: number): string {
   return `${n} ${plural(n, ["strona", "strony", "stron"])}`;
@@ -75,6 +81,8 @@ export function readingOf(cv: CvView): Reading {
     checks: cv.checks,
     profile: p,
     beyond: cv.beyond,
+    learning: cv.learning ?? [],
+    unknown: cv.unknown ?? [],
     maxMonths: Math.max(1, ...cv.skills.map((s) => s.months)),
   };
 }
@@ -89,6 +97,8 @@ const NO_CV: Reading = {
   checks: [],
   profile: { name: "", years: 0, since_first: 0, since: "", positions: 0, level: "", level_from: "", level_by_years: "", roles: [], city: "", languages: [] },
   beyond: [],
+  learning: [],
+  unknown: [],
   maxMonths: 1,
 };
 

@@ -27,6 +27,9 @@ function paint(cv: HTMLCanvasElement, t: number) {
   const R = Math.min(w, h) / 2 - 2;
   const F = R * 0.93;
   const zoomT = ease(clamp((t - (T_SCORE - 220)) / ZOOM_MS));
+  // One approach, as the scoring starts: the field comes closer inside the dial, which stays where it is, and the offers
+  // that were found spread out and grow with it (the owner, 2026-12-03: "koło zostaw, tylko przybliż w środku", then "na
+  // jedno przybliżenie… coś pomiędzy")
   const zoom = 1 + (ZOOM - 1) * zoomT;
   const small = R < 200;
 
@@ -181,7 +184,7 @@ function paint(cv: HTMLCanvasElement, t: number) {
     }
     g.fillStyle = rated <= 0 ? unrated : top ? "#93A5FF" : good ? "#C9D1FF" : "#B5B0A6";
     g.beginPath();
-    g.arc(x, y, r, 0, TAU);
+    g.arc(x, y, r * (1 + 0.2 * zoomT), 0, TAU);
     g.fill();
     g.shadowBlur = 0;
   }

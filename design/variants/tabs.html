@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty zakładek listy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.doc{max-width:1240px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:780px;color:#B5B0A6;font-size:14.5px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 32px;margin-top:36px}
+.var-h{display:flex;align-items:center;gap:12px}
+.var-h b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#4460F0;color:#fff;font-size:16px}
+.var-h h2{margin:0;font-size:18px;letter-spacing:-0.02em}
+.var > p{margin:8px 0 14px;min-height:44px;color:#B5B0A6;font-size:13.5px;line-height:1.55}
+.win{position:relative;padding:20px 24px 0;overflow:hidden;border:1px solid #2B2924;border-radius:12px;background:#100F0D}
+.win::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;opacity:.5}
+.win > *{position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.t{display:flex;align-items:center;gap:.36em;margin:0;font-size:24px;font-weight:600;letter-spacing:-0.03em;color:#B5B0A6;white-space:nowrap}
+.pill{padding:.12em .44em;border-radius:.42em;background:#4460F0;color:#fff;font-weight:700}
+.ib{display:flex;gap:8px}
+.ib i{display:block;width:36px;height:36px;border:1px solid #33312B;border-radius:11px;background:#151412}
+.head{margin-top:16px}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) 90px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #22201C}
+.row .sc{display:flex;align-items:center;justify-content:center;height:30px;border:1px solid #2B2924;border-radius:8px;font-weight:700;font-size:14px}
+.row .l1{display:block;height:9px;width:70%;border-radius:4px;background:#2B2924}
+.row .l2{display:block;height:7px;width:40%;margin-top:8px;border-radius:4px;background:#22201C}
+.row .pr{height:9px;border-radius:4px;background:#2B2924}
+.k{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400}
+
+/* A: text tabs, a short cobalt dot under the picked one, no box at all */
+.a{display:flex;gap:26px;padding-bottom:12px}
+.a > span{position:relative;font-size:15px;font-weight:600;color:#8C877D}
+.a span .k{margin-left:6px;color:#57534A}
+.a > span.on{color:#fff}
+.a span.on .k{color:#B5B0A6}
+.a > span.on::after{content:"";position:absolute;left:50%;bottom:-10px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#6F86FF;box-shadow:0 0 10px rgba(111,134,255,.8)}
+
+/* B: big counts, the label under them, like a dashboard */
+.b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #2B2924}
+.b span{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 12px}
+.b span b{font-size:24px;line-height:1.1;letter-spacing:-0.02em;color:#8C877D}
+.b span i{font-style:normal;font-size:12.5px;font-weight:600;color:#8C877D}
+.b span.on b{color:#fff}.b span.on i{color:#EFECE5}
+.b span.on::after{content:"";position:absolute;left:0;right:24px;bottom:-1px;height:2px;border-radius:1px;background:#6F86FF}
+
+/* C: separate chips, the picked one cobalt like the title's pill */
+.c{display:flex;gap:6px;padding-bottom:14px}
+.c > span{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid #2B2924;border-radius:999px;font-size:13.5px;font-weight:600;color:#B5B0A6}
+.c span .k{color:#8C877D}
+.c > span.on{border-color:#4460F0;background:#4460F0;color:#fff;box-shadow:0 2px 12px rgba(68,96,240,.35)}
+.c span.on .k{color:#D2D9FF}
+
+/* D: one quiet line of words, the picked one white and the others dim; the counts in superscript */
+.d{display:flex;align-items:baseline;gap:22px;padding-bottom:12px;border-bottom:1px solid #22201C}
+.d span{font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#57534A}
+.d span sup{margin-left:3px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;letter-spacing:0;color:#57534A}
+.d span.on{color:#fff}
+.d span.on sup{color:#93A5FF}
+
+/* E: segmented, the plate is the paper (light) like the CV sheet */
+.e{display:inline-flex;gap:2px;padding:3px;border:1px solid #2B2924;border-radius:11px;background:#151412;margin-bottom:14px}
+.e > span{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:#8C877D}
+.e span .k{color:#57534A}
+.e > span.on{background:#F1EEE6;color:#15140F}
+.e span.on .k{color:#6B665C}
+
+/* F: the tabs sit in the title: "Dla Ciebie mamy" turns into a switcher */
+.f{display:flex;gap:4px;padding-bottom:12px;border-bottom:1px solid #22201C}
+.f > span{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;border-radius:9px;font-size:14px;font-weight:600;color:#8C877D}
+.f > span::before{content:"";width:6px;height:6px;border-radius:50%;background:#3A3731}
+.f span .k{color:#57534A}
+.f > span.on{background:#1B1A17;color:#fff}
+.f > span.on::before{box-shadow:0 0 0 3px rgba(63,168,119,.22)}
+.f span.on .k{color:#B5B0A6}
+.f > span.s::before{background:#9B7BFF}.f > span.g::before{background:#8C877D}.f > span.n::before{background:#3FA877}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Zakładki nad listą ofert: warianty</h1>
+  <p>Ten sam moment w każdym: wybrana zakładka „Nowe”. Nad zakładkami tytuł i dwa przyciski (kolejność, wymagania), pod nimi pierwsze wiersze listy.</p>
+  <div class="grid">
+    <section class="var">
+      <div class="var-h"><b>A</b><h2>Same słowa z kropką</h2></div>
+      <p>Bez żadnego pudełka. Wybrana zakładka jest biała, pod nią mała świecąca kropka. Najlżejszy.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="a"><span>Wszystkie<span class="k">212</span></span><span class="on">Nowe<span class="k">10</span></span><span>Zapisane<span class="k">2</span></span><span>Odrzucone<span class="k">0</span></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+    <section class="var">
+      <div class="var-h"><b>B</b><h2>Duże liczby</h2></div>
+      <p>Liczba na pierwszym planie, nazwa pod nią, kreska pod wybraną. Widać od razu, ile czego jest.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="b"><span><b>212</b><i>Wszystkie</i></span><span class="on"><b>10</b><i>Nowe</i></span><span><b>2</b><i>Zapisane</i></span><span><b>0</b><i>Odrzucone</i></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+    <section class="var">
+      <div class="var-h"><b>C</b><h2>Osobne kapsułki</h2></div>
+      <p>Każda zakładka to zaokrąglony chip; wybrana w kolorze pigułki z tytułu.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="c"><span>Wszystkie<span class="k">212</span></span><span class="on">Nowe<span class="k">10</span></span><span>Zapisane<span class="k">2</span></span><span>Odrzucone<span class="k">0</span></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+    <section class="var">
+      <div class="var-h"><b>D</b><h2>Większe słowa, liczby w indeksie</h2></div>
+      <p>Jedna linia większych słów, wybrane białe, reszta przygaszona, liczby małe przy słowie. Typograficznie, bez ramek.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="d"><span>Wszystkie<sup>212</sup></span><span class="on">Nowe<sup>10</sup></span><span>Zapisane<sup>2</sup></span><span>Odrzucone<sup>0</sup></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+    <section class="var">
+      <div class="var-h"><b>E</b><h2>Przełącznik z jasną płytką</h2></div>
+      <p>Segmenty jak teraz, ale wybrany ma jasne tło papieru, jak kartka CV i główny przycisk.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="e"><span>Wszystkie<span class="k">212</span></span><span class="on">Nowe<span class="k">10</span></span><span>Zapisane<span class="k">2</span></span><span>Odrzucone<span class="k">0</span></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+    <section class="var">
+      <div class="var-h"><b>F</b><h2>Kropki stanów</h2></div>
+      <p>Każda zakładka ma kropkę w kolorze swojego stanu (te same co plakietki na ocenach: nowa, zapisana, odrzucona). Wybrana na ciemnej płytce.</p>
+      <div class="win"><div class="top"><h3 class="t">Od ostatniej wizyty <span class="pill">10 nowych ofert</span></h3><div class="ib"><i></i><i></i></div></div>
+        <div class="head"><div class="f"><span>Wszystkie<span class="k">212</span></span><span class="on n">Nowe<span class="k">10</span></span><span class="s">Zapisane<span class="k">2</span></span><span class="g">Odrzucone<span class="k">0</span></span></div></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div><div class="row"><span class="sc">8,7</span><span><span class="l1"></span><span class="l2"></span></span><span class="pr"></span></div></div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

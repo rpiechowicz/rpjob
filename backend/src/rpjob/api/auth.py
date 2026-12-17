@@ -124,26 +124,31 @@ class _TooLarge(Exception):
 
 class BodyLimit:
     """No request brings more than its route could want. A body is read before the route (and so
-    before anyone is asked who they are): without this, anyone could have the server keep
-    gigabytes. What says its length is turned away unread; what does not is counted as it comes."""
+    before anyone is asked who they are), and an upload is on the disk whole before its route sees
+    it: a size checked in the route is checked too late, and without this anyone could have the
+    server keep gigabytes. What says its length is turned away unread; what does not is counted as
+    it comes, and the reading stops at the limit."""
 
-    #: A CV is at most 5 MB (api.cv), plus the form around it
-    UPLOAD = 6 * 1024 * 1024
-    UPLOAD_PATH = "/api/cv"
-    #: Everything else is JSON: an application with its history and note is the longest
+    #: Everything but the upload is JSON: an application with its history and note is the longest
     OTHER = 512 * 1024
+    TOO_LARGE = "Za duże zapytanie"
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, upload_path: str, upload_max: int, upload_detail: str) -> None:
         self.app = app
+        #: The one route that takes a file, the longest request it may get, and what it says of a longer one
+        self.upload_path = upload_path
+        self.upload_max = upload_max
+        self.upload_detail = upload_detail
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        limit = self.UPLOAD if scope["path"].rstrip("/") == self.UPLOAD_PATH else self.OTHER
-        refusal = JSONResponse({"detail": "Za duże zapytanie"}, 413, headers={"Connection": "close"})
+        upload = scope["path"].rstrip("/") == self.upload_path
+        limit, detail = (self.upload_max, self.upload_detail) if upload else (self.OTHER, self.TOO_LARGE)
+        refusal = JSONResponse({"detail": detail}, 413, headers={"Connection": "close"})
         declared = Headers(scope=scope).get("content-length")
-        if declared is not None and (not declared.isdigit() or int(declared) > limit):
+        if declared is not None and (not (declared.isascii() and declared.isdigit()) or int(declared) > limit):
             await refusal(scope, receive, send)
             return
         got = 0

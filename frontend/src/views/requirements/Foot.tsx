@@ -7,7 +7,7 @@ import { BackArrow } from "./parts";
 
 const WRAP: React.CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 24px", paddingTop: 14, paddingBottom: 14 };
 const GO: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 28, boxSizing: "border-box", height: 46, padding: "0 14px 0 18px", border: 0, borderRadius: 10, background: "#F1EEE6", color: "#15140F", font: "inherit", fontSize: 15, fontWeight: 600, textDecoration: "none", cursor: "pointer" };
-const BACK: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 14.5, fontWeight: 600 };
+const BACK: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 8, fontSize: 15, fontWeight: 600 };
 
 type StartFootProps = {
   sel: number;
@@ -36,7 +36,7 @@ export function StartFoot({ sel, next, onGo, onSearch }: StartFootProps) {
           </button>
         )}
         <div className="f-r" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: "10px 24px", minWidth: 0, marginLeft: "auto" }}>
-          <span className="w-mono f-s" aria-live="polite" style={{ fontSize: 12.5, color: ready ? "#7CCFA4" : "#8C877D" }}>
+          <span className="w-mono f-s" aria-live="polite" style={{ fontSize: 13, color: ready ? "#7CCFA4" : "#8C877D" }}>
             {ready ? "Wszystkie punkty przejrzane" : `Punkt ${sel + 1} z ${PANES.length}`}
           </span>
           {ready ? (
@@ -103,7 +103,7 @@ export function AppFoot({ lastTxt, chgTxt, chgNames, onClose, onReset, onSave }:
           </span>
         </div>
         <div className="q-st q-str" style={{ justifyItems: "end", alignItems: "center", marginLeft: "auto" }}>
-          <Link to={PATHS.offers} className="a a-lnk w-f" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 46, borderRadius: 8, fontSize: 14.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
+          <Link to={PATHS.offers} className="a a-lnk w-f" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 46, borderRadius: 8, fontSize: 15, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>
             Wróć do ofert
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14" />

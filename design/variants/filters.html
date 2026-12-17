@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty głowy listy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.doc{max-width:1000px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:760px;color:#B5B0A6;font-size:14.5px;line-height:1.55}
+.var{margin-top:46px}
+.var-h{display:flex;align-items:baseline;gap:14px}
+.var-h b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#4460F0;color:#fff;font-size:16px}
+.var-h h2{margin:0;font-size:19px;letter-spacing:-0.02em}
+.var-h span{color:#8C877D;font-size:13px}
+.var > p{margin:8px 0 14px;max-width:780px;color:#B5B0A6;font-size:14px;line-height:1.55}
+.var > p b{color:#EFECE5;font-weight:600}
+.win{position:relative;width:760px;padding:18px 40px 0;overflow:hidden;border:1px solid #2B2924;border-radius:12px;background:#100F0D}
+.win::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center,#302E28 1px,transparent 1.6px);background-size:28px 28px;opacity:.5;pointer-events:none}
+.win > *{position:relative;z-index:1}
+h3.t{margin:0;height:38px;display:flex;align-items:center;gap:.36em;font-size:22px;font-weight:600;letter-spacing:-0.03em;color:#B5B0A6;white-space:nowrap}
+.pill{padding:.14em .46em;border-radius:.42em;background:#4460F0;color:#fff;font-weight:700}
+.lnk{color:#93A5FF;font-size:13px;font-weight:600;white-space:nowrap}
+.dim{color:#8C877D}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;padding:10px 0 9px;border-top:1px solid #22201C}
+.row.on{margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:10px;border-color:transparent;background:#1B1A17}
+.row .sc{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:32px;border:1px solid #2B2924;border-radius:8px;color:#93A5FF;font-size:16px;font-weight:700}
+.row.on .sc{border-color:transparent;background:#4460F0;color:#fff}
+.row .tt{font-size:15.5px;font-weight:600}
+.row .me{margin-top:3px;font-size:13px;color:#8C877D}
+.row .ch{display:flex;gap:6px;margin-top:6px}
+.tk{padding:1px 7px;border-radius:5px;background:#24221E;color:#B5B0A6;font-size:12.5px;line-height:1.6;font-weight:600}
+.tk.p{background:rgba(68,96,240,.26);color:#D2D9FF}
+.row .pr{text-align:right}.row .am{font-size:15.5px;font-weight:600}.row .un{font-size:11.5px;color:#8C877D}
+.grp{display:flex;align-items:center;gap:10px;padding:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.grp i{flex:1;height:1px;background:#2B2924}.grp b{font-weight:400;letter-spacing:0;font-size:11.5px;color:#B5B0A6}
+.ut{display:flex;gap:26px}
+.ut span{position:relative;display:flex;align-items:center;gap:8px;height:42px;font-size:14px;font-weight:600;color:#8C877D}
+.ut small{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400}
+.ut .on{color:#fff}.ut .on small{padding:0 6px;border-radius:5px;background:rgba(68,96,240,.26);color:#D2D9FF}
+.ut .on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#6F86FF}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #2B2924}
+.sort{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid #2B2924;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.sort i{font-style:normal;color:#8C877D;font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border:1px solid #2B2924;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.btn svg{color:#93A5FF}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#4460F0;color:#fff;font-size:11px;font-weight:700}
+
+/* A: a sentence */
+.A .say{margin:6px 0 12px;font-size:17px;line-height:1.75;color:#8C877D;letter-spacing:-0.01em}
+.A .say u{text-decoration:none;color:#EFECE5;font-weight:600;border-bottom:1px dashed #57534A;padding-bottom:1px}
+.A .say u.c{color:#C9D1FF;border-color:#3D4A8C}
+.A .note{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12.5px;color:#8C877D}
+.A .note b{color:#EFECE5;font-weight:600}
+.A .note i{width:6px;height:6px;border-radius:50%;background:#6F86FF}
+
+/* B: one line, the rest in a drawer */
+.B h3.t{justify-content:space-between}
+.B .r{display:flex;gap:8px;align-items:center}
+.B .pop{position:absolute;z-index:3;right:40px;top:62px;width:330px;padding:14px 16px 12px;border:1px solid #3A3731;border-radius:12px;background:#171613;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.B .pop dl{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;margin:0;font-size:13px}
+.B .pop dt{color:#8C877D}.B .pop dd{margin:0;font-weight:600}
+.B .pop .f{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #2B2924;font-size:12.5px;color:#8C877D}
+.B .pop .f b{color:#EFECE5}
+
+/* C: a side column */
+.C .grid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:28px}
+.C nav{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.C nav span{display:flex;justify-content:space-between;align-items:center;height:34px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;color:#8C877D}
+.C nav span.on{background:#1F1E1A;color:#fff}
+.C nav small{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400}
+.C .sec{margin:18px 0 6px;padding:0 10px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8C877D}
+.C dl{margin:0;padding:0 10px;font-size:13px}
+.C dt{margin-top:9px;font-size:11.5px;color:#8C877D}.C dd{margin:1px 0 0;font-weight:600;line-height:1.4}
+.C .loose{margin:14px 10px 0;padding:8px 10px;border:1px dashed #3D4A8C;border-radius:8px;font-size:12px;line-height:1.45;color:#93A5FF}
+.C .loose b{color:#C9D1FF}
+.C .top{display:flex;justify-content:flex-end;align-items:center;height:36px}
+
+/* D: counts as the head */
+.D .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.D .st{padding:10px 14px 11px;border:1px solid #2B2924;border-radius:12px;background:#151412}
+.D .st.on{border-color:#4460F0;background:rgba(68,96,240,.12)}
+.D .st b{display:block;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-0.03em}
+.D .st span{font-size:12.5px;color:#8C877D}
+.D .st.on span{color:#C9D1FF}
+.D .line{display:flex;align-items:center;gap:14px;height:34px;font-size:12.5px}
+.D .line .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#B5B0A6}
+.D .ord{display:flex;gap:14px;font-size:12.5px;color:#8C877D}
+.D .ord b{color:#EFECE5;font-weight:600}
+
+/* E: a command field */
+.E .field{display:flex;align-items:center;gap:12px;height:44px;margin:6px 0 8px;padding:0 8px 0 14px;border:1px solid #33312B;border-radius:12px;background:#151412}
+.E .field svg{flex:none;color:#8C877D}
+.E .field .ph{flex:1;font-size:14px;color:#8C877D}
+.E .seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:#1F1E1A}
+.E .seg span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:7px;font-size:12.5px;font-weight:600;color:#8C877D}
+.E .seg span.on{background:#33312B;color:#fff}
+.E .seg small{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:400}
+.E .under{display:flex;align-items:center;gap:8px;height:30px;font-size:12.5px;color:#8C877D}
+.E .under .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Głowa listy ofert: pięć różnych podejść</h1>
+  <p>Każdy wariant inaczej odpowiada na te same trzy pytania: czego szukam, którą listę oglądam i w jakiej kolejności. Szerokość ramki odpowiada kolumnie listy w aplikacji.</p>
+  <div id="out"></div>
+</div>
+<script>
+const svg = (d, s = 15) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const PEN = "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z", SL = "M4 6h9 M17 6h3 M13 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 12h3 M11 12h9 M7 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z M4 18h10 M18 18h2 M14 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z", SE = "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3";
+const title = `<h3 class="t">Dla Ciebie mamy <span class="pill">114 ofert</span></h3>`;
+const row = (on, s, t, c, tk, pay) => `<div class="row${on ? " on" : ""}"><span class="sc">${s}</span><div><div class="tt">${t}</div><div class="me">${c} · zdalnie</div><div class="ch">${tk.map((x, i) => `<span class="tk${i < 1 ? " p" : ""}">${x}</span>`).join("")}</div></div><div class="pr"><div class="am">${pay} tys.</div><div class="un mono">zł netto · B2B</div></div></div>`;
+const rows = `<div class="grp mono">Ocena 8 i więcej<i></i><b>19</b></div>` + row(1, "9,5", "Senior React Developer", "Altimetrik Poland", ["TypeScript", "React", "JavaScript"], "23,5–26") + row(0, "9,5", "Full Stack PHP and Vue Developer", "act digital", ["Vue.js", "PHP"], "18,5–26,9");
+const tabs = `<div class="ut"><span class="on">Wszystkie <small>114</small></span><span>Nowe <small>4</small></span><span>Zapisane <small>0</small></span></div>`;
+const sort = `<span class="sort"><i>kolejność</i> dopasowanie ▾</span>`;
+const SEARCH = "Senior · Vue.js lub Nuxt lub TypeScript · zdalnie lub Kraków · B2B";
+
+const V = [
+  ["A", "Zdanie", "szukanie napisane słowami",
+   "Wymagania to <b>jedno zdanie</b>, które czyta się jak opis. Podkreślone słowa są klikalne i prowadzą do zmiany tego jednego wymagania. Nic się nie ucina, bo zdanie po prostu się zawija. Pod nim zwykłe zakładki i kolejność.",
+   `<div class="win A">${title}<p class="say">Szukam pracy na poziomie <u>Senior</u> jako <u>Fullstack lub Frontend</u>, w <u class="c">Vue.js, Nuxt lub TypeScript</u>, <u>zdalnie lub w Krakowie</u>, na <u>B2B</u>.</p><p class="note"><i></i><span>Bez wymagania <b>technologie</b> byłoby <b>+99 ofert</b></span><span class="lnk">Poluzuj</span></p><div class="bar">${tabs}${sort}</div>${rows}</div>`],
+  ["B", "Jedna linia", "filtry schowane pod przyciskiem",
+   "Nad listą jest <b>tylko jeden wiersz</b>: zakładki i kolejność. Wymagania są schowane pod przyciskiem „Wymagania 5” obok tytułu i pokazują się w okienku po kliknięciu (na rysunku otwarte). Najwięcej miejsca na oferty.",
+   `<div class="win B"><h3 class="t"><span style="display:flex;gap:.36em;align-items:center">Dla Ciebie mamy <span class="pill">114 ofert</span></span><span class="r"><span class="btn" style="font-size:13px;letter-spacing:0;color:#EFECE5">${svg(SL)} Wymagania <span class="badge">5</span></span></span></h3><div class="pop"><dl><dt>Technologie</dt><dd>Vue.js lub Nuxt lub TypeScript</dd><dt>Stanowisko</dt><dd>Fullstack, Frontend</dd><dt>Poziom</dt><dd>Senior</dd><dt>Gdzie</dt><dd>zdalnie lub Kraków</dd><dt>Umowa</dt><dd>B2B</dd></dl><div class="f"><span>bez technologii <b>+99 ofert</b></span><span class="lnk">Zmień wymagania</span></div></div><div class="bar">${tabs}${sort}</div>${rows}${row(0, "9,5", "Senior Fullstack Developer (Node.js, React, AWS)", "Scalo", ["TypeScript", "Node.js"], "21,8–25,2")}</div>`],
+  ["C", "Kolumna z boku", "filtry obok listy, nie nad nią",
+   "Głowa listy znika. <b>Wąska kolumna po lewej</b> trzyma listy (Wszystkie, Nowe, Zapisane) jako pionowe menu z liczbami, a pod nimi wymagania jedno pod drugim. Lista zaczyna się od samej góry, ale jest węższa o tę kolumnę.",
+   `<div class="win C">${title}<div class="grid"><div><nav><span class="on">Wszystkie <small>114</small></span><span>Nowe <small>4</small></span><span>Zapisane <small>0</small></span></nav><div class="sec mono">Szukam</div><dl><dt>Technologie</dt><dd>Vue.js, Nuxt lub TypeScript</dd><dt>Poziom</dt><dd>Senior</dd><dt>Gdzie</dt><dd>zdalnie lub Kraków</dd><dt>Umowa</dt><dd>B2B</dd></dl><div class="loose">bez technologii <b>+99 ofert</b></div><p style="margin:12px 10px 16px" class="lnk">Zmień wymagania</p></div><div><div class="top">${sort}</div>${rows}</div></div></div>`],
+  ["D", "Liczby na górze", "trzy kafle zamiast zakładek",
+   "Zakładki stają się <b>trzema kaflami z dużą liczbą</b>; kliknięty kafel to lista, którą oglądasz. Tytuł „Dla Ciebie mamy…” jest wtedy zbędny i znika. Szukanie to jedna cicha linia pod kaflami, a kolejność to trzy słowa do kliknięcia.",
+   `<div class="win D"><div class="stats"><div class="st on"><b>114</b><span>wszystkich ofert</span></div><div class="st"><b>4</b><span>nowe od wczoraj</span></div><div class="st"><b>0</b><span>zapisanych</span></div></div><div class="line"><span class="s mono">${SEARCH}</span><span class="lnk">Zmień</span></div><div class="line" style="border-bottom:1px solid #2B2924"><span class="ord" style="flex:1"><span class="dim">kolejność:</span><b>dopasowanie</b><span>stawka</span><span>najnowsze</span></span><span class="dim">bez technologii <b style="color:#EFECE5">+99</b> · <span class="lnk">Poluzuj</span></span></div>${rows}</div>`],
+  ["E", "Pole wyszukiwania", "nowa funkcja: szukanie w liście",
+   "Głową listy jest <b>pole tekstowe</b>: wpisujesz firmę, technologię albo słowo z tytułu i lista zawęża się na żywo. W polu siedzą też zakładki, a po prawej przycisk wymagań i kolejność. To jedyny wariant, który dodaje coś, czego dziś nie ma (szukanie po tekście).",
+   `<div class="win E">${title}<div class="field">${svg(SE, 17)}<span class="ph">Szukaj w 114 ofertach: firma, technologia, tytuł…</span><span class="seg"><span class="on">Wszystkie <small>114</small></span><span>Nowe <small>4</small></span><span>Zapisane <small>0</small></span></span></div><div class="under"><span class="s mono">${SEARCH}</span><span class="lnk">Zmień wymagania</span><span class="dim">·</span><span>kolejność: <b style="color:#EFECE5;font-weight:600">dopasowanie ▾</b></span></div>${rows}</div>`],
+];
+document.getElementById("out").innerHTML = V.map(([k, name, tagline, text, html]) => `<section class="var"><div class="var-h"><b>${k}</b><h2>${name}</h2><span>${tagline}</span></div><p>${text}</p>${html}</section>`).join("");
+</script>
+</body>
+</html>

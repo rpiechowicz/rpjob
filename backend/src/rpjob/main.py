@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError
 
 from rpjob import __version__
-from rpjob.api import api_router, dev
+from rpjob.api import api_router, cv, dev
 from rpjob.api.auth import BodyLimit, OriginCheck, SecurityHeaders
 from rpjob.config import get_settings
 from rpjob.services.accounts import server_secret
@@ -48,6 +48,9 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
+    # A CV is the longest thing the app takes, and only its route takes one: nothing longer is read,
+    # signed in or not. Innermost, so its refusal goes out with the same headers as any other answer
+    app.add_middleware(BodyLimit, upload_path="/api/cv", upload_max=cv.MAX_BODY, upload_detail=cv.TOO_BIG)
     # The offers of a search are a long answer of repeating text
     app.add_middleware(GZipMiddleware, minimum_size=2000)
     app.add_middleware(
@@ -59,7 +62,6 @@ def create_app() -> FastAPI:
     )
     # Added later = stands further out: the headers go on every answer, a write from another site
     # is turned away before anything else looks at it
-    app.add_middleware(BodyLimit)
     app.add_middleware(OriginCheck, allowed=settings.allowed_origins)
     app.add_middleware(SecurityHeaders, production=settings.production)
     app.add_exception_handler(DataError, _refused_by_the_database)

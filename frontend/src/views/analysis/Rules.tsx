@@ -3,7 +3,7 @@ import { Tick } from "@/ui/Shell";
 import { type Rule, RULE_MS } from "./data";
 
 const H2: React.CSSProperties = { margin: 0, fontSize: 17, lineHeight: 1.3, fontWeight: 600, letterSpacing: "-0.01em", color: "#EFECE5" };
-const LINK: React.CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 44, padding: "0 8px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const LINK: React.CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 44, padding: "0 8px", border: 0, borderRadius: 8, background: "transparent", color: "#B5B0A6", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" };
 
 type Props = {
   rules: Rule[];
@@ -34,7 +34,7 @@ export function Rules({ rules, t, done, busy, busyText, percent, doneText, open,
             <h2 style={H2}>
               <span className="w-shiny">{busyText}</span>
             </h2>
-            <span className="w-mono" role="status" style={{ fontSize: 12.5, color: "#B5B0A6" }}>
+            <span className="w-mono" role="status" style={{ fontSize: 13, color: "#B5B0A6" }}>
               {percent}%
             </span>
           </>
@@ -76,7 +76,7 @@ export function Rules({ rules, t, done, busy, busyText, percent, doneText, open,
               const isNow = !done && i === step;
               return (
                 <li key={i} className="a-rule">
-                  <span className="w-mono" style={{ display: "flex", alignItems: "center", height: 20, fontSize: 12.5, color: "#8C877D" }}>
+                  <span className="w-mono" style={{ display: "flex", alignItems: "center", height: 20, fontSize: 13, color: "#8C877D" }}>
                     {isDone ? (
                       <svg className="w-pop" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CCFA4" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M20 6 9 17l-5-5" />
@@ -88,7 +88,7 @@ export function Rules({ rules, t, done, busy, busyText, percent, doneText, open,
                     )}
                   </span>
                   <span style={{ fontSize: 15, fontWeight: 600, color: isDone || isNow ? "#EFECE5" : "#8C877D" }}>{r.label}</span>
-                  <span className="dt2 w-mono" style={{ minWidth: 0, fontSize: 12.5, lineHeight: 1.5, color: "#B5B0A6" }}>
+                  <span className="dt2 w-mono" style={{ minWidth: 0, fontSize: 13, lineHeight: 1.5, color: "#B5B0A6" }}>
                     {isNow ? r.detail.slice(0, Math.floor(into / 13)) : isDone ? r.detail : ""}
                     {isNow ? <span className="a-cur" aria-hidden="true" /> : null}
                   </span>

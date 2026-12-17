@@ -9,11 +9,11 @@
 .rq .q-row > span{position:relative}
 .rq .q-row:hover::before{background:#161513}
 .rq .q-row.now::before{background:#1B1A17}
-.rq .q-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#8C877D;transition:background .2s,color .2s}
+.rq .q-row .n{justify-self:start;margin-left:-6px;padding:1px 6px;border-radius:5px;font-size:13px;color:#8C877D;transition:background .2s,color .2s}
 .rq .q-row.now .n{background:#4460F0;color:#FFFFFF}
 .rq .q-row .n svg{display:block;transform:translateY(2px);animation:qTick .4s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes qTick{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
-.rq .q-row .lb{font-size:13.5px;color:#8C877D;transition:color .2s}
+.rq .q-row .lb{font-size:14px;color:#8C877D;transition:color .2s}
 .rq .q-row:hover .lb{color:#B5B0A6}
 .rq .q-row.now .lb{color:#EFECE5}
 .rq .q-row .vl{transition:color .25s}
@@ -23,17 +23,18 @@
 @keyframes qInkB{from{color:#93A5FF;opacity:.3}to{opacity:1}}
 .rq .q-rule{display:block;height:1px;background:#22201C}
 
-/* The editor of the chosen line. It comes from the side you are heading to */
-.rq .q-pane{animation:qFwd .45s cubic-bezier(.22,1,.36,1) both}
+/* The editor of the chosen line, with the motion every page of a sheet has in the app (the offers', the applications'): it
+   rises into place out of a slight blur. It comes from the side you are heading to: from below going down the eight, from above going back */
+.rq .q-pane{animation:qFwd .42s cubic-bezier(.22,1,.36,1) both}
 .rq .q-pane.back{animation-name:qBack}
-@keyframes qFwd{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@keyframes qBack{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes qFwd{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes qBack{from{opacity:0;transform:translateY(-8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 /* Where you are in the eight, for the widths at which the sheet sits below the editor */
 .rq .q-prog{display:none;gap:4px;list-style:none;margin:0 0 14px;padding:0}
 .rq .q-prog li{flex:1 1 0;height:2px;border-radius:1px;background:#2B2924;transition:background .35s}
 .rq .q-prog li.done{background:#EFECE5}
 .rq .q-prog li.now{background:#4460F0}
-.rq .q-no{position:relative;top:-2px;display:inline-block;margin-right:10px;padding:1px 6px;border-radius:5px;background:#4460F0;color:#FFFFFF;font-size:12.5px;line-height:1.4;font-weight:400;letter-spacing:0}
+.rq .q-no{position:relative;top:-2px;display:inline-block;margin-right:10px;padding:1px 6px;border-radius:5px;background:#4460F0;color:#FFFFFF;font-size:13px;line-height:1.4;font-weight:400;letter-spacing:0}
 .rq .q-opt{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;box-sizing:border-box;width:100%;min-height:48px;padding:6px 0;border:0;border-top:1px solid #22201C;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .rq .q-opt .nm{font-size:15px;font-weight:600;color:#B5B0A6;transition:color .15s}
 .rq .q-opt.on .nm{color:#EFECE5}

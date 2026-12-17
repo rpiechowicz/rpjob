@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from rpjob.api.dev import SAMPLE_CV
 from rpjob.services.cv import _one, analyze, clean_lines, extract_text, find_range, fold, heading_of, union_months
 
-SAMPLE = (Path(__file__).parent / "fixtures" / "cv_sample.txt").read_text(encoding="utf-8")
+SAMPLE = SAMPLE_CV.read_text(encoding="utf-8")
 TODAY = date(2026, 11, 6)
 
 
@@ -53,7 +54,8 @@ def test_languages_city_steps(result):
     assert result["city"] == "Kraków"
     details = [s["detail"] for s in result["steps"]]
     assert details[1] == "Doświadczenie, Umiejętności, Języki, Edukacja"
-    assert details[2].startswith("21 nazw")
+    # 21 named, and SQL (from PostgreSQL) and Test Automation (from Playwright) that follow from them
+    assert details[2].startswith("23 nazwy")
     assert details[3].startswith("3 stanowiska od 09.2017")
     assert details[5] == "angielski C1, polski ojczysty · Kraków"
 

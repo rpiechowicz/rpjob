@@ -48,7 +48,7 @@ export const STEPS: Step[] = [
   { n: "01", title: "Twoje CV", text: "PDF albo DOCX. Wgrywasz raz, potem tylko poprawiasz to, co trzeba." },
   { n: "02", title: "Analiza", text: "Słownik technologii, lata z dat w doświadczeniu, poziom ze stanowisk." },
   { n: "03", title: "Wymagania", text: "Ustawiasz, czego szukasz: stanowisko, tryb pracy, umowa i stawka." },
-  { n: "04", title: "Oferty", text: "Każda oferta z oceną 0–10 i powodem. Nowe po pobraniach o 7:00 i 15:00." },
+  { n: "04", title: "Oferty", text: "Każda oferta z oceną 0–10 i powodem. Nowe codziennie po pobraniu o 18:00." },
 ];
 
 export type CvKind = "PDF" | "DOCX";

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpjob · warianty podziału listy pod polem szukania</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0A0908;color:#EFECE5;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.doc{max-width:1000px;margin:0 auto;padding:36px 30px 80px}
+.doc > h1{margin:0;font-size:26px;letter-spacing:-0.03em}
+.doc > p{margin:8px 0 0;max-width:780px;color:#B5B0A6;font-size:14px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 36px;margin-top:36px}
+.var-h{display:flex;align-items:center;gap:12px}
+.var-h b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#4460F0;color:#fff;font-size:16px}
+.var-h h2{margin:0;font-size:18px;letter-spacing:-0.02em}
+.var > p{margin:8px 0 14px;min-height:66px;color:#B5B0A6;font-size:13px;line-height:1.55}
+
+/* The queue's pane, as in the app: Mgła */
+.pane{position:relative;padding:16px 16px 0;height:372px;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,rgba(68,96,240,.10),transparent 45%),#151413;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bar{display:flex;align-items:center;height:46px;padding:0 6px 0 13px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:#8C877D;font-size:15px}
+.bar svg{flex:none}
+.bar .ph{flex:1 1 auto;margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sep{width:1px;height:20px;margin:0 7px;background:rgba(255,255,255,.1)}
+.bar .ib{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;color:#B5B0A6}
+.sh{display:flex;align-items:center;gap:8px;height:38px;font-size:12px;letter-spacing:.06em;color:#B5B0A6}
+.sh i{width:5px;height:5px;border-radius:50%}
+.sh .k{color:#8C877D}
+.sh .ln{flex:1;height:1px;background:rgba(255,255,255,.07)}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0}
+.row .sc{display:flex;align-items:center;justify-content:center;height:30px;border:1px solid rgba(255,255,255,.12);border-radius:8px;font-weight:700;font-size:14px;color:#93A5FF}
+.row .tt{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .me{display:block;margin-top:2px;font-size:13px;color:#8C877D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pr{text-align:right;font-size:14px;font-weight:600;white-space:nowrap}
+.row .pr small{display:block;margin-top:2px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:#8C877D}
+.k{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400}
+.dot{flex:none;width:6px;height:6px;border-radius:50%}
+.c-new{background:#3FA877}.c-sav{background:#9B7BFF}.c-snt{background:#E9E4D8}.c-exp{background:#F0A35E}.c-rest{background:#8C877D}
+
+/* A: the tabs the applications have (variant F): a dot per state, a dark plate under the picked one */
+.a{display:flex;margin:10px 0 2px;padding:3px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.02)}
+.a > span{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;border-radius:8px;font-size:13px;font-weight:600;color:#8C877D;white-space:nowrap}
+.a > span .k{color:#57534A}
+.a > span.on{background:rgba(255,255,255,.09);color:#fff}
+.a > span.on .k{color:#B5B0A6}
+
+/* B: the list's make-up as one thin bar, the words under it */
+.b{margin:14px 0 4px}
+.b .prop{display:flex;gap:3px;height:6px}
+.b .prop i{display:block;height:100%;border-radius:3px;min-width:10px}
+.b .lg{display:flex;gap:16px;margin-top:10px;font-size:13px;font-weight:600;color:#8C877D}
+.b .lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b .lg span.on{color:#fff}
+.b .lg .k{color:#57534A}
+.b .lg span.on .k{color:#B5B0A6}
+
+/* C: a sentence */
+.c{margin:14px 2px 6px;font-size:14px;line-height:1.6;color:#8C877D}
+.c b{font-weight:600;color:#EFECE5;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:1px}
+.c b.on{color:#fff;border-bottom-color:#6F86FF}
+.c b.w{color:#F6C08A;border-bottom-color:rgba(240,163,94,.45)}
+
+/* D: what is worth doing now */
+.d{margin:10px 0 2px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.02)}
+.d > div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;height:40px;padding:0 12px;font-size:13px;color:#B5B0A6}
+.d > div + div{border-top:1px solid rgba(255,255,255,.06)}
+.d svg{display:block}
+.d b{font-weight:600;color:#EFECE5}
+.d .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d .go{font-size:12px;color:#8C877D}
+
+/* E: in the field itself, as a menu like the order's */
+.e-pick{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 10px;border-radius:8px;background:rgba(255,255,255,.07);color:#EFECE5;font-size:13px;font-weight:600;white-space:nowrap}
+.e-menu{position:absolute;right:16px;top:70px;z-index:2;width:214px;padding:0 6px 6px;border-radius:12px;background:#151413;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 22px 48px rgba(0,0,0,.62)}
+.e-menu .h{display:flex;align-items:center;gap:10px;padding:12px 10px 8px;font-size:12px;letter-spacing:.06em;color:#B5B0A6}
+.e-menu .h::before{content:"";width:5px;height:5px;border-radius:50%;background:#6F86FF}
+.e-menu .h::after{content:"";flex:1;height:1px;background:#2B2924}
+.e-menu > span{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;color:#B5B0A6}
+.e-menu > span .k{margin-left:auto;color:#8C877D}
+.e-menu > span.on{background:rgba(68,96,240,.14);color:#fff}
+
+/* F: the rows' own badges as the tabs */
+.f{display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+.f > span{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 6px;border:1px solid rgba(255,255,255,.08);border-radius:9px;font-size:13px;font-weight:600;color:#B5B0A6;white-space:nowrap}
+.f > span i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;color:#12110F}
+.f > span.all{padding:0 10px}
+.f > span.on{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}
+.f > span.x{margin-left:auto;padding:0 8px;border-color:transparent;color:#8C877D;font-weight:400}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Podział listy pod polem szukania</h1>
+  <p>Sześć nowych podejść. W każdym kliknięcie pokazuje <b style="color:#EFECE5">tylko ten stan</b> (zapisane, wysłane, wygasają…), a nie przewija do sekcji. Wszystkie są złożone z rzeczy, które już mamy w aplikacji. Podgląd pokazuje stan po wybraniu „Wygasają".</p>
+
+  <div class="grid">
+
+    <section class="var">
+      <div class="var-h"><b>A</b><h2>Zakładki jak w Aplikacjach</h2></div>
+      <p>Te same zakładki co na liście aplikacji: kropka w kolorze stanu, ciemna płytka pod wybraną, cała szerokość. Najbardziej spójne z resztą, zero nowych elementów.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź: zdalnie, react, 25k…</span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <div class="a">
+          <span>Wszystkie <span class="k">38</span></span>
+          <span><i class="dot c-sav"></i>Zapisane <span class="k">1</span></span>
+          <span><i class="dot c-snt"></i>Wysłane <span class="k">1</span></span>
+          <span class="on"><i class="dot c-exp"></i>Wygasają <span class="k">3</span></span>
+        </div>
+        <div class="sh mono"><i class="c-exp"></i>WYGASAJĄ <span class="k">3</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9</span><span><span class="tt">PHP Fullstack Developer</span><span class="me"><b>Mindbox</b> · zdalnie</span></span><span class="pr">26,9 – 31,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">8,4</span><span><span class="tt">Product Engineer / Product Builder</span><span class="me"><b>Profitroom</b> · zdalnie</span></span><span class="pr">15 – 30 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc" style="color:#B5B0A6">6,6</span><span><span class="tt">Java Fullstack Engineer</span><span class="me"><b>Harvey Nash Technology</b> · zdalnie</span></span><span class="pr">18,5 – 25,2 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>B</b><h2>Pasek proporcji</h2></div>
+      <p>Jedna cienka kreska pokazuje, z czego składa się lista (kolory stanów, szerokość = liczba ofert). Pod nią słowa z liczbami. Od razu widać, ile zostało do przejrzenia.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź: zdalnie, react, 25k…</span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <div class="b">
+          <div class="prop"><i class="c-sav" style="flex:1;opacity:.35"></i><i class="c-snt" style="flex:1;opacity:.35"></i><i class="c-exp" style="flex:3"></i><i class="c-rest" style="flex:33;opacity:.3"></i></div>
+          <div class="lg">
+            <span><i class="dot c-sav"></i>Zapisane <span class="k">1</span></span>
+            <span><i class="dot c-snt"></i>Wysłane <span class="k">1</span></span>
+            <span class="on"><i class="dot c-exp"></i>Wygasają <span class="k">3</span></span>
+            <span><i class="dot c-rest"></i>Pozostałe <span class="k">33</span></span>
+          </div>
+        </div>
+        <div class="sh mono"><i class="c-exp"></i>WYGASAJĄ <span class="k">3</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9</span><span><span class="tt">PHP Fullstack Developer</span><span class="me"><b>Mindbox</b> · zdalnie</span></span><span class="pr">26,9 – 31,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">8,4</span><span><span class="tt">Product Engineer / Product Builder</span><span class="me"><b>Profitroom</b> · zdalnie</span></span><span class="pr">15 – 30 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc" style="color:#B5B0A6">6,6</span><span><span class="tt">Java Fullstack Engineer</span><span class="me"><b>Harvey Nash Technology</b> · zdalnie</span></span><span class="pr">18,5 – 25,2 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>C</b><h2>Jedno zdanie</h2></div>
+      <p>Żadnych pudełek: lista opisana zdaniem, a podkreślone słowa są klikalne. Mówi więcej niż liczby (np. kiedy wygasa najbliższa), zajmuje dwie linijki.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź: zdalnie, react, 25k…</span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <p class="c">Masz <b>1 zapisaną</b> i <b>1 wysłaną</b>, <b class="w on">3 wygasają</b> (najbliższa jutro), a <b>33</b> czekają na przejrzenie.</p>
+        <div class="sh mono"><i class="c-exp"></i>WYGASAJĄ <span class="k">3</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9</span><span><span class="tt">PHP Fullstack Developer</span><span class="me"><b>Mindbox</b> · zdalnie</span></span><span class="pr">26,9 – 31,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">8,4</span><span><span class="tt">Product Engineer / Product Builder</span><span class="me"><b>Profitroom</b> · zdalnie</span></span><span class="pr">15 – 30 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc" style="color:#B5B0A6">6,6</span><span><span class="tt">Java Fullstack Engineer</span><span class="me"><b>Harvey Nash Technology</b> · zdalnie</span></span><span class="pr">18,5 – 25,2 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>D</b><h2>Co teraz</h2></div>
+      <p>Zamiast liczb – do trzech wierszy z tym, co wymaga ruchu: co wygasa i kiedy, na co czekasz, ile nowych. Pokazuje najwięcej, ale zabiera listę o trzy wiersze niżej.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź: zdalnie, react, 25k…</span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <div class="d">
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F0A35E" stroke-width="2.2" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2"/></svg><span class="tx"><b>3 wygasają</b> · najbliższa jutro: PHP Fullstack Developer</span><span class="go mono">pokaż</span></div>
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9E4D8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="tx"><b>1 wysłana</b> · Ingenious.Build, CV wysłane dziś</span><span class="go mono">pokaż</span></div>
+          <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9B7BFF" stroke-width="2.2" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg><span class="tx"><b>1 zapisana</b> · act digital, czeka od 2 dni</span><span class="go mono">pokaż</span></div>
+        </div>
+        <div class="sh mono"><i class="c-sav"></i>ZAPISANE <span class="k">1</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9,5</span><span><span class="tt">Full Stack PHP and Vue Developer</span><span class="me"><b>act digital</b> · zdalnie</span></span><span class="pr">18,5 – 26,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">9,5</span><span><span class="tt">Senior Full Stack Developer</span><span class="me"><b>Ingenious.Build</b> · CV wysłane dziś</span></span><span class="pr">20 – 26 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>E</b><h2>Wybór w polu szukania</h2></div>
+      <p>Pod polem nie ma nic. Stan wybiera się w samym polu, z menu takiego jak „Kolejność". Lista dostaje najwięcej miejsca; liczby widać dopiero po otwarciu menu.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź…</span><span class="e-pick"><i class="dot c-exp"></i>Wygasają <span class="k" style="color:#B5B0A6">3</span> <span style="color:#8C877D">▾</span></span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <div class="e-menu">
+          <div class="h mono">POKAŻ</div>
+          <span>Wszystkie <span class="k">38</span></span>
+          <span><i class="dot c-sav"></i>Zapisane <span class="k">1</span></span>
+          <span><i class="dot c-snt"></i>Wysłane <span class="k">1</span></span>
+          <span class="on"><i class="dot c-exp"></i>Wygasają <span class="k">3</span></span>
+          <span><i class="dot c-rest"></i>Pozostałe <span class="k">33</span></span>
+        </div>
+        <div class="sh mono"><i class="c-exp"></i>WYGASAJĄ <span class="k">3</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9</span><span><span class="tt">PHP Fullstack Developer</span><span class="me"><b>Mindbox</b> · zdalnie</span></span><span class="pr">26,9 – 31,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">8,4</span><span><span class="tt">Product Engineer / Product Builder</span><span class="me"><b>Profitroom</b> · zdalnie</span></span><span class="pr">15 – 30 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc" style="color:#B5B0A6">6,6</span><span><span class="tt">Java Fullstack Engineer</span><span class="me"><b>Harvey Nash Technology</b> · zdalnie</span></span><span class="pr">18,5 – 25,2 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+    <section class="var">
+      <div class="var-h"><b>F</b><h2>Znaczki z wierszy</h2></div>
+      <p>Te same kolorowe znaczki, które siedzą na ocenach w wierszach (zakładka, ptaszek, zegar), jako przełączniki. Uczy, co znaczą znaczki na liście; można włączyć kilka naraz.</p>
+      <div class="pane">
+        <div class="bar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M21 21l-4.3-4.3"/></svg><span class="ph">Zawęź: zdalnie, react, 25k…</span><span class="sep"></span><span class="ib">⇅</span><span class="ib">☰</span></div>
+        <div class="f">
+          <span><i class="c-sav"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg></i>1</span>
+          <span><i class="c-snt"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>1</span>
+          <span class="on"><i class="c-exp"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2"/></svg></i>3 wygasają</span>
+          <span><i class="c-rest"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/></svg></i>33</span>
+          <span class="x">wszystkie 38</span>
+        </div>
+        <div class="sh mono"><i class="c-exp"></i>WYGASAJĄ <span class="k">3</span><span class="ln"></span></div>
+        <div class="row"><span class="sc">9</span><span><span class="tt">PHP Fullstack Developer</span><span class="me"><b>Mindbox</b> · zdalnie</span></span><span class="pr">26,9 – 31,9 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc">8,4</span><span><span class="tt">Product Engineer / Product Builder</span><span class="me"><b>Profitroom</b> · zdalnie</span></span><span class="pr">15 – 30 tys.<small>zł netto · B2B</small></span></div>
+        <div class="row"><span class="sc" style="color:#B5B0A6">6,6</span><span><span class="tt">Java Fullstack Engineer</span><span class="me"><b>Harvey Nash Technology</b> · zdalnie</span></span><span class="pr">18,5 – 25,2 tys.<small>zł netto · B2B</small></span></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>

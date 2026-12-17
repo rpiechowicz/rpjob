@@ -19,7 +19,7 @@ function Note({ id, side, title, lines, children }: NoteProps) {
         <h2 id={id} style={{ margin: 0, fontSize: 15, lineHeight: "20px", fontWeight: 600, color: "#EFECE5" }}>
           {title}
         </h2>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 14.5, lineHeight: 1.5, color: "#B5B0A6" }}>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, fontSize: 15, lineHeight: 1.5, color: "#B5B0A6" }}>
           {lines.map((line) => (
             <li key={line}>{line}</li>
           ))}

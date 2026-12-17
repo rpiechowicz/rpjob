@@ -40,25 +40,26 @@ export function markSearched(): void {
 // The run, in ms. These are minimum times, kept even when the real search answers sooner, so that no state flashes by:
 // the page settles, the adverts come in and stay whole for a moment; each requirement gets a beat to become the current line,
 // its turn of the sweep (a shorter look when it drops nothing), and a beat for its count to land; a pause, the scores, a pause, the result.
-export const T_IN = 700;
-export const IN_MS = 1100;
-export const IN_HOLD = 380;
-export const PRE = 110;
-export const TURN = 1300;
-export const POST = 210;
-export const GLANCE = 360;
-export const POST0 = 150;
-export const BEAT = 460;
-export const SCORE_MS = 1650;
-export const END_BEAT = 380;
-export const ZOOM = 3.5;
-export const ZOOM_MS = 1500;
+// Shortened to about half of the board's run (the owner, 2026-12-01, asked for the long animations to be shortened).
+export const T_IN = 400;
+export const IN_MS = 700;
+export const IN_HOLD = 200;
+export const PRE = 70;
+export const TURN = 620;
+export const POST = 130;
+export const GLANCE = 220;
+export const POST0 = 100;
+export const BEAT = 260;
+export const SCORE_MS = 1050;
+export const END_BEAT = 220;
+export const ZOOM = 4.6;
+export const ZOOM_MS = 1150;
 // Star Border on the button: one lap takes this long; its light, from tail to head
 export const STAR_MS = 2600;
 export const STAR_TAIL = [88, 114, 248] as const;
 export const STAR_HEAD = [176, 189, 255] as const;
 // Count Up: how long a number takes to reach its value
-export const COUNT_MS = 560;
+export const COUNT_MS = 380;
 export const OMEGA = (Math.PI * 2) / TURN;
 export const A0 = -Math.PI / 2;
 
@@ -77,7 +78,7 @@ export let N = 0;
 export let LEFT = 0;
 export let CUTS: number[] = [];
 /** What the result says beside the count */
-export let RESULT = { source: "No Fluff Jobs, branża IT", companies: 0, remotePct: 0, top: 0, from8: 0, from7: 0, median: 0 };
+export let RESULT = { source: "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT", companies: 0, remotePct: 0, top: 0, from8: 0, from7: 0, median: 0 };
 
 export let T_FILTER = NEVER;
 export let STARTS: number[] = [];
@@ -252,9 +253,10 @@ function words(t: number): Pick<Moment, "step" | "counted" | "src" | "srcOn" | "
   if (t >= T_DONE) return { step: 9, counted: LAST, src: true, srcOn: true, kind: "done", lead: "Dla Ciebie mamy", pill: leftTxt };
   if (t >= T_SCORE) return { step: 8, counted: LAST, src: true, srcOn: true, kind: "score", lead: "Oceniamy", pill: leftTxt };
   if (t < T_FILTER) {
-    // The adverts come in in three reads: about a third, two thirds, all of them
+    // The title names all the adverts from the start: counting them in by thirds read as three different totals (the
+    // owner, 2026-12-03: "pokazuje raz 3400, potem 10600, ile w końcu?")
     const p = (t - T_IN) / IN_MS;
-    const n = p < 0.4 ? Math.round(N * 0.323) : p < 0.82 ? Math.round(N * 0.661) : N;
+    const n = N;
     return { step: -1, counted: 0, src: p >= 1, srcOn: t >= T_IN, kind: "in", lead: "Przeglądamy", pill: `${fmt(n)} ${plural(n, ADVERTS)}` };
   }
   let step = 0;
@@ -289,7 +291,7 @@ const LEFT_WORDS: [string, string, string] = ["oferta", "oferty", "ofert"];
 
 /** The line under the field: what is being done right now */
 export function statusText(m: Moment, lines: Line[]): string {
-  if (m.step < 0) return `Zbieram ogłoszenia z ${RESULT.source.split(",")[0]}`;
+  if (m.step < 0) return RESULT.source.includes(",") && RESULT.source.includes("·") ? `Zbieram ogłoszenia z ${RESULT.source.split("·")[0].split(",").length} portali` : `Zbieram ogłoszenia z ${RESULT.source.split(",")[0]}`;
   if (m.step < LAST) return `Sprawdzam ${lines[m.step].checking}: ${lines[m.step].value}`;
   if (m.kind === "left") return `${plural(LEFT, ["Zostaje", "Zostają", "Zostaje"])} ${fmt(LEFT)} ${plural(LEFT, LEFT_WORDS)}`;
   if (m.kind === "score") return `Liczę dopasowanie do CV: ${m.scored} z ${LEFT}`;

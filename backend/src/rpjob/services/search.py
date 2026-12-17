@@ -2,6 +2,8 @@
 
     technologies, role, level, where, pay, contract, language, not wanted
 
+The role is what the advert's title names (taxonomy.roles.role_of), the portal's category where it names none.
+
 An empty choice lets everything through. The funnel says how many adverts are left after each
 requirement, which is what the search view counts down; the adverts that pass all eight are the
 person's offers. Offers are read into plain facts once and cached until the offers table changes
@@ -16,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from rpjob.models import Offer, Search
-from rpjob.taxonomy.roles import CATEGORY_ROLE, LEVEL_COVERS, ROLES
+from rpjob.taxonomy.roles import LEVEL_COVERS, ROLES, role_of
 
 _SENIORITY_LEVEL = {s: lv for lv, ss in LEVEL_COVERS.items() for s in ss}
 STEPS = ("tech", "role", "level", "where", "pay", "contract", "language", "excluded")
@@ -96,7 +98,7 @@ def facts_of(o: Offer) -> Facts:
     return Facts(
         id=o.id,
         company_id=o.company_id,
-        role=CATEGORY_ROLE.get(o.category or "", "Inne"),
+        role=role_of(o.category, o.title),
         levels=frozenset(_SENIORITY_LEVEL[s] for s in o.seniority or [] if s in _SENIORITY_LEVEL),
         mode=o.mode,
         cities=frozenset(o.cities or []),
@@ -192,6 +194,19 @@ def funnel(c: Criteria, facts: list[Facts]) -> tuple[list[int], list[Facts]]:
         if k == len(tests):
             left.append(f)
     return counts, left
+
+
+def loosen(c: Criteria, facts: list[Facts]) -> list[dict[str, Any]]:
+    """Which requirement holds back the most: for each one, how many more adverts would pass if it
+    alone were let go. The ones that hold back nothing are left out; the tightest comes first."""
+    tests = _tests(c)
+    more = [0] * len(tests)
+    for f in facts:
+        failed = [i for i, test in enumerate(tests) if not test(f)]
+        if len(failed) == 1:
+            more[failed[0]] += 1
+    out = [{"key": STEPS[i], "more": n} for i, n in enumerate(more) if n]
+    return sorted(out, key=lambda x: -x["more"])
 
 
 def matches(c: Criteria, facts: list[Facts]) -> list[Facts]:

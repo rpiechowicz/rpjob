@@ -1,0 +1,24 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>rpjob · warianty kontenera</title>
+<style>
+body{margin:0;background:#0B0A09;color:#EFECE5;font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;background:rgba(11,10,9,.92);border-bottom:1px solid #26241F}
+button{font:inherit;color:#B5B0A6;background:#171613;border:1px solid #2B2924;border-radius:8px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#4460F0;border-color:#4460F0}
+p{margin:0 0 0 12px;color:#8C877D;flex:1 1 300px}
+.sp{width:16px}
+img{display:block;width:100%;max-width:1440px;margin:20px auto;border:1px solid #26241F;border-radius:8px}
+</style>
+<header id="h"></header><img id="i" alt="">
+<script>
+const V={"0":["Teraz: szkło z soczewką","Dla porównania: obecne liquid glass z poświatą i załamaniem na krawędzi."],
+A:["A · Mgła","Mocny, miękki blur tła, cienka linia zamiast poświaty. Bez soczewki i połysku."],
+B:["B · Mat","Pełna, matowa tafla bez przezroczystości. Najprostsza i najspokojniejsza, tło widać tylko wokół."],
+C:["C · Welon","Sam blur i lekkie przyciemnienie, bez ramki i bez cienia. Kontener ledwo zaznaczony."],
+D:["D · Cień","Ciemniejsza tafla z lekkim blurem, bez ramki; od tła odcina ją miękki cień."]};
+let v="A",w="oferty";const h=document.getElementById("h"),i=document.getElementById("i");
+function draw(){h.innerHTML="";for(const k in V){const b=document.createElement("button");b.textContent=V[k][0];b.setAttribute("aria-pressed",k===v);b.onclick=()=>{v=k;draw()};h.append(b)}
+const s=document.createElement("span");s.className="sp";h.append(s);
+for(const k of ["oferty","wymagania"]){const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-pressed",k===w);b.onclick=()=>{w=k;draw()};h.append(b)}
+const p=document.createElement("p");p.textContent=V[v][1]+" Klawisze 0, 1-4, spacja zmienia widok.";h.append(p);i.src="kontenery/"+v+"-"+w+".png"}
+addEventListener("keydown",e=>{const m={"0":"0","1":"A","2":"B","3":"C","4":"D"}[e.key];if(m){v=m;draw()}if(e.key===" "){e.preventDefault();w=w==="oferty"?"wymagania":"oferty";draw()}});draw();
+</script></html>

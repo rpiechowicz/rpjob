@@ -30,7 +30,7 @@ export function AskDialog({ open, offer, onYes, onNo, yesRef }: Props) {
       <button type="button" className="o-modal-bg" tabIndex={-1} aria-label="Zamknij. Odpowiedź: jeszcze nie" onClick={onNo} />
       <div className="o-ask">
         <span className="a-fold" aria-hidden="true" />
-        <span className="w-mono" style={{ display: "block", fontSize: 11.5, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
+        <span className="w-mono" style={{ display: "block", fontSize: 12, lineHeight: "12px", letterSpacing: "0.06em", color: "#8C877D" }}>
           PO POWROCIE Z OGŁOSZENIA
         </span>
         <span style={{ display: "block", height: 1, marginTop: 14, background: "#3A3731" }} />
@@ -46,7 +46,7 @@ export function AskDialog({ open, offer, onYes, onNo, yesRef }: Props) {
         <h2 id="o-ask-h" style={{ margin: "24px 0 0", fontSize: 26, lineHeight: 1.15, fontWeight: 700, letterSpacing: "-0.03em", color: "#FFFFFF" }}>
           CV wysłane?
         </h2>
-        <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Jeśli tak, ta oferta dostanie kartkę w Aplikacjach: etap, historię i notatkę. Jeśli nie, zapytamy po następnym „Aplikuj”.</p>
+        <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.55, color: "#B5B0A6", textWrap: "pretty" }}>Jeśli tak, ta oferta dostanie kartkę w Aplikacjach: etap, historię i notatkę. Jeśli nie, zapytamy po następnym „Aplikuj”.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
           <button type="button" className="o-mb p o-yes w-f" ref={yesRef} onClick={onYes}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
