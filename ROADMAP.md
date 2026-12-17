@@ -30,7 +30,8 @@ wersje paczek z drugiej.
 
 Bez zmian w wyglądzie. Po każdym punkcie `rpjob reparse` i porównanie liczb przed i po na lokalnej bazie.
 
-1. Umiejętności z tekstu wymagań liczone do oceny. Dziś da się po nich szukać, ale ocena ich nie widzi.
+1. **(zrobione 17.12)** Umiejętności z tekstu wymagań liczone do oceny: każda jak pół tagu, razem najwyżej ćwierć wagi
+   tagów, więc tekst rusza ocenę najwyżej o 1 punkt; ogłoszenie bez tagów wymaganych jest oceniane z samego tekstu.
 2. Lata doświadczenia tam, gdzie ogłoszenie ich nie podaje (około 45% ofert) **(decyzja: czy przyjmować je z poziomu
    stanowiska)**.
 3. To samo ogłoszenie z dwóch portali jako jedna oferta. Dziś łączy się tylko kilka.

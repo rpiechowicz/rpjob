@@ -125,3 +125,49 @@ def test_the_score_falls_with_the_level_the_pay_and_the_place():
     # every required skill; no nice-to-have listed: half; a neighbouring level; 28 of 40 thousand; another city
     assert m.parts == [5.0, 0.5, 0.9, 0.8, 0.6]
     assert score(have, c, offer(b2b_min=None, b2b_max=None)).parts[3] == 0.8  # no pay given: half of the part, rounded
+
+
+FRONT = ["React", "Node.js", "TypeScript", "CSS"]
+
+
+def required(have: set[str], **over) -> float:
+    return score(have, search(), offer(**over)).parts[0]
+
+
+def test_a_skill_the_advert_names_only_in_its_text_counts_half_a_tag():
+    have = {"react", "node.js", "typescript", "css", "postgresql"}
+    # Four tags, all had; of the two the text adds, one: 4 + 0.5 of 4 + 2 * 0.5
+    assert required(have, must_skills=FRONT, text_skills=["Kafka", "PostgreSQL"]) == 4.5
+    assert required(have, must_skills=FRONT, text_skills=["Kafka", "Java"]) == 4.0
+    assert required(have | {"kafka"}, must_skills=FRONT, text_skills=["Kafka", "PostgreSQL"]) == 5.0
+    # An advert whose text names nothing more is scored as before
+    assert required(have, must_skills=FRONT, text_skills=[]) == required(have, must_skills=FRONT) == 5.0
+
+
+def test_a_long_text_does_not_outvote_the_tags():
+    text = ["Kafka", "Java", "Spring", "Kubernetes", "Terraform", "AWS", "Azure", "GCP", "Oracle", "Jenkins"]
+    # Ten names in the text weigh a quarter of the one tag, not five times it: the tag keeps four fifths of the part,
+    # so the text moves the part by one point of its five at most
+    assert required({"react"}, must_skills=["React"], text_skills=text) == 4.0
+    assert required({x.lower() for x in text}, must_skills=["React"], text_skills=text) == 1.0
+    # Two names beside two tags are over the cap too: 1 of 2 + a quarter of 2
+    assert required({"react"}, must_skills=["React", "CSS"], text_skills=text[:2]) == 2.0
+
+
+def test_an_advert_that_tags_nothing_is_scored_by_its_text_with_less_certainty():
+    text = ["React", "Kafka", "PostgreSQL"]
+    assert required({"react", "kafka", "postgresql"}, must_skills=[], text_skills=text) == 3.8  # three quarters of the part
+    assert required({"python"}, must_skills=[], text_skills=text) == 1.3                        # a quarter
+    assert required({"react", "kafka"}, must_skills=[], text_skills=text) == 2.9
+    # Nothing tagged, nothing named: nothing is known, half as before
+    assert required({"react"}, must_skills=[], text_skills=[]) == required({"react"}, must_skills=[]) == 2.5
+
+
+def test_the_text_moves_the_required_part_alone_and_no_name_counts_twice():
+    have = {"react", "docker"}
+    c = search(levels=["Senior"], cities=["Kraków"])
+    plain, with_text = score(have, c, offer()), score(have, c, offer(text_skills=["Kafka", "PostgreSQL"]))
+    assert plain.parts == [2.5, 1.0, 1.5, 1.5, 1.0] and with_text.parts == [2.0, 1.0, 1.5, 1.5, 1.0]
+    assert with_text.score == 7.0
+    # A name the tags already hold (required or nice to have) is not asked for once more by the text
+    assert score(have, c, offer(text_skills=["React", "docker"])).parts == plain.parts

@@ -1,6 +1,7 @@
 """How well an offer the search found fits the person: a sum of parts, 0-10, each part explainable.
 
-    required skills   5    the advert's required skills the CV has, each by how sure the CV is of it
+    required skills   5    the advert's required skills the CV has, each by how sure the CV is of it; the ones
+                           it names only in its text count too, for less (see below)
     nice-to-have      1    the same for its nice-to-have skills (none listed: half)
     level             1.5  a level the search asks for (a neighbouring level: 0.9); fewer years in IT
                            than the advert asks for take some of it (never below 0.4 of it)
@@ -12,6 +13,14 @@ listed 0.85, rated "basic" by the person 0.6...); one the CV lacks but has somet
 (PostgreSQL for MySQL) counts half of that. When the advert asks for years of a skill ("3+ years of
 React") and the CV has fewer, the skill counts that share of it (at least half). A skill most adverts
 name (Git, SQL) weighs less than a rare one: having the rare one says more of a fit.
+
+What an advert asks for is not only its tags: its requirements and tasks name more (`text_skills`, read by
+services.requirements). Such a skill is asked for too, but a sentence is read less surely than a tag ("React
+or Angular", a name that is also a plain word), and the employer did not pick it as a tag. So it counts as
+half a tag, and all of them together as no more than a quarter of what the tags weigh: the tags keep at least
+four fifths of the part, and the text moves it by one point at most, however long it is. An advert that tags
+nothing required is scored by its text alone, between a quarter and three quarters of the part: not the flat
+half it gets when it names nothing, never as sure as tags.
 
 Which offers are shown at all is the search's business (services.search); the score only orders
 them and says why. Skills are what the CV's reading found (services.reading.skills_of: a set, with
@@ -29,6 +38,13 @@ from rpjob.taxonomy.roles import LEVEL_COVERS, LEVELS, NEIGHBOURS
 
 #: A skill most adverts name counts this much against a rare one
 COMMON_WEIGHT = 0.6
+#: A skill the advert names only in its text counts this much of one it tags as required...
+TEXT_WEIGHT = 0.5
+#: ...and all of them together at most this much of what the tags weigh. Measured on the adverts of 2026-12-17: with a
+#: half here an offer whose every tag the CV has lost 1.5 points to general names in its text ("observability")
+TEXT_SHARE_MAX = 0.25
+#: An advert that says nothing of what it requires gets this share of the part
+UNKNOWN_SHARE = 0.5
 #: Fewer years than asked: the skill counts their share, at least this
 YEARS_FLOOR = 0.5
 #: Fewer years in IT than the advert asks: the level part keeps their share, at least this
@@ -85,17 +101,41 @@ def credit(have: set[str], name: str, years: dict[str, int] | None = None) -> fl
     return c
 
 
-def _share(have: set[str], names: list[str], years: dict[str, int]) -> float:
+def _weigh(have: set[str], names: list[str], years: dict[str, int]) -> tuple[float, float]:
+    """What the person has of the names, and what the names weigh together."""
     common = getattr(have, "common", set())
     weights = [COMMON_WEIGHT if n.lower() in common else 1.0 for n in names]
-    return sum(w * credit(have, n, years) for w, n in zip(weights, names, strict=True)) / sum(weights)
+    return sum(w * credit(have, n, years) for w, n in zip(weights, names, strict=True)), sum(weights)
+
+
+def _share(have: set[str], names: list[str], years: dict[str, int]) -> float:
+    got, of = _weigh(have, names, years)
+    return got / of
+
+
+def required_share(have: set[str], must: list[str], text: list[str], years: dict[str, int]) -> float:
+    """How much of what the advert requires the person has, 0-1. `must`: the skills it tags as required; `text`: the
+    ones only its requirements and tasks name."""
+    if not must:
+        # Nothing tagged: the text is all there is to go by, and it moves the flat share only as far as a text is sure
+        return UNKNOWN_SHARE + TEXT_WEIGHT * (_share(have, text, years) - UNKNOWN_SHARE) if text else UNKNOWN_SHARE
+    got, of = _weigh(have, must, years)
+    if text:
+        text_got, text_of = _weigh(have, text, years)
+        # Each counts TEXT_WEIGHT of a tag; a long list of them is scaled down to its cap
+        scale = min(TEXT_WEIGHT, TEXT_SHARE_MAX * of / text_of)
+        got, of = got + scale * text_got, of + scale * text_of
+    return got / of
 
 
 def score(have: set[str], c: Criteria, o: Offer) -> Match:
     """`have`: the lower-cased names of the skills the person has (services.reading.Have tells more of each)."""
     years = skill_years(o)
     must = list(o.must_skills or [])
-    p_must = 5 * _share(have, must, years) if must else 2.5
+    # The advert's reading keeps them apart from the tags (services.ingest.apply_detail); a name must not count twice
+    tagged = {n.lower() for n in must} | {n.lower() for n in o.nice_skills or []}
+    text = [n for n in getattr(o, "text_skills", None) or [] if n.lower() not in tagged]
+    p_must = 5 * required_share(have, must, text, years)
     nice = list(o.nice_skills or [])
     p_nice = _share(have, nice, years) if nice else 0.5
 

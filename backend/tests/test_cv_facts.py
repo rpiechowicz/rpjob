@@ -255,6 +255,30 @@ def test_years_the_advert_asks_for():
     assert score(have, Criteria(), o).parts[2] == 0.8
 
 
+def test_a_skill_from_the_adverts_text_is_weighed_like_a_tagged_one_only_for_less():
+    """How sure the CV is of it, what is close to it, how common it is and the years asked of it count for a skill
+    the advert names in its text as they do for one it tags."""
+    c = Criteria()
+    tags = ["React", "TypeScript", "CSS", "HTML"]
+    front = {x.lower() for x in tags}
+    # Four tags, all had, and one name in the text, half a tag: lacked -> 4 / 4.5
+    assert score(Have(front), c, offer(must_skills=tags, text_skills=["Kafka"])).parts[0] == 4.4
+    # Listed only (0.6) -> (4 + 0.5 * 0.6) / 4.5
+    listed = Have(front | {"kafka"}, credit={"kafka": 0.6})
+    assert score(listed, c, offer(must_skills=tags, text_skills=["Kafka"])).parts[0] == 4.8
+    # Something close to it (half), not the skill itself -> (4 + 0.5 * 0.5) / 4.5
+    close = Have(front, near={"mysql": 0.5})
+    assert score(close, c, offer(must_skills=tags, text_skills=["MySQL"])).parts[0] == 4.7
+    # A name most adverts have weighs 0.6 of a rare one in the text too: lacked -> 4 / (4 + 0.5 * 0.6)
+    common = Have(front, common={"git"})
+    assert score(common, c, offer(must_skills=tags, text_skills=["Git"])).parts[0] == 4.7
+    # "4+ years with Kafka" and two in the CV: half of the skill -> (4 + 0.5 * 0.5) / 4.5
+    young = Have(front | {"kafka"}, months={"kafka": 24})
+    o = offer(must_skills=tags, text_skills=["Kafka"],
+              requirement_groups=[{"kind": "experience", "items": ["4+ years of experience with Kafka"]}])
+    assert score(young, c, o).parts[0] == 4.7
+
+
 def test_docx_parts_are_read_within_bounds():
     """A DOCX is a zip: a part that unpacks past its cap is skipped, not read, so a small upload cannot unpack to
     gigabytes; a link is found whatever order its attributes come in."""

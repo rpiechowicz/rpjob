@@ -10,8 +10,9 @@ from test_ingest import item
 from rpjob.models import Offer
 from rpjob.services import ingest
 from rpjob.services import normalize as nz
+from rpjob.services.matching import score
 from rpjob.services.requirements import parse_requirements, section_of, years_asked
-from rpjob.services.search import facts_of
+from rpjob.services.search import Criteria, facts_of
 from rpjob.sources.base import Detail
 from rpjob.taxonomy.roles import role_of
 
@@ -200,6 +201,21 @@ def test_the_page_adds_what_its_text_names(db):
     ingest.apply_detail(db, offer, Detail(must=["Java"], requirements_html=ADVERT, whole=True))
     assert offer.nice_skills == ["AWS", "Terraform"]
     assert facts_of(offer).role == "Fullstack"
+
+
+def test_what_the_text_names_counts_in_the_score(db):
+    ingest.upsert_list(db, [item("jjit", 1, tags=["Java"])], "jjit")
+    offer = db.scalar(select(Offer))
+    before = score({"java"}, Criteria(), offer).parts
+    ingest.apply_detail(db, offer, Detail(must=["Java"], requirements_html=ADVERT, whole=True))
+    named = {x.lower() for x in offer.text_skills}
+    assert {"kafka", "postgresql"} <= named
+    lacking, having = score({"java"}, Criteria(), offer).parts, score({"java"} | named, Criteria(), offer).parts
+    # The one tag is had either way: before the page was read that was all of the required part
+    assert before[0] == having[0] == 5.0
+    # The text asks for more than the tag: without any of it a fifth of the part is gone (the text's cap), the tag's rest stays
+    assert lacking[0] == 4.0
+    assert score({"java", "kafka"}, Criteria(), offer).parts[0] > lacking[0]
 
 
 class Refusing:

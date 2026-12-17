@@ -320,7 +320,8 @@ def apply_detail(s: Session, o: Offer, d: Detail) -> None:
     tasks = d.tasks or reqs.tasks
     in_text = reqs.skills_in_text + [x for x in find_in_text("\n".join(d.tasks)) if x not in reqs.skills_in_text]
     # What the advert's "nice to have" part names is welcome, whether the portal's tags say so or not; what its
-    # requirements and tasks name beyond the tags is kept apart: found by a search, not counted in the score
+    # requirements and tasks name beyond the tags is kept apart: found by a search, and counted in the score for less
+    # than a tag (services.matching)
     nice += [x for x in reqs.nice_skills if x not in must and x not in nice and x not in in_text]
     o.must_skills, o.nice_skills = must, nice
     o.text_skills = [x for x in in_text if x not in must and x not in nice]
