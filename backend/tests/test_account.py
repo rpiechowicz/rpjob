@@ -4,11 +4,11 @@ sessions, the CV, the account), and where the offers come from."""
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from test_app import add_offer, ola, state, upload  # noqa: F401  (ola is a fixture)
 
 from rpjob.api.account import OPEN_INVITES
 from rpjob.models import Application, AuthSession, CvDocument, FetchRun, Invite, User
 from rpjob.services import accounts
-from tests.test_app import add_offer, ola, state, upload  # noqa: F401  (ola is a fixture)
 
 
 def page(client) -> dict:

@@ -112,7 +112,9 @@ def pay_lines(o: Offer) -> list[dict[str, Any]]:
             short = _range(r.get("min"), r.get("max"), lambda v: f"{_thousands(v)} tys." if v >= 1000 else fmt(v))
             lines.append({"kind": kind, "main": _range(r.get("min"), r.get("max"), fmt).replace("–", " – ") + f" {currency}",
                           "sub": f"{tax} / {per} · {label}",
-                          "note": per_hour(r.get("min"), r.get("max"), currency) if period == "month" else "", "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
+                          # An amount we could not read as a month's pay ("odd") is printed as written, with no hourly rate made of it
+                          "note": per_hour(r.get("min"), r.get("max"), currency) if period == "month" and not r.get("odd") else "",
+                          "short": short, "unit": f"{currency} / {per} · {label}", "top": 0})
     return lines
 
 

@@ -15,7 +15,7 @@ from rpjob.models import Application, CvDocument, Flow, Offer, Search
 from rpjob.services import payguess, reading
 from rpjob.services.cv import ANALYSIS_VERSION, analyze, read_cv
 from rpjob.services.offerview import company_of, offer_view
-from rpjob.services.search import Criteria, funnel, load_facts, loosen
+from rpjob.services.search import Criteria, funnel, load_facts, loosen, named_in
 
 log = logging.getLogger(__name__)
 
@@ -49,9 +49,9 @@ def search_of(s: Session, user_id: int) -> Search | None:
     return s.scalar(select(Search).where(Search.user_id == user_id))
 
 
-def skills_of(s: Session, user_id: int) -> set[str]:
+def skills_of(s: Session, user_id: int) -> reading.Have:
     cv = cv_of(s, user_id)
-    return reading.skills_of(cv.analysis if cv else None, reading.confirmed_of(flow_of(s, user_id)))
+    return reading.skills_of(cv.analysis if cv else None, reading.confirmed_of(flow_of(s, user_id)), named_in(s), len(load_facts(s)))
 
 
 def offers_by_id(s: Session, ids: list[int]) -> list[Offer]:
@@ -90,7 +90,8 @@ def companies_of(s: Session, user_id: int, offers: list[Offer]) -> dict[int, dic
         live.setdefault(x.company_id, []).append(x)
     applied: dict[int, list[tuple[int, str, str]]] = {}
     mine = select(Application, Offer.company_id, Offer.title).join(Offer, Offer.id == Application.offer_id)
-    for a, company_id, title in s.execute(mine.where(Application.user_id == user_id, Offer.company_id.in_(ids)).order_by(Application.sent_on.desc())):
+    there = mine.where(Application.user_id == user_id, Offer.company_id.in_(ids)).order_by(Application.sent_on.desc())
+    for a, company_id, title in s.execute(there):
         state = CLOSED.get(a.closed or "", "") or STAGE[min(a.reach, 2)]
         applied.setdefault(company_id, []).append((a.offer_id, title, f"{state} · {a.sent_on.day}.{a.sent_on.month:02d}.{a.sent_on.year}"))
     return {

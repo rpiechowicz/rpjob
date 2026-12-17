@@ -103,7 +103,21 @@ def real_period(period: str, low: float | None, high: float | None) -> tuple[str
         return "Day", 1.0
     if (said == "hour" and v >= MONTH_FROM) or (said == "year" and v < YEAR_FROM):
         return "Month", 1.0
+    if said == "month" and (low or high or 0) >= YEAR_FROM:
+        # "158 953 - 295 198 a month": no advert starts there, a year's pay does
+        return "Year", 1.0
     return period, 1.0
+
+
+#: A month's pay in złoty outside these is no pay we can count with: "2 100 - 2 300 a month" for a senior is a day's
+#: rate or another currency, and nothing in the advert says which. It is shown as written and counted as not named
+PAY_FLOOR = 3500
+PAY_TOP = 100_000
+
+
+def plausible(lo: int | None, hi: int | None) -> bool:
+    top = hi or lo
+    return top is None or PAY_FLOOR <= top <= PAY_TOP
 
 
 def pay_from_types(types: dict[str, Any], currency: str = "PLN") -> dict[str, Any]:
@@ -125,11 +139,16 @@ def pay_from_types(types: dict[str, Any], currency: str = "PLN") -> dict[str, An
             # "0-0" is an advert that names no pay
             continue
         said = None
+        written = (period, low, high)
         if currency.upper() == "PLN":
             real, times = real_period(period, low, high)
             if real.lower() != period.lower() or times != 1:
                 said, period = period, real
                 low, high = (v * times if v is not None else None for v in (low, high))
+            if not plausible(*monthly(period, low, high)):
+                # Whatever period it is read as, the amount is no month's pay: kept as the advert wrote it, not counted
+                out["pay_raw"][ours] = {"period": written[0], "min": written[1], "max": written[2], "currency": currency, "odd": True}
+                continue
         out["pay_raw"][ours] = {"period": period, "min": low, "max": high, "currency": currency}
         if said and said.lower() != period.lower():
             # What the advert called it, so the sheet can say the amount was read otherwise
@@ -169,8 +188,28 @@ def pay_signature(fields: dict[str, Any]) -> str:
 # ---------------------------------------------------------------- the rest
 
 
+#: What a portal or a recruiter adds to a title that is not the job: who may apply, the contract, where one works.
+#: "Java Developer (k/m)" on one portal and "Java Developer [B2B, remote]" on another are one job
+_TITLE_ASIDE = (
+    r"k\s*/\s*m(?:\s*/\s*\w+)?|m\s*/\s*k(?:\s*/\s*\w+)?|f\s*/\s*m(?:\s*/\s*\w+)?|m\s*/\s*f(?:\s*/\s*\w+)?|m\s*/\s*w(?:\s*/\s*\w+)?|"
+    r"she\s*/\s*he|he\s*/\s*she|all genders|b2b|uop|umowa o pracę|kontrakt|contract|"
+    r"(?:100%\s*|fully\s+|praca\s+|w pełni\s+)?(?:remote|remotely|zdalnie|zdalna)|hybrid|hybryd\w*|on-?site|stacjonarn\w*|"
+    r"full[\s-]?time|pełny etat|asap|pilne|urgent"
+)
+_TITLE_ASIDES = re.compile(rf"(?:^|(?<=[\s,;|/+&-]))(?:{_TITLE_ASIDE})(?=$|[\s,;|/+&-])", re.IGNORECASE)
+_BRACKET = re.compile(r"[(\[]([^)\]]*)[)\]]")
+
+
+def _without_asides(m: re.Match[str]) -> str:
+    """A bracket that holds nothing but such asides goes; one that says more ("(Java)", "(Senior)") stays as it is."""
+    left = _TITLE_ASIDES.sub(" ", m.group(1))
+    return " " if not re.search(r"\w", left) else m.group(0)
+
+
 def title_key(title: str) -> str:
-    return re.sub(r"[^a-z0-9ąćęłńóśźż+#.]+", " ", title.lower()).strip()
+    t = _BRACKET.sub(_without_asides, title.lower())
+    t = re.sub(rf"(?:\s+[-–|]\s*|\s+)(?:{_TITLE_ASIDE})\s*$", " ", t, flags=re.IGNORECASE)
+    return re.sub(r"[^a-z0-9ąćęłńóśźż+#.]+", " ", t).strip()
 
 
 def dedupe_key(company_raw: str, title: str, pay: dict[str, Any]) -> str:
@@ -242,14 +281,29 @@ def languages_of(langs: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
 
 
 _YEARS = re.compile(
-    r"(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\s*(?:\+|or more)?\s*(?:lat|lata|rok|roku|years?|yrs)\b",
+    r"(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\s*(?:\+|or more)?\s*-?\s*(?:lat|lata|letni\w*|rok|roku|years?|yrs?)\b",
+    re.IGNORECASE,
+)
+#: Years written as a word: "roczne doświadczenie", "dwuletnie", "three years"
+_YEAR_WORDS = {"roczn": 1, "rok": 1, "one": 1, "dwuletni": 2, "dwa": 2, "two": 2, "trzyletni": 3, "trzy": 3, "three": 3,
+               "czteroletni": 4, "cztery": 4, "four": 4, "pięcioletni": 5, "pięć": 5, "five": 5}
+_YEARS_WORD = re.compile(
+    r"\b(?:(roczn|dwuletni|trzyletni|czteroletni|pięcioletni)\w*|(rok) doświadczenia|(dwa|trzy|cztery) lata|(pięć) lat|"
+    r"(one) year|(two|three|four|five) years)\b",
     re.IGNORECASE,
 )
 
 
+def all_years(text: str) -> list[int]:
+    """Every count of years a line names, in digits or as a word; of a range ("3-5 lat") its lower end."""
+    found = [(m.start(), int(m.group(1))) for m in _YEARS.finditer(text or "")]
+    found += [(m.start(), _YEAR_WORDS[next(g for g in m.groups() if g).lower()]) for m in _YEARS_WORD.finditer(text or "")]
+    return [y for _, y in sorted(found)]
+
+
 def years_in(text: str) -> int | None:
-    m = _YEARS.search(text or "")
-    return int(m.group(1)) if m else None
+    found = all_years(text)
+    return found[0] if found else None
 
 
 def equipment_of(eq: dict[str, Any] | None) -> str | None:

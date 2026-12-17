@@ -6,22 +6,20 @@
 const path = require("path");
 const fs = require("fs");
 const { execFileSync } = require("child_process");
-const PW = path.join(process.env.LOCALAPPDATA, "npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core");
-const CH = path.join(process.env.LOCALAPPDATA, "ms-playwright/chromium-1248/chrome-win64/chrome.exe");
-const { chromium } = require(path.join(PW, "index.js"));
+const { chromium, chrome, BACKEND, venv } = require("./env.cjs");
 
 const [port, out, apiPort = "8010"] = process.argv.slice(2);
 const base = "http://localhost:" + port;
 const api = "http://127.0.0.1:" + apiPort + "/api";
-const BACKEND = path.join(__dirname, "../../backend");
-const CODE = "000000";
+// The local sign-in code: DEV_LOGIN_CODE of the API (the dev start sets 000000)
+const CODE = process.env.DEV_LOGIN_CODE || "000000";
 let failed = 0;
 const ok = (cond, what, got) => {
   if (!cond) failed++;
   console.log((cond ? "PASS  " : "FAIL  ") + what + (cond || got === undefined ? "" : "   → got: " + JSON.stringify(got)));
 };
 const flat = (s) => (s || "").replace(/[ \s]+/g, " ").trim();
-const rpjob = (...args) => execFileSync(path.join(BACKEND, ".venv/Scripts/rpjob.exe"), args, { cwd: BACKEND, encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8", NO_COLOR: "1" } });
+const rpjob = (...args) => execFileSync(venv("rpjob"), args, { cwd: BACKEND, encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8", NO_COLOR: "1" } });
 const dev = (route, body) => fetch(api + "/dev/" + route, { method: "POST", headers: { "Content-Type": "application/json", Origin: base }, body: JSON.stringify(body) });
 
 // The CVs the person uploads: the boards' sample as a Word file, and a newer one that has learnt GraphQL
@@ -38,7 +36,7 @@ function makeCvs() {
     "        doc.add_paragraph(line)",
     "    doc.save(str(Path(sys.argv[1]) / name))",
   ].join("\n");
-  execFileSync(path.join(BACKEND, ".venv/Scripts/python.exe"), ["-c", py, path.resolve(out)], { cwd: BACKEND });
+  execFileSync(venv("python"), ["-c", py, path.resolve(out)], { cwd: BACKEND });
 }
 
 (async () => {
@@ -54,7 +52,7 @@ function makeCvs() {
   await dev("unlimit", {});
   rpjob("user-add", mail);
 
-  const b = await chromium.launch({ executablePath: CH });
+  const b = await chromium.launch({ executablePath: chrome });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   // Nothing leaves the machine: the adverts' addresses are not opened
   await ctx.route(/nofluffjobs\.com/, (r) => r.abort());
@@ -105,7 +103,7 @@ function makeCvs() {
   await p.fill("#g-email", mail);
   await p.getByText("Wyślij kod").click();
   await p.waitForSelector("#g-code", { timeout: 8000 });
-  await p.fill("#g-code", "111111"); await p.waitForTimeout(1800);
+  await p.fill("#g-code", CODE === "135790" ? "246801" : "135790"); await p.waitForTimeout(1800);
   ok(!(await p.getByText("Jesteś w środku").count()), "a wrong code does not sign in", null);
   await p.fill("#g-code", CODE);
   await p.getByText("Upuść CV tutaj").waitFor({ timeout: 8000 });

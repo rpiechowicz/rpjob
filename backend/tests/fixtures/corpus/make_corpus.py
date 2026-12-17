@@ -81,8 +81,10 @@ pdf_lines("linkedin_en.pdf", [
 ])
 EXPECTED["linkedin_en.pdf"] = {
     "name": "Jan Kowalski", "city": "Warszawa", "level": "Senior",
-    "positions": [["Senior Software Engineer", "Allegro", 59], ["Software Engineer", "Allegro", 27], ["Junior Java Developer", "Comarch", 27]],
-    "skills": {"Java": 113, "Spring": 59, "Kubernetes": 59, "Kafka": 59, "Kotlin": 27, "PostgreSQL": 27, "Oracle": 54, "Hibernate": 27, "JUnit": 27},
+    "positions": [["Senior Software Engineer", "Allegro", 59], ["Software Engineer", "Allegro", 27],
+                  ["Junior Java Developer", "Comarch", 27]],
+    "skills": {"Java": 113, "Spring": 59, "Kubernetes": 59, "Kafka": 59, "Kotlin": 27, "PostgreSQL": 27, "Oracle": 54,
+               "Hibernate": 27, "JUnit": 27},
     "languages": {"en": "C1", "pl": "ojczysty", "de": "A2"},
 }
 
@@ -178,7 +180,8 @@ pdf_lines("classic_pl.pdf", [
 EXPECTED["classic_pl.pdf"] = {
     "name": "Tomasz Zieliński", "city": "Rzeszów", "level": "Senior",
     "positions": [["Senior .NET Developer", "Asseco Poland", 93], [".NET Developer", "Sii Polska", 30], ["Programista C#", "Infover", 36]],
-    "skills": {"C#": 155, ".NET": 123, "Azure": 93, "MS SQL": 129, "Angular": 30, "RabbitMQ": 93},
+    # WPF is .NET
+    "skills": {"C#": 155, ".NET": 155, "Azure": 93, "MS SQL": 129, "Angular": 30, "RabbitMQ": 93},
     "languages": {"en": "C1", "de": "A2"},
 }
 
@@ -198,8 +201,8 @@ pdf_two_columns("twocol_en.pdf", [
 EXPECTED["twocol_en.pdf"] = {
     "name": "Maria Lewandowska", "city": "Gdańsk", "level": "Senior",
     "positions": [["Senior Data Engineer", "Spotify", 66], ["Data Engineer", "Nordea", 40], ["Junior BI Developer", "Kainos", 17]],
-    "skills": {"Python": 106, "Apache Spark": 66, "Airflow": 66, "AWS": 66, "dbt": 66, "Snowflake": 66, "SQL": 57, "Oracle": 40,
-               "Power BI": 40, "Tableau": 17},
+    "skills": {"Python": 106, "Apache Spark": 66, "Airflow": 66, "AWS": 66, "dbt": 66, "Snowflake": 66, "SQL": 123, "Oracle": 40,
+               "Power BI": 40, "Tableau": 17},  # SQL at Spotify too: dbt is SQL
     "languages": {"en": "C1", "pl": "ojczysty"},
 }
 

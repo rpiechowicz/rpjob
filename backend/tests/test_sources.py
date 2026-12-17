@@ -28,7 +28,8 @@ def test_justjoin_list_is_read():
     lead, hourly, front = jjit.list_items(saved("jjit_list.json")["data"])
     assert lead.external_id == "arval-competence-centre-warsaw-tech-lead-warszawa-java"
     assert lead.url == "https://justjoin.it/job-offer/" + lead.external_id
-    assert (lead.company, lead.title, lead.category, lead.seniority) == ("Arval Competence Centre Warsaw", "Tech Lead", "backend", ["Senior"])
+    assert (lead.company, lead.title) == ("Arval Competence Centre Warsaw", "Tech Lead")
+    assert (lead.category, lead.seniority) == ("backend", ["Senior"])
     assert (lead.mode, lead.cities) == ("hybrid", ["Warszawa"])
     assert "Java" in lead.tags and lead.languages == [{"code": "en", "level": "C1", "must": True}]
     # No pay named: nothing is made up from the converted currencies
@@ -83,7 +84,7 @@ def test_a_run_puts_the_list_into_offers(db):
 
 
 def test_a_list_that_says_less_does_not_take_skills_away(db):
-    from tests.test_ingest import item
+    from test_ingest import item
 
     full = item("jjit", 1, tags=["React", "TypeScript", "Node.js", "PostgreSQL"], nice=["Docker"])
     ingest.upsert_list(db, [full], "jjit")

@@ -2,9 +2,11 @@
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from rpjob import __version__
 from rpjob.api import api_router, cv, dev
@@ -14,6 +16,12 @@ from rpjob.services.accounts import server_secret
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
+
+
+def _refused_by_the_database(request: Request, exc: Exception) -> JSONResponse:
+    """What passed the schema but the database cannot hold (a zero byte in a text, a number past
+    its column) is the request's fault, not the server's."""
+    return JSONResponse({"detail": "Nieprawidłowe dane"}, 422)
 
 
 def create_app() -> FastAPI:
@@ -40,9 +48,9 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
-    # A CV is the longest thing the app takes: nothing longer is read, signed in or not. Innermost,
-    # so its refusal goes out with the same headers as any other answer
-    app.add_middleware(BodyLimit, max_bytes=cv.MAX_BODY, detail=cv.TOO_BIG)
+    # A CV is the longest thing the app takes, and only its route takes one: nothing longer is read,
+    # signed in or not. Innermost, so its refusal goes out with the same headers as any other answer
+    app.add_middleware(BodyLimit, upload_path="/api/cv", upload_max=cv.MAX_BODY, upload_detail=cv.TOO_BIG)
     # The offers of a search are a long answer of repeating text
     app.add_middleware(GZipMiddleware, minimum_size=2000)
     app.add_middleware(
@@ -56,6 +64,7 @@ def create_app() -> FastAPI:
     # is turned away before anything else looks at it
     app.add_middleware(OriginCheck, allowed=settings.allowed_origins)
     app.add_middleware(SecurityHeaders, production=settings.production)
+    app.add_exception_handler(DataError, _refused_by_the_database)
     app.include_router(api_router, prefix="/api")
     if settings.dev_tools:
         app.include_router(dev.router, prefix="/api")

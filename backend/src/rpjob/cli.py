@@ -23,7 +23,7 @@ def fetch(
     list_file: Path | None = typer.Option(None, help="Read the NFJ list from a saved /api/posting JSON instead"),
     source: str | None = typer.Option(None, help="Only this portal (nfj, ...); every one when left out"),
 ) -> None:
-    """Fetch the offers now (what the worker does at 7:00 and 15:00)."""
+    """Fetch the offers now (what the worker does at its hour)."""
     from rpjob.services.ingest import run_source
     from rpjob.sources import SOURCES
 
@@ -68,6 +68,51 @@ def reparse() -> None:
 
 
 @app.command()
+def vocab(
+    write: bool = typer.Option(False, "--write", help="Keep the learned names and spellings in taxonomy/learned.json"),
+    top: int = typer.Option(40, help="How many of the still unknown tags to list"),
+) -> None:
+    """What the adverts' tags name and how much of it the dictionary knows; with --write it learns the rest."""
+    from rpjob.models import Offer
+    from rpjob.services import vocab as v
+
+    with get_sessionmaker()() as s:
+        tags = [list(m or []) + list(n or []) for m, n in s.execute(select(Offer.must_skills, Offer.nice_skills))]
+    if write:
+        data = v.learn(tags)
+        v.write(data)
+        typer.echo(f"learned {len(data['names'])} names and {len(data['spellings'])} spellings -> {v.LEARNED_FILE}")
+    c = v.coverage(tags)
+    typer.echo(f"{c['adverts']} adverts, {c['mentions']} skills named: {c['dictionary']} in the dictionary, {c['learned']} learned, "
+               f"{c['unknown']} unknown; {c['noise']} noise tags left out; every tag known in {c['adverts_all_known']}")
+    adverts, written = v.unknown_tags(tags)
+    learned = v._learned()["names"]
+    rest = [(written[n].most_common(1)[0][0], k) for n, k in adverts.most_common()
+            if n not in learned and not v._NOISE_RE.search(n) and n not in v._learned()["spellings"]][:top]
+    if rest:
+        typer.echo("still unknown: " + ", ".join(f"{name} ({k})" for name, k in rest))
+
+
+@app.command()
+def retag() -> None:
+    """Read the stored offers' tags again with the dictionary as it is now (after `vocab --write` or new names)."""
+    from rpjob.models import Offer
+    from rpjob.taxonomy import canonical_list
+
+    changed = 0
+    with get_sessionmaker()() as s:
+        for o in s.scalars(select(Offer)):
+            must = canonical_list(list(o.must_skills or []))
+            nice = [x for x in canonical_list(list(o.nice_skills or [])) if x not in must]
+            text = [x for x in canonical_list(list(o.text_skills or [])) if x not in must and x not in nice]
+            if (must, nice, text) != (o.must_skills, o.nice_skills, o.text_skills):
+                o.must_skills, o.nice_skills, o.text_skills = must, nice, text
+                changed += 1
+        s.commit()
+    typer.echo(f"retagged {changed} offers")
+
+
+@app.command()
 def repay() -> None:
     """Read the stored pays again (after changing how an amount's period is read). Not a change of pay: no history."""
     from rpjob.models import Offer
@@ -78,13 +123,15 @@ def repay() -> None:
     with get_sessionmaker()() as s:
         for o in s.scalars(select(Offer).where(Offer.pay_raw.is_not(None))):
             raw = dict(o.pay_raw or {})
-            if not raw or any(isinstance(r, dict) and "said" in r for r in raw.values()):
+            if not raw:
                 continue
             pay: dict = {"pay_raw": {}}
             for kind, r in raw.items():
                 if not isinstance(r, dict):
                     continue
-                one = pay_from_types({kind: {"period": r.get("period"), "range": [r.get("min"), r.get("max")]}}, r.get("currency") or "PLN")
+                # Read from what the advert called it, where we had read it otherwise
+                written = {"period": r.get("said") or r.get("period"), "range": [r.get("min"), r.get("max")]}
+                one = pay_from_types({kind: written}, r.get("currency") or "PLN")
                 pay["pay_raw"] |= one["pay_raw"]
                 pay |= {k: v for k, v in one.items() if k in PAY_FIELDS}
             if pay["pay_raw"] == raw:

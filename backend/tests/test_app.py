@@ -154,13 +154,15 @@ def test_running_the_search_counts_the_funnel_and_gives_the_offers(ola, db):
     best = add_offer(db, 1, must_skills=["React", "TypeScript"], nice_skills=["Docker"])
     good = add_offer(db, 2, must_skills=["React", "Java", "Kubernetes"], nice_skills=[])
     add_offer(db, 3, must_skills=["Java"], nice_skills=[])             # no React, no TypeScript
-    add_offer(db, 4, category="backend")                              # another role
+    add_offer(db, 4, title="Backend Developer 4", category="backend")  # another role
     add_offer(db, 5, languages=[{"code": "de", "level": "B2", "must": True}])  # German required
     add_offer(db, 6, active=False)                                    # no longer listed
     assert ola.put("/api/search", json=SEARCH).status_code == 200
     run = ola.post("/api/search/run").json()
     assert run["funnel"] == [5, 4, 3, 3, 3, 3, 3, 2, 2]
-    assert run["scores"] == [10.0, 6.2]
+    # The second lacks Java and Kubernetes: Docker in the CV is close to Kubernetes (half of it), and React and Java, named by
+    # most of these adverts, weigh less than Kubernetes
+    assert run["scores"] == [10.0, 7.0]
     assert (run["companies"], run["remotePct"], run["source"]) == (2, 100, "No Fluff Jobs, JustJoin.it, solid.jobs · branża IT")
     s = state(ola)
     assert s["searchedAt"] > 0 and s["last"] == {"left": 2, "of": 5} and s["adverts"] == 5
@@ -184,7 +186,8 @@ def test_a_skill_the_person_confirmed_counts_like_one_the_cv_gave(ola, db):
     ola.put("/api/search", json=SEARCH)
     assert ola.post("/api/search/run").json()["scores"] == [7.0]
     ola.put("/api/flow", json={"checks": {"hedge-Vue.js": True}})
-    assert ola.post("/api/search/run").json()["scores"] == [9.5]
+    # Confirmed, it counts like a skill the CV lists without dates (0.85 of one used in a job lately)
+    assert ola.post("/api/search/run").json()["scores"] == [9.1]
     assert ola.get("/api/offers").json()["offers"][0]["mu"] == [["React", 1], ["Vue.js", 1]]
 
 
@@ -392,7 +395,7 @@ def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
     from rpjob.services.ingest import _apply_pay
 
     offer = add_offer(db, 1)
-    other = add_offer(db, 2, title="Backend Developer")
+    other = add_offer(db, 2, title="Fullstack Engineer")
     other.company_id = offer.company_id
     # The company's advert the search does not find is not shown
     outside = add_offer(db, 3, title="Java Developer", category="backend")
@@ -412,8 +415,8 @@ def test_an_offer_says_its_portals_its_history_and_its_company(ola, db):
     assert view["hist"][1].startswith("Odnowione") and view["hist"][2].startswith("Stawka podniesiona")
     assert "było 20–28 tys. B2B" in view["hist"][2]
     assert view["de"] == [] and view["dx"] == 0
-    assert view["co"]["n"] == 1 and view["co"]["of"][0][:2] == [other.id, "Backend Developer"]
-    assert view["co"]["ap"] == [["Backend Developer", "rozmowy · 3.11.2026"]]
+    assert view["co"]["n"] == 1 and view["co"]["of"][0][:2] == [other.id, "Fullstack Engineer"]
+    assert view["co"]["ap"] == [["Fullstack Engineer", "rozmowy · 3.11.2026"]]
 
 
 def test_the_applications_come_out_as_a_spreadsheet(ola, as_user, db):

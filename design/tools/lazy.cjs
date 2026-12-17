@@ -1,8 +1,7 @@
 // The offers list: its head stays put while the rows scroll, and more rows come by themselves. usage: node lazy.cjs <port> <out png>
-const path = require("path");
-const { chromium } = require(path.join(process.env.LOCALAPPDATA, "npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core", "index.js"));
+const { chromium, chrome } = require("./env.cjs");
 (async () => {
-  const b = await chromium.launch({ executablePath: path.join(process.env.LOCALAPPDATA, "ms-playwright/chromium-1248/chrome-win64/chrome.exe") });
+  const b = await chromium.launch({ executablePath: chrome });
   const p = await b.newPage({ viewport: { width: 1313, height: 855 } });
   await p.goto("http://localhost:" + process.argv[2] + "/"); await p.waitForTimeout(2500);
   const rows = () => p.locator(".o-row").count();

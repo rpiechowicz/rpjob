@@ -1,21 +1,40 @@
 """How well an offer the search found fits the person: a sum of parts, 0-10, each part explainable.
 
-    required skills   5    share of the advert's required skills the CV has
-    nice-to-have      1    share of its nice-to-have skills (none listed: half)
-    level             1.5  a level the search asks for (a neighbouring level: 0.9)
+    required skills   5    the advert's required skills the CV has, each by how sure the CV is of it
+    nice-to-have      1    the same for its nice-to-have skills (none listed: half)
+    level             1.5  a level the search asks for (a neighbouring level: 0.9); fewer years in IT
+                           than the advert asks for take some of it (never below 0.4 of it)
     pay               1.5  upper bound reaches the search's minimum
     work mode         1    remote, or a city the search picked (another city: 0.6)
 
+A skill counts with its credit from the CV's reading (services.cv: used lately 1, years ago 0.8, only
+listed 0.85, rated "basic" by the person 0.6...); one the CV lacks but has something close to
+(PostgreSQL for MySQL) counts half of that. When the advert asks for years of a skill ("3+ years of
+React") and the CV has fewer, the skill counts that share of it (at least half). A skill most adverts
+name (Git, SQL) weighs less than a rare one: having the rare one says more of a fit.
+
 Which offers are shown at all is the search's business (services.search); the score only orders
-them and says why. Skills are what the CV's reading found (services.reading.skills_of), the rest
-comes from the search.
+them and says why. Skills are what the CV's reading found (services.reading.skills_of: a set, with
+what the reading knows of each); a plain set of names counts each as sure, with nothing close.
 """
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from rpjob.models import Offer
+from rpjob.services.normalize import years_in
 from rpjob.services.search import Criteria
+from rpjob.taxonomy import find_in_text
 from rpjob.taxonomy.roles import LEVEL_COVERS, LEVELS, NEIGHBOURS
+
+#: A skill most adverts name counts this much against a rare one
+COMMON_WEIGHT = 0.6
+#: Fewer years than asked: the skill counts their share, at least this
+YEARS_FLOOR = 0.5
+#: Fewer years in IT than the advert asks: the level part keeps their share, at least this
+LEVEL_YEARS_FLOOR = 0.4
+#: An experience line naming more skills than this is about a stack, not years of each
+YEARS_SKILLS_MAX = 4
 
 
 @dataclass
@@ -34,19 +53,60 @@ def top_pay(o: Offer, contracts: tuple[str, ...] | list[str]) -> int | None:
     return max(vals) if vals else None
 
 
+@lru_cache(maxsize=4096)
+def _years_of(lines: tuple[str, ...]) -> dict[str, int]:
+    found: dict[str, int] = {}
+    for line in lines:
+        y = years_in(line)
+        names = find_in_text(line) if y else []
+        if y and 1 <= len(names) <= YEARS_SKILLS_MAX:
+            for n in names:
+                found[n.lower()] = max(found.get(n.lower(), 0), y)
+    return found
+
+
+def skill_years(o: Offer) -> dict[str, int]:
+    """The years an advert asks for of a skill: "3+ years of experience with React and Node.js" -> react 3, node.js 3."""
+    groups = getattr(o, "requirement_groups", None) or []
+    lines = tuple(item for g in groups if g.get("kind") == "experience" for item in g.get("items") or [])
+    return _years_of(lines) if lines else {}
+
+
+def credit(have: set[str], name: str, years: dict[str, int] | None = None) -> float:
+    """How much a skill the advert names counts for the person: 0-1."""
+    n = name.lower()
+    if n not in have:
+        return getattr(have, "near", {}).get(n, 0.0)
+    c = getattr(have, "credit", {}).get(n, 1.0)
+    need = (years or {}).get(n)
+    months = getattr(have, "months", {}).get(n)
+    if need and months:
+        c *= max(YEARS_FLOOR, min(1.0, months / (need * 12)))
+    return c
+
+
+def _share(have: set[str], names: list[str], years: dict[str, int]) -> float:
+    common = getattr(have, "common", set())
+    weights = [COMMON_WEIGHT if n.lower() in common else 1.0 for n in names]
+    return sum(w * credit(have, n, years) for w, n in zip(weights, names, strict=True)) / sum(weights)
+
+
 def score(have: set[str], c: Criteria, o: Offer) -> Match:
-    """`have`: the lower-cased names of the skills the person has."""
+    """`have`: the lower-cased names of the skills the person has (services.reading.Have tells more of each)."""
+    years = skill_years(o)
     must = list(o.must_skills or [])
-    must_have = [m for m in must if m.lower() in have]
-    p_must = 5 * len(must_have) / len(must) if must else 2.5
+    p_must = 5 * _share(have, must, years) if must else 2.5
     nice = list(o.nice_skills or [])
-    nice_have = [n for n in nice if n.lower() in have]
-    p_nice = len(nice_have) / len(nice) if nice else 0.5
+    p_nice = _share(have, nice, years) if nice else 0.5
 
     covered = set().union(*(LEVEL_COVERS[lv] for lv in c.levels)) if c.levels else set(LEVELS)
     near = set().union(*(NEIGHBOURS[lv] for lv in c.levels)) if c.levels else set()
     sen = set(o.seniority or [])
     p_level = 1.5 if (not sen or sen & covered) else 0.9 if sen & near else 0.0
+    it_years = getattr(have, "years", None)
+    asked = getattr(o, "experience_years", None) if it_years is not None else None
+    if asked and it_years < asked:
+        p_level *= max(LEVEL_YEARS_FLOOR, it_years / asked)
 
     top = top_pay(o, c.contracts)
     if top is None or not c.min_pay:

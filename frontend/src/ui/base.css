@@ -1089,12 +1089,10 @@ html{scrollbar-color:#3A3731 transparent}
 .an .a-ask:hover{background:rgba(255,255,255,.055)}
 .an .a-ask.on{background:rgba(68,96,240,.12)}
 .an .a-tags li{padding:3px 10px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.03)}
-/* Each fact's icon in a colour of its own, so the board is told apart at a glance */
-.an .a-facts .a-fact:nth-child(1) dt svg{stroke:#8C9EFF}
-.an .a-facts .a-fact:nth-child(2) dt svg{stroke:#7CCFA4}
-.an .a-facts .a-fact:nth-child(3) dt svg{stroke:#C9B8FF}
-.an .a-facts .a-fact:nth-child(4) dt svg{stroke:#F0A35E}
-.an .a-facts .a-fact:nth-child(5) dt svg{stroke:#6CCBE0}
+/* What the CV says the person is only learning: a dashed outline, nothing under it (it does not count) */
+.an .a-tags li.dash{border-style:dashed;border-color:rgba(255,255,255,.14);background:transparent}
+/* Each fact's icon has a colour of its own (HUE in views/analysis/Results.tsx): the rows the CV tells vary, so it goes
+   with the fact, not with its place */
 /* The profile's facts one under another (the owner, 2026-12-03, of the tiles: "nie podoba mi się, zrób to inaczej,
    bardziej kompaktowo, czytelniej, jedno pod drugim"): a plain list in place of the board. A row is the coloured icon and
    the label, the value beside it, and where it comes from at the right edge; thin lines part the rows. This block undoes

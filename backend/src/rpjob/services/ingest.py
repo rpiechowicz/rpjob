@@ -2,8 +2,10 @@
 
 1. Every IT posting from the list is folded into an offer by company + title + pay (NFJ lists a
    job once per city). New offers are created, known ones refreshed, the rest marked inactive.
+   The same job on another portal joins the offer too when its pay is a little off or not named.
 2. Details are fetched for active offers in the configured categories that have none yet, were
    renewed since, or whose detail is older than detail_refresh_days.
+3. Offers past the day their advert says it ends are closed, listed or not.
 Scores are not stored: a search's results are scored when shown (services.matching).
 """
 
@@ -12,7 +14,7 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.orm import Session
 
 from rpjob.config import get_settings
@@ -22,6 +24,7 @@ from rpjob.services.requirements import parse_requirements
 from rpjob.sources import SOURCES, nfj
 from rpjob.sources.base import Detail, ListItem
 from rpjob.taxonomy import canonical_list, find_in_text
+from rpjob.taxonomy.roles import LEVEL_COVERS
 
 log = logging.getLogger(__name__)
 
@@ -72,8 +75,49 @@ def _set_pay(o: Offer, pay: dict[str, Any], override: bool) -> None:
         o.paid_leave = pay["paid_leave"]
 
 
+#: A list with fewer than this share of the postings active now is taken for a broken answer
+MIN_LIST_SHARE = 0.5
+#: ...once there are at least this many: a small collection (a first run, a test) may shrink freely
+MIN_LIST_GUARD = 50
+
+
+class ListRefused(Exception):
+    """The portal's list is too short to be believed: nothing was changed."""
+
+
 #: Of two portals' words on the same job, the freer way of working is the one kept
 MODES = ("office", "hybrid", "remote")
+#: Two portals' pays for one job may differ by this share of the larger (one rounds, one counts the hours otherwise)
+PAY_NEAR = 0.1
+#: An advert is closed this long after the day it says it ends (the portals' clocks and ours are not one)
+EXPIRY_GRACE = timedelta(hours=24)
+_LEVEL_OF = {s: lv for lv, ss in LEVEL_COVERS.items() for s in ss}
+
+
+def near_pay(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Whether two pays can be one job's: one names none, or every bound both name is within PAY_NEAR."""
+    a, b = ({k: x.get(k) for k in PAY_FIELDS} for x in (a, b))
+    if not any(a.values()) or not any(b.values()):
+        return True
+    shared = False
+    for kind in ("b2b", "uop"):
+        ours, theirs = (a[f"{kind}_min"], a[f"{kind}_max"]), (b[f"{kind}_min"], b[f"{kind}_max"])
+        if not (any(ours) and any(theirs)):
+            continue
+        shared = True
+        if any(x and y and abs(x - y) > PAY_NEAR * max(x, y) for x, y in zip(ours, theirs, strict=True)):
+            return False
+    # A B2B rate on one portal and a contract's pay on the other say nothing of each other
+    return shared
+
+
+def _same_level(a: list[str] | None, b: list[str] | None) -> bool:
+    ours, theirs = ({_LEVEL_OF.get(x, x) for x in v or []} for v in (a, b))
+    return not ours or not theirs or bool(ours & theirs)
+
+
+def _pay_of(o: Offer) -> dict[str, Any]:
+    return {k: getattr(o, k) for k in PAY_FIELDS}
 
 
 def _from_list(o: Offer, it: ListItem, fresh: bool) -> None:
@@ -87,13 +131,16 @@ def _from_list(o: Offer, it: ListItem, fresh: bool) -> None:
             o.nice_skills = nice
     if it.languages:
         o.languages = it.languages
-    if it.expires_at:
-        o.expires_at = it.expires_at
 
 
 def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int]:
     """Fold the list into offers. Returns counts."""
     now = _now()
+    # What is not in the list is marked gone below. A list cut short or empty (an error answered
+    # with 200, a changed shape) would take every offer away until the next good run: refuse it
+    active = s.scalar(select(func.count()).select_from(OfferSource).where(OfferSource.source == source, OfferSource.active)) or 0
+    if active >= MIN_LIST_GUARD and len(items) < active * MIN_LIST_SHARE:
+        raise ListRefused(f"{source}: the list has {len(items)} postings where {active} are active; nothing changed")
     groups: dict[str, list[ListItem]] = defaultdict(list)
     # What would not fit its column cannot be kept whole: such an advert is skipped, not the run
     items = [it for it in items if len(it.external_id) <= 300 and len(it.url) <= 600]
@@ -121,12 +168,22 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
     shared = set(
         s.scalars(
             select(OfferSource.offer_id).where(
-                OfferSource.source != source, OfferSource.active, OfferSource.offer_id.in_([o.id for o in existing.values()])
+                OfferSource.source != source, OfferSource.active, OfferSource.offer_id.in_([o.id for o in existing.values()] + list(owners))
             )
         )
     )
+    # The jobs only other portals list, by company and title: one of them may be the job a new advert here is about
+    elsewhere: dict[tuple[int, str], list[Any]] = defaultdict(list)
+    for row in s.execute(
+        select(Offer.id, Offer.company_id, Offer.title, Offer.seniority, *(getattr(Offer, k) for k in PAY_FIELDS)).where(
+            Offer.active,
+            Offer.sources.any(and_(OfferSource.source != source, OfferSource.active)),
+            ~Offer.sources.any(and_(OfferSource.source == source, OfferSource.active)),
+        )
+    ):
+        elsewhere[(row.company_id, nz.title_key(row.title))].append(row)
     companies: dict[str, Company] = {}
-    created = updated = 0
+    created = updated = joined = 0
     for key, its in groups.items():
         first = its[0]
         company = _company(s, first.company, first.logo_url, companies)
@@ -140,9 +197,30 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
             was = next((owners.get(sources[it.external_id].offer_id) for it in its if it.external_id in sources), None)
             # Not when its old key is listed today too: then that is a job of its own
             if was is not None and was.dedupe_key not in groups:
-                was.dedupe_key = key
-                _apply_pay(was, first.pay, override=True)
-                existing[key] = o = was
+                same_pay = nz.pay_signature(first.pay) == was.dedupe_key.rsplit("|", 1)[-1]
+                if was.id in shared and not same_pay:
+                    # The offer is another portal's too and goes by that one's pay. A pay close to it is the same job
+                    # still (each portal keeps its own figure, neither is a change); one far from it is a job of its own
+                    o = was if near_pay(_pay_of(was), first.pay) else None
+                else:
+                    was.dedupe_key = key
+                    if not same_pay:
+                        _apply_pay(was, first.pay, override=True)
+                    existing[key] = o = was
+        if o is None:
+            # Another portal's offer of this company with this title, at this level, the pay close or unnamed on
+            # one side: the same job. Two such and nothing says which: none is taken
+            close = [
+                j for j in elsewhere.get((company.id, nz.title_key(first.title)), [])
+                if _same_level(j.seniority, first.seniority) and near_pay(j._asdict(), first.pay)
+            ]
+            if len(close) == 1:
+                o = s.get(Offer, close[0].id)
+                elsewhere[(company.id, nz.title_key(first.title))].remove(close[0])
+                shared.add(o.id)
+                if not any(_pay_of(o).values()):
+                    _apply_pay(o, first.pay, override=True, remember=False)
+                joined += 1
         if o is None:
             o = Offer(
                 dedupe_key=key,
@@ -178,6 +256,10 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
             else:
                 o.cities = sorted(set(o.cities or []) | set(cities))
             updated += 1
+        # The day it ends, as today's list has it (a prolonged advert says so here first): the latest of its postings
+        ends = max((it.expires_at for it in its if it.expires_at), default=None)
+        if ends:
+            o.expires_at = ends
         for it in its:
             src = sources.get(it.external_id)
             if src is None:
@@ -212,7 +294,17 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
         .values(active=False)
         .execution_options(synchronize_session=False)
     )
-    return {"postings": len(items), "offers": len(groups), "created": created, "updated": updated, "gone": gone}
+    return {"postings": len(items), "offers": len(groups), "created": created, "updated": updated, "joined": joined, "gone": gone}
+
+
+def close_expired(s: Session) -> int:
+    """Offers past the day their advert ends are closed, even where a portal still lists them."""
+    return s.execute(
+        update(Offer)
+        .where(Offer.active, Offer.expires_at < _now() - EXPIRY_GRACE)
+        .values(active=False)
+        .execution_options(synchronize_session=False)
+    ).rowcount
 
 
 def apply_detail(s: Session, o: Offer, d: Detail) -> None:
@@ -221,20 +313,26 @@ def apply_detail(s: Session, o: Offer, d: Detail) -> None:
         _apply_pay(o, d.pay, override=True, remember=bool(o.has_detail))
     must = canonical_list(d.must)
     nice = [x for x in canonical_list(d.nice) if x not in must]
-    if must or nice:
-        o.must_skills, o.nice_skills = must, nice
-    reqs = parse_requirements(d.requirements_html)
-    task_text = "\n".join(d.tasks)
-    in_text = reqs.skills_in_text + [x for x in find_in_text(task_text) if x not in reqs.skills_in_text]
+    if not (must or nice):
+        # The page tags nothing: the list's tags stand
+        must, nice = list(o.must_skills or []), list(o.nice_skills or [])
+    reqs = parse_requirements(d.requirements_html, whole=d.whole)
+    tasks = d.tasks or reqs.tasks
+    in_text = reqs.skills_in_text + [x for x in find_in_text("\n".join(d.tasks)) if x not in reqs.skills_in_text]
+    # What the advert's "nice to have" part names is welcome, whether the portal's tags say so or not; what its
+    # requirements and tasks name beyond the tags is kept apart: found by a search, not counted in the score
+    nice += [x for x in reqs.nice_skills if x not in must and x not in nice and x not in in_text]
+    o.must_skills, o.nice_skills = must, nice
     o.text_skills = [x for x in in_text if x not in must and x not in nice]
     o.requirement_groups = reqs.groups
     o.experience_years = reqs.experience_years
     o.languages = d.languages or o.languages
-    o.tasks = d.tasks
+    o.tasks = tasks
     o.benefits = d.benefits
     o.perks = d.perks
-    o.equipment = d.equipment
-    o.start = d.start
+    # As long as their columns let them be
+    o.equipment = d.equipment[:200] if d.equipment else d.equipment
+    o.start = d.start[:20] if d.start else d.start
     o.description = nz.html_to_text(d.description_html)[:8000] or None
     if d.remote_days is not None:
         o.remote_days = d.remote_days
@@ -246,9 +344,11 @@ def apply_detail(s: Session, o: Offer, d: Detail) -> None:
     if d.category:
         o.category = d.category
     if d.expires_at:
-        o.expires_at = d.expires_at
+        # An offer is as many adverts as cities (NFJ): it runs for as long as the last of them
+        ends = [x for x in (o.expires_at, d.expires_at) if x and x > _now()]
+        o.expires_at = max(ends) if ends else d.expires_at
     if d.company_size and not o.company.size:
-        o.company.size = d.company_size
+        o.company.size = d.company_size[:40]
     o.has_detail = True
 
 
@@ -260,11 +360,9 @@ def needs_detail(o: Offer, src: OfferSource, refresh_days: int) -> bool:
     return src.detail_fetched_at < _now() - timedelta(days=refresh_days)
 
 
-def detail_categories(source: str) -> list[str] | None:
-    """The categories whose detail pages this portal is asked for (None = all of them)."""
-    if source == nfj.SOURCE:
-        return get_settings().nfj_detail_categories or None
-    return getattr(SOURCES[source], "DETAIL_CATEGORIES", None)
+def detail_categories() -> list[str] | None:
+    """The categories whose detail pages the portals are asked for (None = all of them)."""
+    return get_settings().detail_categories or None
 
 
 def fetch_details(
@@ -272,7 +370,7 @@ def fetch_details(
 ) -> dict[str, int]:
     settings = get_settings()
     portal = SOURCES[source]
-    cats = detail_categories(source)
+    cats = detail_categories()
     q = select(Offer).where(Offer.active)
     if cats:
         q = q.where(Offer.category.in_(cats))
@@ -286,27 +384,39 @@ def fetch_details(
             continue
         if src and needs_detail(o, src, settings.detail_refresh_days):
             todo.append((o, src))
-    cap = getattr(portal, "MAX_DETAILS_PER_RUN", None)
-    if cap is not None and offer_ids is None:
+    if offer_ids is None:
+        cap = settings.max_details_per_run
         max_details = cap if max_details is None else min(cap, max_details)
     if max_details is not None:
         todo = todo[:max_details]
-    done = failed = 0
+    done = failed = in_a_row = 0
     with portal._client() as client:
         for i, (o, src) in enumerate(todo):
+            # Read now: after a failed write the row cannot be asked for anything
+            external_id = src.external_id
             try:
-                raw = portal.fetch_detail(src.external_id, client)
-                if raw is None:
-                    src.active = False
-                else:
-                    src.raw_detail = raw
-                    src.detail_fetched_at = _now()
-                    src.detail_renewed_at = src.renewed_at
-                    apply_detail(s, o, portal.parse_detail(raw))
+                raw = portal.fetch_detail(external_id, client)
+                # One detail the database refuses is undone alone; the ones before it and after it stay
+                with s.begin_nested():
+                    if raw is None:
+                        src.active = False
+                    else:
+                        src.raw_detail = raw
+                        src.detail_fetched_at = _now()
+                        src.detail_renewed_at = src.renewed_at
+                        apply_detail(s, o, portal.parse_detail(raw))
+                    s.flush()
+                if raw is not None:
                     done += 1
+                in_a_row = 0
             except Exception:
                 failed += 1
-                log.exception("%s detail failed: %s", source, src.external_id)
+                in_a_row += 1
+                log.exception("%s detail failed: %s", source, external_id)
+                if in_a_row >= settings.detail_failures_stop:
+                    # Page after page fails: the portal is down or refusing us, and asking on would only make it worse
+                    log.error("%s details: %d failed in a row, the round ends here", source, in_a_row)
+                    break
             if (i + 1) % 25 == 0:
                 s.commit()
                 log.info("%s details: %d/%d", source, i + 1, len(todo))
@@ -318,9 +428,13 @@ def fetch_details(
 def reparse(s: Session) -> int:
     """Re-run detail parsing from stored raw JSON (after changing the rules)."""
     n = 0
-    for src in s.scalars(select(OfferSource).where(OfferSource.raw_detail.is_not(None))):
+    # An offer with several pages read is described by the last one applied: an advert that is still up, the newest read
+    pages = select(OfferSource).where(OfferSource.raw_detail.is_not(None)).order_by(OfferSource.active, OfferSource.detail_fetched_at)
+    for src in s.scalars(pages):
         apply_detail(s, src.offer, SOURCES[src.source].parse_detail(src.raw_detail))
         n += 1
+        if n % 500 == 0:
+            s.flush()
     s.commit()
     return n
 
@@ -348,6 +462,8 @@ def run_source(
         log.info("%s list: %s", source, stats)
         if not skip_details:
             stats |= fetch_details(s, max_details=max_details, source=source)
+        stats["expired"] = close_expired(s)
+        s.commit()
         run.stats = stats
         run.status = "ok"
     except Exception as exc:
@@ -398,7 +514,9 @@ def due_sources(s: Session, since: datetime) -> list[str]:
             ).limit(1)
         )
         under_way = s.scalar(
-            select(FetchRun.id).where(FetchRun.source == key, FetchRun.status == "running", FetchRun.started_at >= _now() - CUT_OFF).limit(1)
+            select(FetchRun.id).where(
+                FetchRun.source == key, FetchRun.status == "running", FetchRun.started_at >= _now() - CUT_OFF
+            ).limit(1)
         )
         if fresh is None and under_way is None:
             due.append(key)

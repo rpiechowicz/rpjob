@@ -38,6 +38,8 @@ class Detail:
     nice: list[str] = field(default_factory=list)
     languages: list[dict[str, Any]] = field(default_factory=list)
     requirements_html: str | None = None
+    #: The requirements' text is the whole advert (the portal has no field for them): they are looked for under its headings
+    whole: bool = False
     tasks: list[str] = field(default_factory=list)
     description_html: str | None = None
     benefits: list[dict[str, str]] = field(default_factory=list)

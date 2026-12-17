@@ -5,6 +5,7 @@ someone sign in (PUBLIC_PATHS, checked by tests/test_auth.py). Writes must also 
 own pages (OriginCheck), so a page elsewhere cannot make the browser act with our cookie.
 """
 
+import contextlib
 import ipaddress
 import logging
 from datetime import datetime, timedelta
@@ -85,6 +86,18 @@ def _an_address(text: str | None) -> str | None:
         return None
 
 
+def _counted_as(ip: str | None) -> str | None:
+    """Whose tries an address's tries are. One IPv6 customer has a whole /64 of addresses to ask
+    from: counted one by one, no limit would hold them."""
+    try:
+        address = ipaddress.ip_address(ip) if ip else None
+    except ValueError:
+        return ip
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is None:
+        return str(ipaddress.ip_network((address, 64), strict=False))
+    return ip
+
+
 class OriginCheck:
     """Writes only from the app's own pages. Browsers send Origin with every POST, PUT, PATCH
     and DELETE; one from elsewhere, or none, is turned away before it reaches a route."""
@@ -103,6 +116,67 @@ class OriginCheck:
                 await response(scope, receive, send)
                 return
         await self.app(scope, receive, send)
+
+
+class _TooLarge(Exception):
+    pass
+
+
+class BodyLimit:
+    """No request brings more than its route could want. A body is read before the route (and so
+    before anyone is asked who they are), and an upload is on the disk whole before its route sees
+    it: a size checked in the route is checked too late, and without this anyone could have the
+    server keep gigabytes. What says its length is turned away unread; what does not is counted as
+    it comes, and the reading stops at the limit."""
+
+    #: Everything but the upload is JSON: an application with its history and note is the longest
+    OTHER = 512 * 1024
+    TOO_LARGE = "Za duże zapytanie"
+
+    def __init__(self, app: ASGIApp, upload_path: str, upload_max: int, upload_detail: str) -> None:
+        self.app = app
+        #: The one route that takes a file, the longest request it may get, and what it says of a longer one
+        self.upload_path = upload_path
+        self.upload_max = upload_max
+        self.upload_detail = upload_detail
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        upload = scope["path"].rstrip("/") == self.upload_path
+        limit, detail = (self.upload_max, self.upload_detail) if upload else (self.OTHER, self.TOO_LARGE)
+        refusal = JSONResponse({"detail": detail}, 413, headers={"Connection": "close"})
+        declared = Headers(scope=scope).get("content-length")
+        if declared is not None and (not (declared.isascii() and declared.isdigit()) or int(declared) > limit):
+            await refusal(scope, receive, send)
+            return
+        got = 0
+        over = False
+        started = False
+
+        async def counted() -> Message:
+            nonlocal got, over
+            message = await receive()
+            if message["type"] == "http.request":
+                got += len(message.get("body", b""))
+                if got > limit:
+                    over = True
+                    raise _TooLarge
+            return message
+
+        async def watched(message: Message) -> None:
+            nonlocal started
+            # Whatever the app makes of a body cut off, the answer is ours
+            if over and not started:
+                return
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        with contextlib.suppress(_TooLarge):
+            await self.app(scope, counted, watched)
+        if over and not started:
+            await refusal(scope, receive, send)
 
 
 class SecurityHeaders:
@@ -132,41 +206,6 @@ class SecurityHeaders:
             await send(message)
 
         await self.app(scope, receive, with_headers)
-
-
-class BodyLimit:
-    """Nothing longer than the longest thing the app takes is read. A route sees an upload only
-    after all of it was received and put on the disk, whoever sent it, so a size checked in the
-    route is checked too late; here the reading stops at the limit, whether the length was
-    declared or not."""
-
-    def __init__(self, app: ASGIApp, max_bytes: int, detail: str) -> None:
-        self.app = app
-        self.max_bytes = max_bytes
-        self.detail = detail
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
-            await self.app(scope, receive, send)
-            return
-        declared = Headers(scope=scope).get("content-length", "")
-        if declared.isascii() and declared.isdigit() and int(declared) > self.max_bytes:
-            response = JSONResponse({"detail": self.detail}, 413)
-            await response(scope, receive, send)
-            return
-        read = 0
-
-        async def counted() -> Message:
-            nonlocal read
-            message = await receive()
-            if message["type"] == "http.request":
-                read += len(message.get("body", b""))
-                if read > self.max_bytes:
-                    # Raised where the route reads its body: it becomes the answer, like a route's own refusal
-                    raise HTTPException(413, self.detail)
-            return message
-
-        await self.app(scope, counted, send)
 
 
 # --- helpers ----------------------------------------------------------------------------------
@@ -216,15 +255,20 @@ def email_start(body: EmailStart, request: Request, session: DbSession) -> None:
     email = accounts.normalize_email(body.email)
     if email is None:
         raise HTTPException(422, "Not an e-mail address")
-    if not limits.hit(session, f"email-start:ip:{client.ip}", limit=10, window=timedelta(hours=1)):
+    if not limits.hit(session, f"email-start:ip:{_counted_as(client.ip)}", limit=10, window=timedelta(hours=1)):
         raise _too_many()
     # Counted for every address, so a limit hit says nothing about whether it has an account
     if not limits.hit(session, f"email-start:to:{accounts.sha256(email)}", limit=3, window=timedelta(minutes=15)):
         return
-    if not limits.hit(session, "email-start:all", limit=100, window=timedelta(hours=1)):
-        log.error("over 100 sign-in codes asked for in an hour: not sending more")
-        return
-    accounts.request_code(session, email, body.invite, client)
+    def within_the_hour() -> bool:
+        # Counted only for a code that would go: asking for addresses that get none must not use
+        # up what the people with accounts need
+        if limits.hit(session, "email-start:all", limit=100, window=timedelta(hours=1)):
+            return True
+        log.error("over 100 sign-in codes sent in an hour: not sending more")
+        return False
+
+    accounts.request_code(session, email, body.invite, client, may_send=within_the_hour)
 
 
 @router.post("/email/verify", response_model=MeOut)
@@ -233,7 +277,7 @@ def email_verify(body: EmailVerify, request: Request, response: Response, sessio
     _paused()
     client = client_of(request)
     email = accounts.normalize_email(body.email)
-    if not limits.hit(session, f"email-verify:ip:{client.ip}", limit=30, window=timedelta(minutes=15)):
+    if not limits.hit(session, f"email-verify:ip:{_counted_as(client.ip)}", limit=30, window=timedelta(minutes=15)):
         raise _too_many()
     try:
         if email is None:

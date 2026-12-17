@@ -26,7 +26,6 @@ SOURCE = "solid"
 NAME = "solid.jobs"
 BASE = "https://solid.jobs"
 API = f"{BASE}/api/offers"
-DETAIL_CATEGORIES = ["backend", "fullstack", "frontend"]
 
 
 def _accept(name: str) -> str:
@@ -62,7 +61,8 @@ _FRONT = re.compile(r"front[\s-]?end", re.IGNORECASE)
 
 def _client() -> httpx.Client:
     s = get_settings()
-    return httpx.Client(timeout=s.http_timeout_s, headers={"User-Agent": s.user_agent, "Accept": _accept("jobofferdetails")}, follow_redirects=True)
+    headers = {"User-Agent": s.user_agent, "Accept": _accept("jobofferdetails")}
+    return httpx.Client(timeout=s.http_timeout_s, headers=headers, follow_redirects=True)
 
 
 def fetch_list(client: httpx.Client | None = None) -> list[dict[str, Any]]:
@@ -191,6 +191,9 @@ def fetch_detail(external_id: str, client: httpx.Client) -> dict[str, Any] | Non
 def parse_detail(d: dict[str, Any]) -> Detail:
     must, nice = _skills(d)
     text = "".join(x for x in (d.get("jobDescription"), d.get("candidateProfile")) if x)
+    # The portal keeps the candidate's profile apart: it is the requirements, whatever heading it opens with (or none)
+    profile = "<h2>Wymagania</h2>" + d["candidateProfile"] if d.get("candidateProfile") else ""
+    read = (d.get("jobDescription") or "") + profile
     perks = [name for key, name in BENEFITS.items() if (d.get("benefits") or {}).get(key)]
     if d.get("workHours") and "lastyczn" in d["workHours"]:
         perks.append("Elastyczne godziny")
@@ -199,7 +202,8 @@ def parse_detail(d: dict[str, Any]) -> Detail:
         must=must,
         nice=nice,
         languages=_languages(d),
-        requirements_html=text or None,
+        requirements_html=read or None,
+        whole=True,
         description_html=text or None,
         perks=perks,
         mode=None,

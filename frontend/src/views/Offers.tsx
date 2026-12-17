@@ -411,6 +411,8 @@ function OffersView({ back }: { back: boolean }) {
 
   const save = () => {
     const s = now.current;
+    // A search that left nothing has no offer to save
+    if (!offerById(s.sel)) return;
     const m = { ...s.saved };
     if (m[s.sel]) delete m[s.sel];
     else m[s.sel] = true;
@@ -421,7 +423,7 @@ function OffersView({ back }: { back: boolean }) {
   };
 
   const apply = () => {
-    if (now.current.sent[now.current.sel]) return;
+    if (now.current.sent[now.current.sel] || !offerById(now.current.sel)) return;
     clearTimeout(t.current.ask);
     away.current = { id: now.current.sel, at: performance.now(), left: false };
   };

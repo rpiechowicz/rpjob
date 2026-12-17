@@ -7,8 +7,22 @@ count as nothing. No model, no tokens: a dictionary and a few rules, so the resu
 every time and can be fixed by editing this file.
 """
 
+import json
+import pathlib
 import re
 from functools import lru_cache
+from typing import Any
+
+from rpjob.taxonomy.added import (
+    ADDED,
+    ALSO,
+    ALSO_NEW_AREA,
+    AS_WRITTEN,
+    NOISE_MORE,
+    NOISE_PATTERN,
+    NOT_NOISE,
+    TEXT_SKIP_MORE,
+)
 
 #: canonical name -> spellings (lower case). The canonical name's own lower case is implied.
 SKILLS: dict[str, tuple[str, ...]] = {
@@ -384,43 +398,114 @@ def _norm(name: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" .,;:-")
 
 
+# What the adverts' own tags added (taxonomy.added): merged in once, here
+for _area, _names in ADDED.items():
+    for _canon, _aliases in _names.items():
+        SKILLS[_canon] = tuple(dict.fromkeys(SKILLS.get(_canon, ()) + _aliases))
+for _canon, _aliases in ALSO.items():
+    SKILLS[_canon] = tuple(dict.fromkeys(SKILLS.get(_canon, ()) + _aliases))
+NOISE = frozenset((NOISE | NOISE_MORE) - NOT_NOISE)
+_TEXT_SKIP = _TEXT_SKIP | TEXT_SKIP_MORE
+_NOISE_RE = re.compile(NOISE_PATTERN, re.IGNORECASE)
+
+
 @lru_cache
 def _index() -> dict[str, str]:
     idx: dict[str, str] = {}
     for canon, aliases in SKILLS.items():
-        idx[_norm(canon)] = canon
         for alias in aliases:
             idx[_norm(alias)] = canon
+    for canon in SKILLS:  # a canonical name is never another's spelling
+        idx[_norm(canon)] = canon
     return idx
 
 
+# ---------- Learned from the adverts (rpjob vocab --write) ----------
+
+LEARNED_FILE = pathlib.Path(__file__).with_name("learned.json")
+
+
+@lru_cache
+def _learned() -> dict[str, Any]:
+    """{"names": {norm: [name, adverts naming it, looked for in text]}, "spellings": {norm: canonical}}"""
+    try:
+        data = json.loads(LEARNED_FILE.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return {"names": {}, "spellings": {}}
+    idx = _index()
+    names = {k: v for k, v in (data.get("names") or {}).items() if k not in idx and k not in NOISE}
+    spellings = {k: v for k, v in (data.get("spellings") or {}).items() if v in SKILLS and k not in idx}
+    return {"names": names, "spellings": spellings}
+
+
+def learned_name(token: str) -> str | None:
+    """A name the adverts use that the dictionary does not hold, as the adverts mostly write it."""
+    hit = _learned()["names"].get(_norm(token))
+    return hit[0] if hit else None
+
+
 def is_noise(name: str) -> bool:
-    return _norm(name) in NOISE
+    n = _norm(name)
+    return n in NOISE or (n not in _index() and bool(_NOISE_RE.search(n)))
+
+
+def _known(n: str) -> str | None:
+    """A normalised tag -> its canonical skill: the dictionary, a version dropped ("Java 21"), a learned spelling."""
+    idx = _index()
+    if n in idx:
+        return idx[n]
+    stripped = re.sub(r"\s*\d+(\.\d+)*\+?$", "", n)  # "Java 21", "Angular 19": drop a trailing version
+    if stripped != n and stripped in idx:
+        return idx[stripped]
+    return _learned()["spellings"].get(n)
 
 
 def canonical(name: str) -> str | None:
-    """The canonical skill for a portal's tag, the tag itself (tidied) if unknown, or None if
-    it is noise. Unknown tags are kept: they still count, they just match only themselves."""
+    """The canonical skill for a portal's tag, the tag itself (tidied, or as the adverts mostly write it) if
+    unknown, or None if it is noise. Unknown tags are kept: they still count, they just match only themselves."""
     n = _norm(name)
     if not n or n in NOISE:
         return None
-    known = _index().get(n)
+    known = _known(n)
     if known:
         return known
-    # "Java 21", "Angular 19": drop a trailing version
-    stripped = re.sub(r"\s*\d+(\.\d+)*\+?$", "", n)
-    if stripped != n and stripped in _index():
-        return _index()[stripped]
-    return name.strip()
+    if _NOISE_RE.search(n):
+        return None
+    hit = _learned()["names"].get(n)
+    return hit[0] if hit else name.strip()
+
+
+_PARTS = re.compile(r"\s*(?:/|,|&|(?<=\s)\+(?=\s)|\band\b|\bi\b|\boraz\b)\s*")
+
+
+def split_tag(name: str) -> list[str] | None:
+    """A tag naming several skills at once ("HTML/CSS", "Linux / Unix", "AWS/Azure/GCP") -> those skills; None
+    when it is one name or a part is not a skill we know. Only parts that are noise: an empty list."""
+    n = _norm(name)
+    if not n or _known(n) or n in NOISE:
+        return None
+    parts = [_norm(p) for p in _PARTS.split(n) if _norm(p)]
+    if len(parts) < 2:
+        return None
+    out: list[str] = []
+    for p in parts:
+        k = _known(p)
+        if k:
+            if k not in out:
+                out.append(k)
+        elif not (p in NOISE or _NOISE_RE.search(p)):
+            return None
+    return out
 
 
 def canonical_list(names: list[str]) -> list[str]:
-    """Canonical skills of the tags, noise left out, each once, in the tags' order."""
+    """Canonical skills of the tags, noise left out, each once, in the tags' order; a tag naming several skills gives each."""
     out: list[str] = []
     for name in names:
-        c = canonical(name)
-        if c and c not in out:
-            out.append(c)
+        parts = split_tag(name)
+        for c in parts if parts is not None else [canonical(name)]:
+            if c and c not in out:
+                out.append(c)
     return out
 
 
@@ -437,9 +522,23 @@ def _text_patterns() -> list[tuple[re.Pattern[str], str]]:
     for canon in SKILLS:
         if canon.startswith("."):
             pats.append((re.compile(rf"(?<![\w.]){re.escape(canon)}(?![\w+#])", re.IGNORECASE), canon))
+    # Acronyms and products that are plain words otherwise: only written exactly so ("PM", "SAFe", "Excel")
+    for written, canon in AS_WRITTEN.items():
+        pats.append((re.compile(rf"(?<![\w.+#/&-]){re.escape(written)}(?![\w+#&'’-])"), canon))
     # longest first, so "react native" wins over "react"
     pats.sort(key=lambda p: -len(p[0].pattern))
     return pats
+
+
+@lru_cache
+def _learned_text() -> re.Pattern[str] | None:
+    """The learned names worth looking for in sentences: named by five adverts or more, and either several words or
+    written like a product ("TestRail", "SonarQube", "XGBoost"), never a plain lower-case word."""
+    names = [v[0] for v in _learned()["names"].values() if v[2]]
+    if not names:
+        return None
+    body = "|".join(re.escape(n).replace(r"\ ", r"\s+") for n in sorted(names, key=len, reverse=True))
+    return re.compile(rf"(?<![\w.+#/-])(?:{body})(?![\w+#])")
 
 
 #: Links: "github.com/user/react-app" names no skill. Blanked out, the same length, before matching.
@@ -464,6 +563,21 @@ def find_spans(text: str) -> list[tuple[int, int, str]]:
     return sorted(found)
 
 
+def find_learned(text: str, taken: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """Learned names (the adverts' own, rpjob vocab) in free text, where no dictionary find is: (start, end, name)."""
+    pat = _learned_text()
+    if pat is None or not text:
+        return []
+    plain = _LINK.sub(lambda m: " " * len(m.group()), text)
+    out: list[tuple[int, int, str]] = []
+    for m in pat.finditer(plain):
+        if not any(a < m.end() and m.start() < b for a, b, _ in taken):
+            name = learned_name(m.group(0))
+            if name:
+                out.append((m.start(), m.end(), name))
+    return out
+
+
 def find_in_text(text: str) -> list[str]:
     """Canonical skills named in free text (requirements, tasks), each once, in order found."""
     out: list[str] = []
@@ -486,19 +600,23 @@ GROUPS: dict[str, tuple[str, ...]] = {
              "SQLite", "Snowflake", "BigQuery", "Databricks"),
     "cloud": ("Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "AWS", "Azure", "GCP", "Linux", "CI/CD", "Prometheus",
               "Grafana", "Nginx"),
-    "testing": ("Jest", "Vitest", "Cypress", "Playwright", "Selenium", "TDD", "pytest", "JUnit", "Postman", "JMeter", "REST Assured", "Appium",
-                "Robot Framework", "TestNG", "Cucumber", "SoapUI", "ISTQB"),
+    "testing": ("Jest", "Vitest", "Cypress", "Playwright", "Selenium", "TDD", "pytest", "JUnit", "Postman", "JMeter", "REST Assured",
+                "Appium", "Robot Framework", "TestNG", "Cucumber", "SoapUI", "ISTQB"),
     "mobile": ("React Native", "Swift", "Objective-C", "Flutter", "Dart", "Android", "iOS", "Jetpack Compose", "Firebase"),
     "ai": ("pandas", "NumPy", "Apache Spark", "Airflow", "dbt", "Power BI", "Tableau", "Machine Learning", "LLM"),
     "tools": ("Git", "Figma"),
-    "network": ("Cisco", "CCNA", "CCNP", "MikroTik", "Juniper", "Fortinet", "Palo Alto", "VLAN", "OSPF", "BGP", "VPN", "TCP/IP", "DNS", "DHCP",
-                "LAN/WAN", "Wireshark"),
+    "network": ("Cisco", "CCNA", "CCNP", "MikroTik", "Juniper", "Fortinet", "Palo Alto", "VLAN", "OSPF", "BGP", "VPN", "TCP/IP", "DNS",
+                "DHCP", "LAN/WAN", "Wireshark"),
     "infra": ("Windows Server", "Active Directory", "VMware", "Hyper-V", "Proxmox", "Zabbix", "Nagios", "PowerShell", "Microsoft 365",
               "Intune", "SCCM"),
     "security": ("SIEM", "Splunk", "Burp Suite", "Nmap", "OWASP", "Metasploit", "QRadar"),
     "embedded": ("STM32", "FreeRTOS", "Yocto", "Qt", "Arduino", "Raspberry Pi"),
     "erp": ("SAP", "ABAP", "Salesforce"),
 }
+for _area, _names in ADDED.items():
+    GROUPS[_area] = tuple(dict.fromkeys(GROUPS.get(_area, ()) + tuple(_names)))
+for _canon, _area in ALSO_NEW_AREA.items():
+    GROUPS[_area] = tuple(dict.fromkeys(GROUPS.get(_area, ()) + (_canon,)))
 _GROUP_OF = {name: g for g, names in GROUPS.items() for name in names}
 
 

@@ -14,11 +14,39 @@ const DD: React.CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.35, fon
 const SRC: React.CSSProperties = { margin: 0, minWidth: 0, fontSize: 13, lineHeight: 1.45, color: "#8C877D" };
 const section = (delay?: number, top = 28): React.CSSProperties => ({ marginTop: top, borderTop: "1px solid rgba(255,255,255,.07)", paddingTop: 20, animationDelay: delay ? `${delay}ms` : undefined });
 
-function FactIcon({ children }: { children: React.ReactNode }) {
+/** Each fact's icon in a hue of its own, so the list is told apart at a glance */
+const HUE = { exp: "#8C9EFF", level: "#7CCFA4", roles: "#C9B8FF", edu: "#E6C17A", cert: "#F09AB8", team: "#7FD1C1", deal: "#B9C96B", city: "#F0A35E", lang: "#6CCBE0", link: "#A9B4C6" };
+
+function FactIcon({ hue, children }: { hue: string; children: React.ReactNode }) {
   return (
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C877D" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={hue} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
+  );
+}
+
+const DEGREE: Record<NonNullable<Facts["education"]>["degree"], string> = { magister: "Magister", inżynier: "Inżynier", licencjat: "Licencjat", technik: "Technik", doktor: "Doktor" };
+const CONTRACT: Record<string, string> = { b2b: "B2B", uop: "Umowa o pracę", uz: "Zlecenie lub dzieło" };
+const LINK: Record<string, string> = { github: "GitHub", gitlab: "GitLab", bitbucket: "Bitbucket", linkedin: "LinkedIn", stackoverflow: "Stack Overflow", behance: "Behance", dribbble: "Dribbble", medium: "Medium", kaggle: "Kaggle", devto: "DEV" };
+
+/** Where the profile's roles come from, as its row says it in the app */
+export function roleSourceOf(p: Facts): string {
+  return p.roles_from === "stack" ? "z technologii, których używasz" : "z tytułów stanowisk";
+}
+
+/** A row of the profile: the coloured icon and the label, the value, where it comes from */
+function Fact({ hue, icon, label, value, source, ...rest }: { hue: string; icon: React.ReactNode; label: string; value: React.ReactNode; source: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="a-fact" {...rest}>
+      <dt style={DT}>
+        <FactIcon hue={hue}>{icon}</FactIcon>
+        {label}
+      </dt>
+      <dd style={DD}>{value}</dd>
+      <dd className="src" style={SRC}>
+        {source}
+      </dd>
+    </div>
   );
 }
 
@@ -74,6 +102,12 @@ export function Profile({ profile: p, years, roleSource, onHover }: HoverProps &
   const lead = p.languages.find((l) => l.level !== "ojczysty") ?? p.languages[0];
   const others = p.languages.filter((l) => l !== lead).map((l) => `${l.name} ${l.level}`.trim());
   const levelFrom = p.level_from === "title" ? "z tytułu CV" : p.level_from === "role" ? "z tytułów stanowisk" : "z lat pracy";
+  // Years of work outside IT stand beside the IT ones, which are what counts; positions in IT only
+  const outside = Math.max(0, (p.years_all ?? p.years) - p.years);
+  const positions = p.positions_it || p.positions;
+  const edu = p.education;
+  const certs = p.certs ?? [];
+  const links = p.links ?? [];
   return (
     <section className="a-res" aria-labelledby="a-h-prof" style={{ borderTop: "1px solid rgba(255,255,255,.07)", paddingTop: 20 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, paddingBottom: 14 }}>
@@ -83,32 +117,34 @@ export function Profile({ profile: p, years, roleSource, onHover }: HoverProps &
         <span style={{ fontSize: 15, fontWeight: 600, color: "#EFECE5" }}>{p.name}</span>
       </div>
       <dl className="a-facts" style={{ margin: 0 }}>
-        <div className="a-fact" {...over("@dates")}>
-          <dt style={DT}>
-            <FactIcon>
+        <Fact
+          {...over("@dates")}
+          hue={HUE.exp}
+          icon={
+            <>
               <rect x="3" y="7" width="18" height="13" rx="2" />
               <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            </FactIcon>
-            Doświadczenie
-          </dt>
-          <dd style={DD}>{p.positions ? `${years} ${plural(years, ["rok", "lata", "lat"])}` : "–"}</dd>
-          <dd className="src" style={SRC}>
-            {p.positions ? `od ${p.since} · ${p.positions} ${plural(p.positions, ["stanowisko", "stanowiska", "stanowisk"])}` : "brak dat przy stanowiskach"}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@level")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Doświadczenie"
+          value={p.positions ? `${years} ${plural(years, ["rok", "lata", "lat"])}${outside ? " w IT" : ""}` : "–"}
+          source={p.positions ? `od ${p.since} · ${positions} ${plural(positions, ["stanowisko", "stanowiska", "stanowisk"])}${outside ? ` · i ${outside} ${plural(outside, ["rok", "lata", "lat"])} poza IT` : ""}` : "brak dat przy stanowiskach"}
+        />
+        <Fact
+          {...over("@level")}
+          hue={HUE.level}
+          icon={
+            <>
               <path d="M4 20h16" />
               <path d="M7 16V11" />
               <path d="M12 16V7" />
               <path d="M17 16V4" />
-            </FactIcon>
-            Poziom
-          </dt>
-          <dd style={DD}>{p.level || "–"}</dd>
-          <dd className="src" style={SRC}>
-            {!p.level ? (
+            </>
+          }
+          label="Poziom"
+          value={p.level || "–"}
+          source={
+            !p.level ? (
               "nie wynika z CV"
             ) : p.level_from === "years" || !p.level_by_years ? (
               levelFrom
@@ -120,49 +156,130 @@ export function Profile({ profile: p, years, roleSource, onHover }: HoverProps &
               <>
                 {levelFrom} · <span style={{ color: "#C98A52" }}>z dat: {p.level_by_years}</span>
               </>
-            )}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@roles")}>
-          <dt style={DT}>
-            <FactIcon>
+            )
+          }
+        />
+        <Fact
+          {...over("@roles")}
+          hue={HUE.roles}
+          icon={
+            <>
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21a8 8 0 0 1 16 0" />
-            </FactIcon>
-            Role
-          </dt>
-          <dd style={DD}>{p.roles.join(" · ") || "–"}</dd>
-          <dd className="src" style={SRC}>
-            {roleSource}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@city")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Role"
+          value={p.roles.join(" · ") || "–"}
+          source={roleSource}
+        />
+        {/* What the CV tells besides: a row only where it tells it */}
+        {edu ? (
+          <Fact
+            hue={HUE.edu}
+            icon={
+              <>
+                <path d="M2 9l10-5 10 5-10 5Z" />
+                <path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" />
+              </>
+            }
+            label="Wykształcenie"
+            value={`${DEGREE[edu.degree] ?? cap(edu.degree)}${edu.field ? ` · ${edu.field}` : ""}`}
+            source={[edu.school, edu.ongoing ? "w trakcie" : edu.end || ""].filter(Boolean).join(" · ")}
+          />
+        ) : null}
+        {certs.length ? (
+          <Fact
+            hue={HUE.cert}
+            icon={
+              <>
+                <circle cx="12" cy="9" r="5" />
+                <path d="M9 13.5 8 21l4-2 4 2-1-7.5" />
+              </>
+            }
+            label={certs.length > 1 ? "Certyfikaty" : "Certyfikat"}
+            value={certs.map((c) => c.name).join(", ")}
+            source={[...new Set(certs.map((c) => c.year).filter(Boolean))].join(", ")}
+          />
+        ) : null}
+        {p.team ? (
+          <Fact
+            hue={HUE.team}
+            icon={
+              <>
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M3 20a6 6 0 0 1 12 0" />
+                <path d="M16 4.5a3.5 3.5 0 0 1 0 7" />
+                <path d="M18 14a6 6 0 0 1 3 6" />
+              </>
+            }
+            label="Zespół"
+            value={p.team.led ? `prowadzisz ${p.team.size} ${plural(p.team.size, ["osobę", "osoby", "osób"])}` : `${p.team.size} ${plural(p.team.size, ["osoba", "osoby", "osób"])}`}
+            source="z opisu stanowiska"
+          />
+        ) : null}
+        {p.contract ? (
+          <Fact
+            hue={HUE.deal}
+            icon={
+              <>
+                <path d="M7 3h7l5 5v13H7z" />
+                <path d="M14 3v5h5" />
+                <path d="M10 13h6M10 17h4" />
+              </>
+            }
+            label="Umowa"
+            value={CONTRACT[p.contract] ?? p.contract}
+            source={p.contract_at ? `w ${p.contract_at}` : "z opisu stanowiska"}
+          />
+        ) : null}
+        <Fact
+          {...over("@city")}
+          hue={HUE.city}
+          icon={
+            <>
               <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" />
               <circle cx="12" cy="10" r="3" />
-            </FactIcon>
-            Miasto
-          </dt>
-          <dd style={DD}>{p.city || "–"}</dd>
-          <dd className="src" style={SRC}>
-            {p.city ? "z nagłówka CV" : "nie ma go w CV"}
-          </dd>
-        </div>
-        <div className="a-fact" {...over("@lang")}>
-          <dt style={DT}>
-            <FactIcon>
+            </>
+          }
+          label="Miasto"
+          value={p.city || "–"}
+          source={p.city ? "z nagłówka CV" : "nie ma go w CV"}
+        />
+        <Fact
+          {...over("@lang")}
+          hue={HUE.lang}
+          icon={
+            <>
               <circle cx="12" cy="12" r="9" />
               <path d="M3 12h18" />
               <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z" />
-            </FactIcon>
-            {lead ? cap(lead.name) : "Języki"}
-          </dt>
-          <dd style={DD}>{lead ? lead.level || "bez poziomu" : "–"}</dd>
-          <dd className="src" style={SRC}>
-            {lead ? others.join(", ") : "nie ma ich w CV"}
-          </dd>
-        </div>
+            </>
+          }
+          label={lead ? cap(lead.name) : "Języki"}
+          value={lead ? lead.level || "bez poziomu" : "–"}
+          source={lead ? others.join(", ") : "nie ma ich w CV"}
+        />
+        {links.length ? (
+          <Fact
+            hue={HUE.link}
+            icon={
+              <>
+                <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+                <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+              </>
+            }
+            label="Linki"
+            value={links.map((l) => LINK[l.kind] ?? cap(l.kind)).join(" · ")}
+            source={links.map((l, i) => (
+              <span key={l.url}>
+                {i ? ", " : null}
+                <a href={`https://${l.url}`} target="_blank" rel="noopener noreferrer" className="a-lnk" style={{ textDecoration: "none" }}>
+                  {l.url}
+                </a>
+              </span>
+            ))}
+          />
+        ) : null}
       </dl>
     </section>
   );
@@ -186,6 +303,69 @@ type TechProps = HoverProps & {
   all: boolean;
   onAll: () => void;
 };
+
+const TAG: React.CSSProperties = { fontSize: 12, color: "#8C877D", whiteSpace: "nowrap" };
+const RATED: Record<string, string> = { advanced: "zaawansowany", good: "dobry" };
+
+/** The word beside a technology: how the reading knows it, when not from a job's own lines (then, as before, until when) */
+function SourceTag({ s }: { s: Skill }) {
+  const src = s.source;
+  const tag = (text: string, color = "#8C877D") => (
+    <span className="w-mono" style={{ ...TAG, color }}>
+      {text}
+    </span>
+  );
+  if (s.months > 0) {
+    if (src?.kind === "via") return tag(`z ${src.of}`, "#8C9EFF");
+    if (src?.kind === "title") return tag("z tytułu", "#8C9EFF");
+    if (src?.kind === "domain") return tag("z branży", "#8C9EFF");
+    return s.now ? null : tag(`do ${s.last}`);
+  }
+  switch (src?.kind) {
+    case "stated":
+      return tag(`${src.of} wg CV`, "#7CCFA4");
+    case "rated":
+      return tag(RATED[src.of] ?? src.of, "#7CCFA4");
+    case "basic":
+      return tag("podstawy", "#C98A52");
+    case "via":
+      return tag(`z ${src.of}`, "#8C9EFF");
+    case "cert":
+      return tag("certyfikat", "#C9B8FF");
+    case "listed":
+      return tag("z listy");
+    default:
+      return tag("bez dat");
+  }
+}
+
+/** What opens under a technology used at a job, before where it is listed: how it was found when not named there */
+function datedWhy(s: Skill): string {
+  const src = s.source;
+  if (src?.kind === "via") return `Nie jest wpisana wprost: wynika z ${src.of} przy stanowisku. `;
+  if (src?.kind === "title") return "Wynika z nazwy stanowiska. ";
+  if (src?.kind === "domain") return "Wynika z branży firmy. ";
+  return "";
+}
+
+/** What opens under a technology listed without dates: why it is in the profile */
+function undatedWhy(s: Skill): string {
+  const src = s.source;
+  switch (src?.kind) {
+    case "stated":
+      return `Przy żadnym stanowisku, ale piszesz przy niej: ${src.of}.`;
+    case "rated":
+      return `Przy żadnym stanowisku, ale piszesz przy niej poziom: ${RATED[src.of] ?? src.of}.`;
+    case "basic":
+      return "Piszesz przy niej, że znasz ją w podstawach.";
+    case "via":
+      return `Nie ma jej przy żadnym stanowisku: wynika z ${src.of} w CV.`;
+    case "cert":
+      return `Z certyfikatu ${src.of}, przy żadnym stanowisku.`;
+    default:
+      return "Bez dat: jest w CV, ale przy żadnym stanowisku. Trafi do profilu bez lat.";
+  }
+}
 
 /** The technologies with their years; a row opens the evidence: where in the CV each was found */
 export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsure, maxMonths, open, onOpen, all, onAll, onHover }: TechProps) {
@@ -252,16 +432,7 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
                     <span className="a-nm" style={{ fontSize: 15, fontWeight: 600, color: on ? "#FFFFFF" : "#EFECE5" }}>
                       {s.name}
                     </span>
-                    {dated && !s.now ? (
-                      <span className="w-mono" style={{ fontSize: 12, color: "#8C877D" }}>
-                        do {s.last}
-                      </span>
-                    ) : null}
-                    {dated ? null : (
-                      <span className="w-mono" style={{ fontSize: 12, color: "#8C877D" }}>
-                        bez dat
-                      </span>
-                    )}
+                    <SourceTag s={s} />
                     {app && on ? (
                       <span className="w-mono" style={{ fontSize: 12, color: "#93A5FF" }}>
                         szukasz
@@ -305,8 +476,14 @@ export function Technologies({ app, skills, picks, onPick, fresh, freshOf, unsur
                     ) : null}
                     <span className="nt">
                       {dated
-                        ? `${s.listed ? "Jest też w sekcji Umiejętności" : "Nie ma w sekcji Umiejętności"}${s.now ? " · używasz teraz" : ` · ostatnio w ${s.last}`}`
-                        : "Bez dat: jest w sekcji Umiejętności, ale przy żadnym stanowisku. Trafi do profilu bez lat."}
+                        ? `${datedWhy(s)}${s.listed ? "Jest też w sekcji Umiejętności" : "Nie ma w sekcji Umiejętności"}${s.now ? " · używasz teraz" : ` · ostatnio w ${s.last}`}${s.credit !== undefined ? "." : ""}`
+                        : undatedWhy(s)}
+                      {s.credit !== undefined ? (
+                        <>
+                          {" "}
+                          Do dopasowania liczymy ją w <span style={{ fontWeight: 600, color: "#B5B0A6" }}>{Math.round(s.credit * 100)}%</span>.
+                        </>
+                      ) : null}
                     </span>
                   </div>
                 </div>
@@ -421,6 +598,58 @@ export function Confirm({ app, checks, on, onToggle, onHover }: ConfirmProps) {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** What the CV says the person is only learning: shown so they see it was read, never counted */
+export function Learning({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="a-res" aria-labelledby="a-h-learn" style={section(115)}>
+      <div style={HEAD}>
+        <h2 id="a-h-learn" style={H2}>
+          Czego się uczysz
+        </h2>
+        <span className="w-mono" style={SIDE}>
+          nie liczymy do ofert
+        </span>
+      </div>
+      <p style={{ margin: "6px 0 0", maxWidth: 560, paddingBottom: 14, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>
+        CV mówi, że dopiero je poznajesz. Nie dajemy za nie punktów, dopóki nie pojawią się przy stanowisku albo w umiejętnościach.
+      </p>
+      <ul className="a-tags" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.5, color: "#8C877D" }}>
+        {items.map((item) => (
+          <li key={item} className="dash">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Tools the CV lists that the dictionary does not know yet: they do not count, and the person should know why */
+export function Unknown({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="a-res" aria-labelledby="a-h-unk" style={section(130)}>
+      <div style={HEAD}>
+        <h2 id="a-h-unk" style={H2}>
+          Tych nie znamy
+        </h2>
+        <span className="w-mono" style={SIDE}>
+          jeszcze
+        </span>
+      </div>
+      <p style={{ margin: "6px 0 0", maxWidth: 560, paddingBottom: 14, fontSize: 14, lineHeight: 1.5, color: "#B5B0A6", textWrap: "pretty" }}>
+        Wyglądają na narzędzia, ale słownik ich jeszcze nie zna, więc nie wpływają na dopasowanie.
+      </p>
+      <ul className="a-tags" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.5, color: "#B5B0A6" }}>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </section>
   );
 }

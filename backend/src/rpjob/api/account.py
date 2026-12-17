@@ -61,7 +61,9 @@ def sources_view(s: DbSession) -> list[dict[str, Any]]:
     out = []
     for key, source in SOURCES.items():
         last = s.scalar(select(FetchRun).where(FetchRun.source == key).order_by(FetchRun.started_at.desc()).limit(1))
-        good = s.scalar(select(FetchRun).where(FetchRun.source == key, FetchRun.status == "ok").order_by(FetchRun.started_at.desc()).limit(1))
+        good = s.scalar(
+            select(FetchRun).where(FetchRun.source == key, FetchRun.status == "ok").order_by(FetchRun.started_at.desc()).limit(1)
+        )
         stats = (good.stats if good else {}) or {}
         out.append({
             "key": key,
@@ -80,7 +82,9 @@ def sources_view(s: DbSession) -> list[dict[str, Any]]:
 @router.get("")
 def account(request: Request, s: DbSession, user: CurrentUser) -> dict[str, Any]:
     now = datetime.now(UTC)
-    sessions = s.scalar(select(func.count()).select_from(AuthSession).where(AuthSession.user_id == user.id, AuthSession.expires_at > now)) or 0
+    sessions = s.scalar(
+        select(func.count()).select_from(AuthSession).where(AuthSession.user_id == user.id, AuthSession.expires_at > now)
+    ) or 0
     invites = _invites(s, user, now)
     return {
         "email": user.email,

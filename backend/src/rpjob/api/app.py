@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from rpjob.api.deps import CurrentUser, DbSession
+from rpjob.api.deps import CurrentUser, DbSession, one_at_a_time
 from rpjob.api.system import next_fetch
 from rpjob.config import get_settings
 from rpjob.models import Application, FetchRun, Flow, Search, UserOffer
@@ -119,6 +119,7 @@ def put_flow(body: FlowIn, s: DbSession, user: CurrentUser) -> None:
     data = body.model_dump()
     if len(json.dumps(data)) > FLOW_MAX_BYTES:
         raise HTTPException(413, "Za dużo naraz")
+    one_at_a_time(s, user)
     flow = s.get(Flow, user.id)
     if flow is None:
         flow = Flow(user_id=user.id)

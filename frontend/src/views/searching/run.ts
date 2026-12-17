@@ -20,8 +20,12 @@ export type Run = {
   replay(): void;
 };
 
-/** `calm`: motion is unwanted, so the page does not run: it waits at the start and shows the finished search once its answer is in */
-export function createRun(calm: boolean): Run {
+/**
+ * `calm`: motion is unwanted, so the page does not run: it waits at the start and shows the finished search once its answer is in.
+ * `speed`: how fast the run's time passes. The run is planned in its own milliseconds (data.ts); the clock decides how
+ * long one of them takes, so the whole showing is quicker or slower with nothing in it drifting apart.
+ */
+export function createRun(calm: boolean, speed = 1): Run {
   const subs = new Set<Painter>();
   let held: number | null = calm ? 0 : null;
   let now = 0;
@@ -32,7 +36,7 @@ export function createRun(calm: boolean): Run {
   const emit = () => subs.forEach((fn) => fn(now));
   const frame = () => {
     raf = 0;
-    now = performance.now() - t0;
+    now = (performance.now() - t0) * speed;
     emit();
     if (now >= T_STILL) over = true;
     if (!over) loop();
@@ -72,7 +76,7 @@ export function createRun(calm: boolean): Run {
     skip() {
       // Nothing to jump to until the run is planned
       if (held != null || !Number.isFinite(T_SKIP) || now >= T_SKIP) return false;
-      t0 = performance.now() - T_SKIP;
+      t0 = performance.now() - T_SKIP / speed;
       return true;
     },
     replay() {

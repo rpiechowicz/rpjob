@@ -58,7 +58,9 @@ def notify_new(s: Session, now: datetime | None = None) -> int:
     tz = ZoneInfo(get_settings().timezone)
     sent = 0
     for search, user in s.execute(
-        select(Search, User).join(User, User.id == Search.user_id).where(Search.notify, Search.searched_at.is_not(None), User.disabled_at.is_(None))
+        select(Search, User)
+        .join(User, User.id == Search.user_id)
+        .where(Search.notify, Search.searched_at.is_not(None), User.disabled_at.is_(None))
     ):
         since = search.notified_at or search.searched_at
         try:

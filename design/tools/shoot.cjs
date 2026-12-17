@@ -3,14 +3,12 @@
 // The app's places need an account, so the sample one is opened first (/demo): --as=demo is a return after three days
 // with applications under way (the default), --as=nowe the moment after the first search, --as=nikt nobody signed in.
 const path = require("path");
-const PW = path.join(process.env.LOCALAPPDATA, "npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core");
-const CH = path.join(process.env.LOCALAPPDATA, "ms-playwright/chromium-1248/chrome-win64/chrome.exe");
-const { chromium } = require(path.join(PW, "index.js"));
+const { chromium, chrome } = require("./env.cjs");
 (async () => {
   const [port, out, ...rest] = process.argv.slice(2);
   const as = (rest.find((a) => a.startsWith("--as=")) || "--as=demo").slice(5);
   const jobs = rest.filter((a) => !a.startsWith("--as="));
-  const b = await chromium.launch({ executablePath: CH, ignoreDefaultArgs: ["--hide-scrollbars"] }) /* scrollbars drawn, as in a real window */;
+  const b = await chromium.launch({ executablePath: chrome, ignoreDefaultArgs: ["--hide-scrollbars"] }) /* scrollbars drawn, as in a real window */;
   // One context for all the pages: they share the account kept in the browser
   const ctx = await b.newContext();
   if (as !== "nikt") {

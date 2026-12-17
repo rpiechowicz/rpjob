@@ -1,12 +1,13 @@
 import "@/ui/base.css";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 
-import { load, useAccount } from "@/account";
+import { load, useAccount, useOpened } from "@/account";
+import { Failed } from "@/ui/Failed";
 import { Frame } from "@/ui/Frame";
+import { SavingNotice } from "@/ui/Saving";
 import { AFTER_SIGN_IN, OLD_PATHS, PATHS } from "@/ui/Shell";
 import { Unreachable } from "@/ui/Unreachable";
 
@@ -23,10 +24,6 @@ const Account = lazy(() => import("@/views/Account"));
 const Demo = import.meta.env.DEV ? lazy(() => import("@/demo")) : null;
 // Starting over: the signed-in account with nothing of its own, back at the gate. Not in a production build either
 const Reset = import.meta.env.DEV ? lazy(() => import("@/reset")) : null;
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
-});
 
 /** What a place needs before it opens: someone signed in, their CV, their saved search, or a search that has run */
 type Need = "account" | "cv" | "search" | "ready";
@@ -65,13 +62,11 @@ function OldInvite() {
 
 const root = createRoot(document.getElementById("root")!);
 
-// No StrictMode: its double mounting in development leaves motion components (React Bits) half-initialised.
-// Production mounts once anyway.
-const app = (
-  <QueryClientProvider client={queryClient}>
-    {/* The background and the glass of the app's columns: one for all the views, so going between them nothing starts over */}
-    <Frame />
-    <BrowserRouter>
+/** The views. They open anew when the account had to be read again behind them (a change the server refused) */
+function Views() {
+  const opened = useOpened();
+  return (
+    <Failed key={opened}>
       <Suspense fallback={null}>
         <Routes>
           {/* The door: sign in with a code from the mail, or open an invitation */}
@@ -101,8 +96,21 @@ const app = (
           <Route path="*" element={<Navigate to={PATHS.offers} replace />} />
         </Routes>
       </Suspense>
+    </Failed>
+  );
+}
+
+// No StrictMode: its double mounting in development leaves motion components (React Bits) half-initialised.
+// Production mounts once anyway.
+const app = (
+  <>
+    {/* The background and the glass of the app's columns: one for all the views, so going between them nothing starts over */}
+    <Frame />
+    <BrowserRouter>
+      <SavingNotice />
+      <Views />
     </BrowserRouter>
-  </QueryClientProvider>
+  </>
 );
 
 /**
