@@ -68,6 +68,17 @@ def reparse() -> None:
 
 
 @app.command()
+def join() -> None:
+    """Join the offers that are one job on two portals (what a fetch does once the pages are read)."""
+    from rpjob.services.samejob import join_same
+
+    with get_sessionmaker()() as s:
+        n = join_same(s)
+        s.commit()
+        typer.echo(f"{n} offers became part of another portal's offer of the same job")
+
+
+@app.command()
 def vocab(
     write: bool = typer.Option(False, "--write", help="Keep the learned names and spellings in taxonomy/learned.json"),
     top: int = typer.Option(40, help="How many of the still unknown tags to list"),

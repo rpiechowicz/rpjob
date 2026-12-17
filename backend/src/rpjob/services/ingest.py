@@ -5,7 +5,9 @@
    The same job on another portal joins the offer too when its pay is a little off or not named.
 2. Details are fetched for active offers in the configured categories that have none yet, were
    renewed since, or whose detail is older than detail_refresh_days.
-3. Offers past the day their advert says it ends are closed, listed or not.
+3. With the pages read, the offers that are one job on two portals are joined by what the adverts say
+   (services.samejob): the list alone, with no text to go by, finds few of them.
+4. Offers past the day their advert says it ends are closed, listed or not.
 Scores are not stored: a search's results are scored when shown (services.matching).
 """
 
@@ -194,6 +196,12 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
         renewed = max((it.renewed_at for it in its if it.renewed_at), default=None)
         o = existing.get(key)
         if o is None:
+            # An advert in another portal's offer that says today what it said the last time stays there, whatever key the
+            # offer goes by: its text joined it to that portal's advert of the job (services.samejob), and nothing of it changed
+            known = [sources[it.external_id] for it in its if it.external_id in sources]
+            stays = next((src for src in known if src.list_key == key and src.offer_id in shared), None)
+            o = owners.get(stays.offer_id) if stays is not None else None
+        if o is None:
             was = next((owners.get(sources[it.external_id].offer_id) for it in its if it.external_id in sources), None)
             # Not when its old key is listed today too: then that is a job of its own
             if was is not None and was.dedupe_key not in groups:
@@ -272,10 +280,12 @@ def upsert_list(s: Session, items: list[ListItem], source: str) -> dict[str, int
                     renewed_at=it.renewed_at,
                     last_seen_at=now,
                     active=True,
+                    list_key=key,
                 )
                 s.add(src)
             else:
                 src.offer_id = o.id
+                src.list_key = key
                 src.url = it.url
                 src.renewed_at = it.renewed_at
                 src.last_seen_at = now
@@ -448,6 +458,9 @@ def run_source(
     postings: Any = None,
 ) -> FetchRun:
     """One portal's fetch: the list (or the given postings, read from a saved list), then the details."""
+    # It reads this module's pay rules: imported here, the two do not wait on each other
+    from rpjob.services.samejob import join_same
+
     portal = SOURCES[source]
     run = FetchRun(source=source, started_at=_now(), status="running", stats={})
     s.add(run)
@@ -463,6 +476,13 @@ def run_source(
         log.info("%s list: %s", source, stats)
         if not skip_details:
             stats |= fetch_details(s, max_details=max_details, source=source)
+            try:
+                stats["same"] = join_same(s)
+                s.commit()
+            except Exception:
+                # The list and the pages are in: a join that failed is tried again by the next run, and fails no fetch
+                s.rollback()
+                log.exception("%s: joining one job's adverts failed", source)
         stats["expired"] = close_expired(s)
         s.commit()
         run.stats = stats

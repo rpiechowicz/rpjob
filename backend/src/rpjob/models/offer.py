@@ -117,6 +117,9 @@ class OfferSource(TimestampMixin, Base):
     detail_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     #: The list's "renewed" when the detail was fetched: a newer one means fetch again
     detail_renewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: What the portal's list last said of it, as the key an offer of its own would go by (normalize.dedupe_key). A
+    #: posting joined to another portal's offer by its text (services.samejob) is found by it: that offer has another key
+    list_key: Mapped[str | None] = mapped_column(String(400))
 
     offer: Mapped[Offer] = relationship(back_populates="sources")
 

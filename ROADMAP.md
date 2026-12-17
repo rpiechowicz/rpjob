@@ -35,7 +35,10 @@ Bez zmian w wyglądzie. Po każdym punkcie `rpjob reparse` i porównanie liczb p
 2. **(zrobione 17.12)** Lata doświadczenia tam, gdzie ogłoszenie ich nie podaje (połowa ofert): przyjmowane z poziomu
    stanowiska, Mid 3 lata, Senior i wyżej 5, i liczone w ocenie tak samo jak podane wprost. Junior i staż bez założeń.
    Karta oferty pokazuje nadal tylko lata z ogłoszenia.
-3. To samo ogłoszenie z dwóch portali jako jedna oferta. Dziś łączy się tylko kilka.
+3. **(zrobione 17.12)** To samo ogłoszenie z dwóch portali jako jedna oferta: po przeczytaniu stron oferty jednej firmy
+   (także nazwanej trochę inaczej, „GFT Poland” i „GFT Polska”) łączy treść, czyli wymagania i zadania zgodne w 90%, gdy
+   zgadza się też tytuł albo płaca. Oznaczenia i aplikacje przechodzą na ofertę, która zostaje. Osobno zostają ogłoszenia
+   dwóch rekruterów tej samej posady i to samo ogłoszenie po polsku i po angielsku. Ręcznie: `rpjob join`.
 4. Benefity czytane z tekstu ogłoszeń JustJoin.it i solid.jobs.
 5. CV: lata liczone tak samo w profilu i przy technologiach (dziś 45 miesięcy to „4 lata” i „3 lata”).
 
