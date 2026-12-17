@@ -2,7 +2,8 @@
 
 from types import SimpleNamespace
 
-from rpjob.services.matching import score
+from rpjob.services.matching import score, years_asked
+from rpjob.services.reading import Have
 from rpjob.services.search import Criteria, Facts, funnel, matches
 
 
@@ -171,3 +172,38 @@ def test_the_text_moves_the_required_part_alone_and_no_name_counts_twice():
     assert with_text.score == 7.0
     # A name the tags already hold (required or nice to have) is not asked for once more by the text
     assert score(have, c, offer(text_skills=["React", "docker"])).parts == plain.parts
+
+
+def level(years: int | None, c: Criteria | None = None, **over) -> float:
+    """The level part for a person with that many years in the trade."""
+    return score(Have({"react"}, years=years), c or search(), offer(**over)).parts[2]
+
+
+def test_an_advert_that_names_no_years_asks_what_its_level_usually_asks():
+    assert years_asked(offer(experience_years=None)) == 5 and years_asked(offer(seniority=["Mid"])) == 3
+    assert years_asked(offer(seniority=["Lead"])) == years_asked(offer(seniority=["Expert"])) == years_asked(offer(seniority=["Head"])) == 5
+    # A senior advert is taken to ask for five years whether it says so or not: three of five keep 0.6 of the part
+    assert level(3, experience_years=None) == level(3, experience_years=5) == 0.9
+    assert level(4) == 1.2 and level(5) == level(9) == 1.5
+    # Never below 0.4 of the part, as with years the advert names
+    assert level(1) == level(0) == 0.6
+    # A mid advert: three years
+    assert level(2, seniority=["Mid"]) == 1.0 and level(3, seniority=["Mid"]) == 1.5
+    # On a level beside the one the search asks for, the years take their share of what is left: 0.9 * 3 / 5
+    assert level(3, search(levels=["Mid"])) == 0.5
+
+
+def test_the_adverts_own_years_stand_and_beginners_adverts_are_not_guessed_at():
+    # What the advert says is believed over its level: a senior one asking for three years, a mid one asking for five
+    assert years_asked(offer(experience_years=3)) == 3 and level(3, experience_years=3) == 1.5
+    assert level(3, seniority=["Mid"], experience_years=5) == 0.9
+    # A junior or trainee advert that names no years takes whoever starts
+    assert years_asked(offer(seniority=["Junior"])) is None and years_asked(offer(seniority=["Trainee"])) is None
+    assert level(0, seniority=["Junior"]) == 1.5
+    # Of several levels the lowest counts: the advert takes such a person too
+    assert years_asked(offer(seniority=["Mid", "Senior"])) == 3 and years_asked(offer(seniority=["Junior", "Mid"])) is None
+    assert level(3, seniority=["Mid", "Senior"]) == 1.5
+    # No level, or one we do not know: nothing to go by
+    assert years_asked(offer(seniority=[])) is None and years_asked(offer(seniority=["Wizard"])) is None
+    # A CV with no dated positions has no years to compare: the part is left alone
+    assert level(None) == 1.5 and score({"react"}, search(), offer()).parts[2] == 1.5

@@ -99,6 +99,11 @@ LEVEL_COVERS = {
     "Lead": {"Lead", "Head"},
 }
 NEIGHBOURS = {"Junior": {"Mid"}, "Mid": {"Junior", "Senior", "Expert"}, "Senior": {"Mid", "Lead"}, "Lead": {"Senior", "Expert"}}
+#: The years in the trade an advert of a level is taken to ask for when it names none: the least that the adverts of
+#: that level which do name them commonly ask (their lower quartile). Counted on 2026-12-17, when half of 10 276
+#: adverts named years: Mid 3 (median 3), Senior 5 (5), Expert 5 (7), Lead 5 (6), Head 5.5 (8). A junior or trainee
+#: advert is not guessed at: three in four junior ones name no years and half of the rest ask for one, a trainee one never
+LEVEL_YEARS = {"Mid": 3, "Senior": 5, "Expert": 5, "Lead": 5, "Head": 5}
 
 #: English and unaccented city names the portals use -> the Polish name
 CITY_ALIASES: dict[str, str] = {

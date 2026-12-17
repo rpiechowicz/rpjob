@@ -4,7 +4,8 @@
                            it names only in its text count too, for less (see below)
     nice-to-have      1    the same for its nice-to-have skills (none listed: half)
     level             1.5  a level the search asks for (a neighbouring level: 0.9); fewer years in IT
-                           than the advert asks for take some of it (never below 0.4 of it)
+                           than the advert asks for take some of it (never below 0.4 of it); an advert
+                           that names no years asks what its level usually does (see below)
     pay               1.5  upper bound reaches the search's minimum
     work mode         1    remote, or a city the search picked (another city: 0.6)
 
@@ -22,6 +23,12 @@ four fifths of the part, and the text moves it by one point at most, however lon
 nothing required is scored by its text alone, between a quarter and three quarters of the part: not the flat
 half it gets when it names nothing, never as sure as tags.
 
+Half of the adverts name no years of experience, and all of those name a level. Left at that, a senior advert
+that says "5+ years" lost points with a person of three years in the trade while one that says nothing did not:
+silence ranked higher. So an advert that names no years is taken to ask what adverts of its level commonly ask
+at the least (taxonomy.roles.LEVEL_YEARS: mid 3, senior and above 5), and is weighed like one that says so. A
+junior or trainee advert is not guessed at. What the app shows as the years asked stays the advert's own word.
+
 Which offers are shown at all is the search's business (services.search); the score only orders
 them and says why. Skills are what the CV's reading found (services.reading.skills_of: a set, with
 what the reading knows of each); a plain set of names counts each as sure, with nothing close.
@@ -34,7 +41,7 @@ from rpjob.models import Offer
 from rpjob.services.normalize import years_in
 from rpjob.services.search import Criteria
 from rpjob.taxonomy import find_in_text
-from rpjob.taxonomy.roles import LEVEL_COVERS, LEVELS, NEIGHBOURS
+from rpjob.taxonomy.roles import LEVEL_COVERS, LEVEL_YEARS, LEVELS, NEIGHBOURS
 
 #: A skill most adverts name counts this much against a rare one
 COMMON_WEIGHT = 0.6
@@ -86,6 +93,19 @@ def skill_years(o: Offer) -> dict[str, int]:
     groups = getattr(o, "requirement_groups", None) or []
     lines = tuple(item for g in groups if g.get("kind") == "experience" for item in g.get("items") or [])
     return _years_of(lines) if lines else {}
+
+
+def years_asked(o: Offer) -> int | None:
+    """The years in the trade the advert asks for: its own word, or, where it names none, what adverts of its level
+    commonly ask at the least. Of several levels the lowest counts (the advert takes such a person too); None when
+    it names no level, or one that takes beginners."""
+    stated = getattr(o, "experience_years", None)
+    if stated:
+        return stated
+    levels = list(o.seniority or [])
+    if not levels or any(level not in LEVEL_YEARS for level in levels):
+        return None
+    return min(LEVEL_YEARS[level] for level in levels)
 
 
 def credit(have: set[str], name: str, years: dict[str, int] | None = None) -> float:
@@ -144,7 +164,7 @@ def score(have: set[str], c: Criteria, o: Offer) -> Match:
     sen = set(o.seniority or [])
     p_level = 1.5 if (not sen or sen & covered) else 0.9 if sen & near else 0.0
     it_years = getattr(have, "years", None)
-    asked = getattr(o, "experience_years", None) if it_years is not None else None
+    asked = years_asked(o) if it_years is not None else None
     if asked and it_years < asked:
         p_level *= max(LEVEL_YEARS_FLOOR, it_years / asked)
 
