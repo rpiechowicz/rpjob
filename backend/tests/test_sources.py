@@ -84,7 +84,7 @@ def test_a_run_puts_the_list_into_offers(db):
 
 
 def test_a_list_that_says_less_does_not_take_skills_away(db):
-    from tests.test_ingest import item
+    from test_ingest import item
 
     full = item("jjit", 1, tags=["React", "TypeScript", "Node.js", "PostgreSQL"], nice=["Docker"])
     ingest.upsert_list(db, [full], "jjit")

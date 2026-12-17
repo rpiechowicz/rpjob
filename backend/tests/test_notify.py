@@ -4,10 +4,10 @@ not applied to; nothing new, no mail; the switch off, no mail."""
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from test_app import SEARCH, add_offer, ola  # noqa: F401  (ola is a fixture)
 
 from rpjob.models import Search
 from rpjob.services import mail, notify
-from tests.test_app import SEARCH, add_offer, ola  # noqa: F401  (ola is a fixture)
 
 
 def sent_mails(monkeypatch) -> list[tuple[str, str, str]]:
